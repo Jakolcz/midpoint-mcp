@@ -1,7 +1,7 @@
 # 0001: Foundation
 
 Status: in progress
-Next step: GitHub Actions and Dependabot.
+Next step: README and repository docs.
 
 ## Goal
 
@@ -102,8 +102,9 @@ Open questions (not blocking M0):
 - [x] Local and remote mode from one artifact: verify the transport switches at runtime and no TCP listener in local mode
 - [x] ADRs 0001 Quarkus, 0002 midPoint REST client, 0003 transports
 - [x] Claude Code config: `CLAUDE.md` (under 100 lines, every command run), `.claude/rules/` (server, midpoint-client, GitHub workflows), `.claude/settings.json` permissions, `/continue-plan` skill
-- [ ] GitHub Actions: `ci.yml`, `codeql.yml`; minimal permissions, SHA-pinned, no `pull_request_target`, no secrets
-- [ ] Dependabot: Maven and GitHub Actions weekly, grouped, majors outside groups
+- [x] GitHub Actions: `ci.yml`, `codeql.yml`; minimal permissions, SHA-pinned, no `pull_request_target`, no secrets
+- [ ] Dependabot: Maven and GitHub Actions weekly, grouped, majors outside groups. Written; not validated yet: no schema
+  validator is installed locally, so GitHub's own parser after the first push is the check.
 - [ ] README, SECURITY.md, CONTRIBUTING.md, CHANGELOG.md, PR template, `.gitattributes`, `.editorconfig`
 - [ ] `docs/github-setup.md` with `gh` commands for branch protection, Dependabot alerts and security updates, secret scanning, private vulnerability reporting
 - [ ] Fresh-clone build, actionlint clean, this plan up to date with "Next step" pointing to M1

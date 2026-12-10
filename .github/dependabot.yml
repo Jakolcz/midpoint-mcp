@@ -1,0 +1,22 @@
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      quarkus:
+        patterns: ["io.quarkus*", "io.quarkiverse*"]
+        update-types: [minor, patch]
+      test-libraries:
+        patterns: ["org.junit*", "org.assertj*", "org.mockito*", "io.rest-assured*", "org.wiremock*", "org.testcontainers*"]
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns: ["*"]
+        update-types: [minor, patch]
