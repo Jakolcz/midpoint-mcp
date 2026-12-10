@@ -1,7 +1,8 @@
 # 0002: First real tools, local mode
 
 Status: in progress
-Next step: task 1, dev midPoint in Docker Compose, on branch `feat/0002-first-tools`.
+Next step: task 2, `midpoint-client` (config, HTTP client with custom CA, `self()`, `searchUsers(...)`, escaping
+builder), tested against the fixtures recorded in task 1.
 
 ## Goal
 
@@ -25,10 +26,10 @@ pagination, the escaping query builder, one audit line per tool call, and a cust
 
 | Component | Version | Source |
 |---|---|---|
-| midPoint 4.8 LTS | 4.8.15 (2026-11-27), image tag to confirm (Docker Hub shows `4.8.15-rockylinux`) | docs.evolveum.com/midpoint/release |
-| midPoint 4.10 | 4.10.6 (2026-11-27), default image OS ubuntu | same |
-| midPoint 4.11 | 4.11.1 (2026-11-27), default image OS alpine | same |
-| PostgreSQL | 16 for 4.8 (supports 14–16); 17 for 4.10 and 4.11 | release notes, "Databases" (to re-check when writing the compose file) |
+| midPoint 4.8 LTS | 4.8.15 (2026-11-27), image `evolveum/midpoint:4.8-latest` | docs.evolveum.com/midpoint/release, Docker Hub |
+| midPoint 4.10 | 4.10.6 (2026-11-27), image `evolveum/midpoint:4.10-latest` | same |
+| midPoint 4.11 | 4.11.1 (2026-11-27), image `evolveum/midpoint:4.11-latest` | same |
+| PostgreSQL | 16 for 4.8 (supports 14–16); 17 for 4.10 and 4.11 (`postgres:<n>-alpine`) | release notes, "Databases"; all three ran on these in task 1 |
 | Compose layout | Evolveum's `midpoint-docker/docker-compose.yml`: `midpoint_data` (postgres), `data_init` (`midpoint.sh init-native` + `ninja.sh run-sql`), `midpoint_server` (`midpoint.sh container`) | github.com/Evolveum/midpoint-docker |
 
 ## Evidence gathered for the decisions
@@ -94,10 +95,12 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1�
 - **D5. Tool shapes and untrusted text (rule 4).** In MCP, the assistant reads each tool's description and input/output
   JSON schema to decide when to call it and how to read the result, so these are part of the contract.
   - `whoami`: no arguments. Returns `oid`, `name`, `fullName`, `emailAddress` of the authenticated user.
-  - `find_user`: `query` (required, 1–100 characters), `limit` (1–50, default 20), `offset` (default 0). Matches
-    `name`, `fullName` or `emailAddress` with `contains`, ignoring case. Returns `users` (`oid`, `name`, `fullName`,
-    `emailAddress`, `administrativeStatus`), `offset`, `limit` and `hasMore` (the server asks midPoint for `limit + 1`;
-    midPoint's search response has no total count). Sorted by `name` for stable paging.
+  - `find_user`: `query` (required, 1–100 characters, at least one letter or digit), `limit` (1–50, default 20),
+    `offset` (default 0). Matches `name`, `fullName` or `emailAddress` with `contains`, ignoring case. Returns `users`
+    (`oid`, `name`, `fullName`, `emailAddress`, `effectiveStatus`), `offset`, `limit` and `hasMore` (the server asks
+    midPoint for `limit + 1`; midPoint's search response has no total count). Sorted by `name` for stable paging.
+    Changed during task 1 (see progress log): `effectiveStatus` instead of `administrativeStatus`, and the
+    letter-or-digit rule.
   - **Recommended marking:** midPoint values appear only in these data fields, never in text the server writes itself
     (error messages are server-written and don't quote midPoint). Each value is capped at 256 characters, with `…`
     appended when cut. Tool descriptions and output-schema field descriptions say these values come from midPoint and
@@ -125,14 +128,14 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1�
 
 ## Open questions (not blocking)
 
-- REST with OIDC/JWT: not in the REST docs of any version. Task 6 checks each image's security-policy schema for an
-  OIDC resource-server module and records the result for M3.
-- Image tags for 4.8 and 4.10 (`4.8-latest`, `4.10-latest`?), the health endpoint, and the variable for the initial
-  administrator password: confirm in task 1.
+- REST with OIDC/JWT: resolved in task 6. Every supported version's schema has the `oidc` module's `resourceServer`
+  (JWT or opaque token), see `docs/midpoint-notes.md`. M3 still has to try it against Keycloak.
+- Image tags, health endpoint and the initial administrator password variable: resolved in task 1, see
+  `docs/midpoint-notes.md`.
 
 ## Tasks
 
-- [ ] 1. Dev midPoint: `dev/compose.yaml`, seed objects, wait script. Start 4.8, 4.10 and 4.11 in turn; record observed
+- [x] 1. Dev midPoint: `dev/compose.yaml`, seed objects, wait script. Start 4.8, 4.10 and 4.11 in turn; record observed
   wrappers, search body and paging, matching rules with `contains`, error bodies, tags, health endpoint in
   `docs/midpoint-notes.md`; record fixtures for D3.
 - [ ] 2. `midpoint-client`: connection config, HTTP client with custom CA, Basic auth, `self()`, `searchUsers(...)`,
@@ -142,7 +145,8 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1�
 - [ ] 4. Real-midPoint tests (`-Pmidpoint-it`) including hostile terms and the self-only user; run locally against all
   three versions.
 - [ ] 5. `nightly.yml`; actionlint clean.
-- [ ] 6. REST authentication options per version for M3 (open question above), in `docs/midpoint-notes.md`.
+- [x] 6. REST authentication options per version for M3 (open question above), in `docs/midpoint-notes.md`.
+  Schema check only; not yet tried with an identity provider.
 - [ ] 7. ADR 0004 (query building); README (configuration, tools, dev midPoint), CHANGELOG, CLAUDE.md commands.
 - [ ] 8. PR: CI green. After merge, run `nightly.yml` once by hand (`workflow_dispatch` needs the file on `main`).
 
@@ -163,3 +167,16 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1�
 - 2026-12-10: Plan 0001 closed. Researched midPoint REST, query language, containers and Prism's query grammar for
   this draft. Docker daemon now runs locally (29.1.3). Draft waits for the owner's decisions D1–D5.
 - 2026-12-10: Owner approved the draft as written (recommended options for D1–D5). Plan moved out of `drafts/`.
+- 2026-12-10: Task 1 done. `dev/compose.yaml` (Evolveum's layout, `MP_VER`/`PG_VER`, port on 127.0.0.1 only), seed
+  roles and users in `dev/midpoint/post-initial-objects/`, `dev/wait-for-midpoint.sh`. 4.8.15, 4.10.6 and 4.11.1 each
+  started with the final seed files and passed the same 34 REST probes with identical results apart from the order of
+  unsorted searches; findings in `docs/midpoint-notes.md`, fixtures in `midpoint-client/src/test/resources/fixtures/`.
+  Learned on the way: 4.8's default password policy caps passwords at 14 characters (the first 4.8 start imported no
+  users), so the dev passwords are now shorter. Consequences for later tasks: `/self` returns the encrypted password and
+  ignores `exclude`, so the client drops it; search honours `?exclude=credentials`; `find_user` uses `[polyStringNorm]` on
+  `name`/`fullName` and `[stringIgnoreCase]` on `emailAddress` with `orderBy: name`; 403 bodies are HTML and 500 bodies
+  carry stack traces, so error mapping uses the status code only. D5 details changed: `effectiveStatus`
+  replaces `administrativeStatus` (the latter is absent unless set), and the query must contain a letter or digit
+  (otherwise `polyStringNorm` reduces it to nothing and it matches every user).
+- 2026-12-10: Task 6 done from the image schemas: the `oidc` module's `resourceServer` exists in 4.8, 4.10 and 4.11;
+  4.11 dropped the duplicate fields directly on `resourceServer`.

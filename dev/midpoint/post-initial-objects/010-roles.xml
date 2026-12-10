@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Dev and test only. Roles for the midpoint-mcp tests: REST self and search, with two different read scopes. -->
+<objects xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3">
+
+    <role oid="7d3c6e2a-4b1f-4c8e-9a10-000000000001">
+        <name>mcp-reader</name>
+        <description>midpoint-mcp tests: REST self and search, may read all users.</description>
+        <authorization>
+            <name>rest-self-and-search</name>
+            <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-rest-3#getSelf</action>
+            <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-rest-3#searchObjects</action>
+        </authorization>
+        <authorization>
+            <name>read-all-users</name>
+            <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#read</action>
+            <object>
+                <type>UserType</type>
+            </object>
+        </authorization>
+    </role>
+
+    <role oid="7d3c6e2a-4b1f-4c8e-9a10-000000000002">
+        <name>mcp-self</name>
+        <description>midpoint-mcp tests: REST self and search, may read only their own user.</description>
+        <authorization>
+            <name>rest-self-and-search</name>
+            <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-rest-3#getSelf</action>
+            <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-rest-3#searchObjects</action>
+        </authorization>
+        <authorization>
+            <name>read-self</name>
+            <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#read</action>
+            <object>
+                <special>self</special>
+            </object>
+        </authorization>
+    </role>
+
+</objects>
