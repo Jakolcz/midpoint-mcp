@@ -1,0 +1,138 @@
+{
+  "user" : {
+    "@metadata" : {
+      "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "@id" : 2,
+      "storage" : {
+        "createTimestamp" : "2026-12-10T09:01:00.544Z",
+        "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#objectImport"
+      },
+      "process" : {
+        "requestTimestamp" : "2026-12-10T09:01:00.544Z"
+      }
+    },
+    "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000101",
+    "version" : "4",
+    "name" : "mcp.reader",
+    "assignment" : {
+      "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "@metadata" : {
+        "@id" : 3,
+        "storage" : {
+          "createTimestamp" : "2026-12-10T09:01:00.554Z",
+          "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#init"
+        },
+        "process" : {
+          "requestTimestamp" : "2026-12-10T09:01:00.544Z"
+        },
+        "provenance" : {
+          "acquisition" : {
+            "@id" : 4,
+            "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#init",
+            "timestamp" : "2026-12-10T09:01:00.544Z"
+          }
+        }
+      },
+      "@id" : 1,
+      "targetRef" : {
+        "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000001",
+        "relation" : "org:default",
+        "type" : "c:RoleType"
+      },
+      "activation" : {
+        "effectiveStatus" : "enabled"
+      }
+    },
+    "iteration" : 0,
+    "iterationToken" : "",
+    "roleMembershipRef" : {
+      "@metadata" : {
+        "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+        "@id" : 6,
+        "storage" : {
+          "createTimestamp" : "2026-12-10T09:01:00.551Z"
+        },
+        "provenance" : {
+          "assignmentPath" : {
+            "sourceRef" : {
+              "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000101",
+              "relation" : "org:default",
+              "type" : "c:UserType"
+            },
+            "segment" : {
+              "@id" : 7,
+              "segmentOrder" : 1,
+              "assignmentId" : 1,
+              "targetRef" : {
+                "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000001",
+                "relation" : "org:default",
+                "type" : "c:RoleType"
+              },
+              "matchingOrder" : true
+            }
+          }
+        }
+      },
+      "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000001",
+      "relation" : "org:default",
+      "type" : "c:RoleType"
+    },
+    "activation" : {
+      "effectiveStatus" : "enabled",
+      "enableTimestamp" : "2026-12-10T09:01:00.547Z",
+      "lockoutStatus" : "normal"
+    },
+    "emailAddress" : "alice.reader@example.com",
+    "credentials" : {
+      "password" : {
+        "@metadata" : {
+          "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+          "@id" : 5,
+          "storage" : {
+            "createTimestamp" : "2026-12-10T09:01:00.547Z",
+            "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#init"
+          }
+        },
+        "value" : {
+          "encryptedData" : {
+            "encryptionMethod" : {
+              "algorithm" : "http://www.w3.org/2001/04/xmlenc#aes256-cbc"
+            },
+            "keyInfo" : {
+              "keyName" : "oO+vhG7sLC/Xs8xjDUGWN9moY4g="
+            },
+            "cipherData" : {
+              "cipherValue" : "HyehE1PXvs/7LsThnR3Yfk4CkxZAbOYBNdvKac5YHEs="
+            }
+          }
+        }
+      }
+    },
+    "behavior" : {
+      "authentication" : {
+        "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+        "@id" : 8,
+        "lastSuccessfulLogin" : {
+          "timestamp" : "2026-12-10T09:01:02.790Z",
+          "from" : "172.20.0.1"
+        },
+        "previousSuccessfulLogin" : {
+          "timestamp" : "2026-12-10T09:01:02.139Z",
+          "from" : "172.20.0.1"
+        },
+        "authenticationAttempt" : {
+          "sequenceIdentifier" : "rest-default",
+          "moduleIdentifier" : "httpBasic",
+          "lastSuccessfulAuthentication" : {
+            "timestamp" : "2026-12-10T09:01:02.777Z",
+            "from" : "172.20.0.1"
+          }
+        },
+        "sequenceIdentifier" : "rest-default"
+      }
+    },
+    "fullName" : "Alice Reader",
+    "givenName" : "Alice",
+    "familyName" : "Reader"
+  }
+}

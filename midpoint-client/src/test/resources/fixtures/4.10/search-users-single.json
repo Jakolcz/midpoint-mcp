@@ -1,0 +1,35 @@
+{
+  "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+  "object" : {
+    "@ns" : "http://midpoint.evolveum.com/xml/ns/public/common/api-types-3",
+    "@type" : "http://midpoint.evolveum.com/xml/ns/public/common/api-types-3#ObjectListType",
+    "object" : [ {
+      "@ns" : "http://midpoint.evolveum.com/xml/ns/public/common/common-3",
+      "@type" : "c:UserType",
+      "@metadata" : {
+        "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+        "storage" : {
+          "createTimestamp" : "2026-12-10T09:00:07.902Z",
+          "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#objectImport"
+        },
+        "process" : {
+          "requestTimestamp" : "2026-12-10T09:00:07.902Z"
+        },
+        "@id" : 1
+      },
+      "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000104",
+      "version" : "0",
+      "name" : "patrick.obrien",
+      "iteration" : 0,
+      "iterationToken" : "",
+      "activation" : {
+        "effectiveStatus" : "enabled",
+        "enableTimestamp" : "2026-12-10T09:00:07.904Z"
+      },
+      "emailAddress" : "pat.obrien@example.com",
+      "fullName" : "Patrick \"Pat\" O'Brien",
+      "givenName" : "Patrick",
+      "familyName" : "O'Brien"
+    } ]
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "user" : {
+    "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000101",
+    "version" : "5",
+    "name" : "mcp.reader",
+    "metadata" : {
+      "requestTimestamp" : "2026-12-10T08:59:02.474Z",
+      "createTimestamp" : "2026-12-10T08:59:02.483Z",
+      "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#init"
+    },
+    "operationExecution" : {
+      "@id" : 2,
+      "recordType" : "simple",
+      "timestamp" : "2026-12-10T08:59:02.493Z",
+      "operation" : {
+        "objectDelta" : {
+          "changeType" : "add",
+          "objectType" : "c:UserType"
+        },
+        "executionResult" : {
+          "operation" : "com.evolveum.midpoint.model.impl.lens.ChangeExecutor.executeDelta",
+          "status" : "success",
+          "importance" : "normal",
+          "token" : 1000000000000000598
+        },
+        "objectName" : "mcp.reader"
+      },
+      "status" : "success",
+      "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#init"
+    },
+    "assignment" : {
+      "@id" : 1,
+      "metadata" : {
+        "requestTimestamp" : "2026-12-10T08:59:02.474Z",
+        "createTimestamp" : "2026-12-10T08:59:02.483Z",
+        "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#init"
+      },
+      "targetRef" : {
+        "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000001",
+        "relation" : "org:default",
+        "type" : "c:RoleType"
+      },
+      "activation" : {
+        "effectiveStatus" : "enabled"
+      }
+    },
+    "iteration" : 0,
+    "iterationToken" : "",
+    "roleMembershipRef" : {
+      "@metadata" : {
+        "storage" : {
+          "createTimestamp" : "2026-12-10T08:59:02.480Z"
+        },
+        "provenance" : {
+          "assignmentPath" : {
+            "sourceRef" : {
+              "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000101",
+              "relation" : "org:default",
+              "type" : "c:UserType"
+            },
+            "segment" : {
+              "segmentOrder" : 1,
+              "assignmentId" : 1,
+              "targetRef" : {
+                "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000001",
+                "relation" : "org:default",
+                "type" : "c:RoleType"
+              },
+              "matchingOrder" : true
+            }
+          }
+        }
+      },
+      "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000001",
+      "relation" : "org:default",
+      "type" : "c:RoleType"
+    },
+    "activation" : {
+      "effectiveStatus" : "enabled",
+      "enableTimestamp" : "2026-12-10T08:59:02.476Z",
+      "lockoutStatus" : "normal"
+    },
+    "emailAddress" : "alice.reader@example.com",
+    "credentials" : {
+      "password" : {
+        "metadata" : {
+          "createTimestamp" : "2026-12-10T08:59:02.476Z",
+          "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#init"
+        },
+        "value" : {
+          "encryptedData" : {
+            "encryptionMethod" : {
+              "algorithm" : "http://www.w3.org/2001/04/xmlenc#aes256-cbc"
+            },
+            "keyInfo" : {
+              "keyName" : "JvvPBCMnMuBV4KJjv00FnOlFXWA="
+            },
+            "cipherData" : {
+              "cipherValue" : "eWYtU0QomjIdaikNQ5fs4A+kqVorlmCU85T5M11y+48="
+            }
+          }
+        }
+      }
+    },
+    "behavior" : {
+      "authentication" : {
+        "@id" : 3,
+        "lastSuccessfulLogin" : {
+          "timestamp" : "2026-12-10T08:59:10.260Z",
+          "from" : "172.20.0.1"
+        },
+        "previousSuccessfulLogin" : {
+          "timestamp" : "2026-12-10T08:59:04.761Z",
+          "from" : "172.20.0.1"
+        },
+        "authenticationAttempt" : {
+          "sequenceIdentifier" : "rest-default",
+          "moduleIdentifier" : "httpBasic",
+          "lastSuccessfulAuthentication" : {
+            "timestamp" : "2026-12-10T08:59:10.255Z",
+            "from" : "172.20.0.1"
+          }
+        },
+        "sequenceIdentifier" : "rest-default"
+      }
+    },
+    "fullName" : "Alice Reader",
+    "givenName" : "Alice",
+    "familyName" : "Reader"
+  }
+}

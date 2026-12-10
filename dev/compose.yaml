@@ -1,0 +1,84 @@
+# Development and test midPoint with seeded users. Never expose it: the passwords below are public.
+#
+#   docker compose -f dev/compose.yaml up -d            # midPoint 4.11, PostgreSQL 17
+#   MP_VER=4.10 docker compose -f dev/compose.yaml up -d
+#   MP_VER=4.8 PG_VER=16 docker compose -f dev/compose.yaml up -d
+#   docker compose -f dev/compose.yaml down -v          # stop and delete all data (needed before switching versions)
+#
+# Based on Evolveum's https://github.com/Evolveum/midpoint-docker/blob/master/docker-compose.yml.
+# GUI and REST: http://localhost:8080/midpoint (REST base: /midpoint/ws/rest). Seeded objects: dev/midpoint/.
+
+name: midpoint-mcp-dev
+
+services:
+  midpoint_data:
+    image: postgres:${PG_VER:-17}-alpine
+    environment:
+      - POSTGRES_PASSWORD=db.secret.pw.007
+      - POSTGRES_USER=midpoint
+      - POSTGRES_INITDB_ARGS=--lc-collate=en_US.utf8 --lc-ctype=en_US.utf8
+    volumes:
+      - midpoint_data:/var/lib/postgresql/data
+    # Over TCP on purpose: during initdb the image runs a temporary server on the Unix socket only, which a socket
+    # check would already report as ready.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U midpoint -d midpoint"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  data_init:
+    image: evolveum/midpoint:${MP_VER:-4.11}-latest
+    command: >
+      bash -c "
+      set -e ;
+      cd /opt/midpoint ;
+      bin/midpoint.sh init-native ;
+      bin/ninja.sh -B info >/dev/null 2>/tmp/ninja.log || true ;
+      if grep -q ERROR /tmp/ninja.log ; then
+      bin/ninja.sh run-sql --create --mode REPOSITORY ;
+      bin/ninja.sh run-sql --create --mode AUDIT ;
+      else
+      echo 'Repository init is not needed.' ;
+      fi
+      "
+    depends_on:
+      midpoint_data:
+        condition: service_healthy
+    environment:
+      - MP_SET_midpoint_repository_jdbcUsername=midpoint
+      - MP_SET_midpoint_repository_jdbcPassword=db.secret.pw.007
+      - MP_SET_midpoint_repository_jdbcUrl=jdbc:postgresql://midpoint_data:5432/midpoint
+      - MP_SET_midpoint_repository_database=postgresql
+      - MP_INIT_CFG=/opt/midpoint/var
+    volumes:
+      - midpoint_home:/opt/midpoint/var
+
+  midpoint_server:
+    image: evolveum/midpoint:${MP_VER:-4.11}-latest
+    depends_on:
+      data_init:
+        condition: service_completed_successfully
+      midpoint_data:
+        condition: service_started
+    command: ["/opt/midpoint/bin/midpoint.sh", "container"]
+    ports:
+      - 127.0.0.1:8080:8080
+    environment:
+      - MP_SET_midpoint_repository_jdbcUsername=midpoint
+      - MP_SET_midpoint_repository_jdbcPassword=db.secret.pw.007
+      - MP_SET_midpoint_repository_jdbcUrl=jdbc:postgresql://midpoint_data:5432/midpoint
+      - MP_SET_midpoint_repository_database=postgresql
+      - MP_UNSET_midpoint_repository_hibernateHbm2ddl=1
+      - MP_NO_ENV_COMPAT=1
+      # 4.8's default password policy allows at most 14 characters; longer seeded passwords make the import fail.
+      - MP_SET_midpoint_administrator_initialPassword=McpAdmin.2026
+      # Copies dev/midpoint/post-initial-objects into midPoint home; imported once on first start.
+      - MP_ENTRY_POINT=/opt/midpoint-dirs-docker-entrypoint
+    volumes:
+      - midpoint_home:/opt/midpoint/var
+      - ./midpoint:/opt/midpoint-dirs-docker-entrypoint:ro
+
+volumes:
+  midpoint_data:
+  midpoint_home:

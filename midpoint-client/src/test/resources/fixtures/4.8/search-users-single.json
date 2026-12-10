@@ -1,0 +1,47 @@
+{
+  "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+  "object" : {
+    "@type" : "http://midpoint.evolveum.com/xml/ns/public/common/api-types-3#ObjectListType",
+    "object" : [ {
+      "@type" : "c:UserType",
+      "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000104",
+      "version" : "1",
+      "name" : "patrick.obrien",
+      "metadata" : {
+        "requestTimestamp" : "2026-12-10T08:59:02.526Z",
+        "createTimestamp" : "2026-12-10T08:59:02.529Z",
+        "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#init"
+      },
+      "operationExecution" : {
+        "@id" : 1,
+        "recordType" : "simple",
+        "timestamp" : "2026-12-10T08:59:02.535Z",
+        "operation" : {
+          "objectDelta" : {
+            "changeType" : "add",
+            "objectType" : "c:UserType"
+          },
+          "executionResult" : {
+            "operation" : "com.evolveum.midpoint.model.impl.lens.ChangeExecutor.executeDelta",
+            "status" : "success",
+            "importance" : "normal",
+            "token" : 1000000000000000613
+          },
+          "objectName" : "patrick.obrien"
+        },
+        "status" : "success",
+        "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#init"
+      },
+      "iteration" : 0,
+      "iterationToken" : "",
+      "activation" : {
+        "effectiveStatus" : "enabled",
+        "enableTimestamp" : "2026-12-10T08:59:02.528Z"
+      },
+      "emailAddress" : "pat.obrien@example.com",
+      "fullName" : "Patrick \"Pat\" O'Brien",
+      "givenName" : "Patrick",
+      "familyName" : "O'Brien"
+    } ]
+  }
+}
