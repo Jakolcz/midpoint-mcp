@@ -1,9 +1,8 @@
 # 0001: Foundation
 
 Status: in progress
-Next step: once the owner has enabled the dependency graph (`docs/github-setup.md` step 0), re-run Dependency review on
-PR #1; when CI passes and it is merged, run the rest of `docs/github-setup.md`, confirm Dependabot, set this plan to done,
-and start M1 by drafting plan 0002 (first real tools, local mode).
+Next step: the owner merges PR #1 and runs `docs/github-setup.md` steps 1–4; then confirm Dependabot (step 5), set this
+plan to done, and start M1 by drafting plan 0002 (first real tools, local mode).
 
 ## Goal
 
@@ -111,7 +110,7 @@ Open questions (not blocking M0):
 - [x] README, SECURITY.md, CONTRIBUTING.md, CHANGELOG.md, PR template, `.gitattributes`, `.editorconfig`
 - [x] `docs/github-setup.md` with `gh` commands for branch protection, Dependabot alerts and security updates, secret scanning, private vulnerability reporting
 - [x] Fresh-clone build, actionlint clean, this plan up to date with "Next step" pointing to M1
-- [ ] After the owner approves the push and opens the PR: CI passes on GitHub
+- [x] After the owner approves the push and opens the PR: CI passes on GitHub
 
 ## Verification
 
@@ -145,3 +144,5 @@ Open questions (not blocking M0):
   dependency page says so; the owner's own token gets the same 403). The plan wrongly assumed it is on for public repos.
   Fix is a repository setting, so `docs/github-setup.md` now has it as step 0, before any PR. Blocked on the owner turning
   it on; the workflow itself is unchanged.
+- 2026-12-10: Owner enabled the dependency graph; the compare API now answers. Re-ran Dependency review on 7809058: all six
+  checks pass (Build and test, Lint workflows, Dependency review, Analyze (java-kotlin), Analyze (actions), CodeQL).
