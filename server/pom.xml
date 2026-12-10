@@ -67,6 +67,12 @@
             </plugin>
             <plugin>
                 <artifactId>maven-failsafe-plugin</artifactId>
+                <configuration>
+                    <excludes>
+                        <!-- Need a running midPoint: see the midpoint-it profile. -->
+                        <exclude>**/*MidpointIT.java</exclude>
+                    </excludes>
+                </configuration>
                 <executions>
                     <execution>
                         <goals>
@@ -78,4 +84,24 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!-- Real-midPoint tests: start dev/compose.yaml, then ./mvnw verify -Pmidpoint-it (MIDPOINT_IT_URL optional). -->
+        <profile>
+            <id>midpoint-it</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <artifactId>maven-failsafe-plugin</artifactId>
+                        <configuration>
+                            <excludes combine.self="override"/>
+                            <includes combine.self="override">
+                                <include>**/*MidpointIT.java</include>
+                            </includes>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>

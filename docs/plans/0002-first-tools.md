@@ -1,8 +1,8 @@
 # 0002: First real tools, local mode
 
 Status: in progress
-Next step: task 4, real-midPoint tests: `*MidpointIT` under a `midpoint-it` Maven profile against `MIDPOINT_IT_URL`,
-including hostile terms and the self-only user, run locally against 4.8, 4.10 and 4.11.
+Next step: task 5, `.github/workflows/nightly.yml`: matrix 4.8 (PostgreSQL 16), 4.10, 4.11; compose up, wait script,
+`./mvnw verify -Pmidpoint-it`, `docker compose logs` on failure; actionlint clean.
 
 ## Goal
 
@@ -142,7 +142,7 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1â€
   escaping MQL builder, records, error types. Unit tests against fixtures of all three versions.
 - [x] 3. `server`: `midpoint.*` config, `whoami` and `find_user` tools, length caps, audit line, error mapping. MCP tests
   for protocol versions 2025-11-25 and 2026-07-28 against the mock; secret-not-leaked test; stdio IT for the audit line.
-- [ ] 4. Real-midPoint tests (`-Pmidpoint-it`) including hostile terms and the self-only user; run locally against all
+- [x] 4. Real-midPoint tests (`-Pmidpoint-it`) including hostile terms and the self-only user; run locally against all
   three versions.
 - [ ] 5. `nightly.yml`; actionlint clean.
 - [x] 6. REST authentication options per version for M3 (open question above), in `docs/midpoint-notes.md`.
@@ -198,3 +198,9 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1â€
   Also ran the jar over stdio against the live 4.11 dev midPoint: both tools answered, stdout carried only JSON, one audit
   line per call on stderr. Learned: the server handles stdio messages concurrently, so a client must wait for the
   `initialize` response before sending more (real clients do).
+- 2026-12-10: Task 4 done. `UserToolsMidpointIT` runs the packaged jar over stdio, one process per seeded user, against
+  `MIDPOINT_IT_URL` (default `http://localhost:8080/midpoint`, the compose URL): whoami for both users, case, accent and
+  punctuation leniency, paging in name order, four hostile terms returning nobody, the self-only user finding only
+  themself, the instruction-like full name returned as data, and a wrong password. The `midpoint-it` profile runs only
+  `*MidpointIT`; a normal `verify` excludes them (checked: only the two stdio ITs ran). All 15 pass on 4.11.1, 4.10.6 and
+  4.8.15, each started from an empty database.
