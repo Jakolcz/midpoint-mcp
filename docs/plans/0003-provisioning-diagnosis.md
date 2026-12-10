@@ -1,8 +1,8 @@
 # 0003: Provisioning diagnosis
 
 Status: in progress
-Next step: task 6, real-midPoint tests (`*MidpointIT`) for the four tools on the seeded failures, including the leak
-check with the cleartext markers; the nightly gains the seed step.
+Next step: task 7, ADR 0005 (classification) and the docs: README (four tools, the midPoint authorizations they need
+including 4.8's `#search`, `dev/seed-failures.sh`), CHANGELOG, CLAUDE.md commands.
 
 ## Goal
 
@@ -151,6 +151,10 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1â€
 - Seed roles: `mcp-reader` gains REST `#getObject` and model `#read` on shadows and resources; `mcp-self` may read only
   its own user and shadows, which a real-midPoint test checks.
 - The nightly starts the LDAP container and runs the seed script; its path filter gains the new files.
+- Added in task 6: on midPoint 4.8 the connected user needs `authorization-model-3#search` on users and shadows for
+  `list_provisioning_errors` (4.8 otherwise answers its search with nobody, silently). The seed roles have it, the
+  README will say so, and when that search returns nobody while users with failed records of their own exist, the
+  tool answers with an error naming the authorization instead of an empty list.
 - What each failure leaves behind, per version, goes to `docs/midpoint-notes.md`.
 
 ## Open questions (not blocking)
@@ -171,7 +175,7 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1â€
 - [x] 4. `server`: the four tools, MCP tests for protocol versions 2025-11-25 and 2026-07-28 against the mock, output
   schema test, audit lines, error mapping.
 - [x] 5. Secret-leak test (D5) against the mock; the real-midPoint variant in task 6.
-- [ ] 6. Real-midPoint tests (`*MidpointIT`) for each failure, the healthy user and the self-only user, on all three
+- [x] 6. Real-midPoint tests (`*MidpointIT`) for each failure, the healthy user and the self-only user, on all three
   versions; nightly updated; actionlint clean.
 - [ ] 7. ADR 0005 (classification); README (tools, authorizations, dev setup), CHANGELOG, `docs/midpoint-notes.md`,
   CLAUDE.md commands.
@@ -257,3 +261,15 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1â€
   credentials into its name failed it on 4.10 and 4.11 (4.8 keeps no password in shadows, so nothing secret was
   copied there; `docs/midpoint-notes.md` corrected), and logging the server's password failed it on all three. D5's
   "LDAP userPassword if the shadow caches it" does not apply: no version caches it as an attribute.
+- 2026-12-10: Task 6 done. `ProvisioningToolsMidpointIT` runs the packaged jar over stdio as `mcp.reader` and `mcp.self`:
+  each failure's category, the healthy user (account live, no findings, role effective), an account waiting for a
+  retry, `list_provisioning_errors` finding exactly the four failure users, the self-only user (403 for others, no
+  errors listed, its own account and the resource state visible), and the leak check against real data (cleartext
+  markers, protected-value keys, tool results and the processes' stderr). The nightly runs `dev/seed-failures.sh`
+  after waiting for midPoint; actionlint clean. First run: all passed on 4.10.6 and 4.11.1 (also on a 4.11 seeded half
+  an hour earlier), but on 4.8.15 `list_provisioning_errors` found nobody. Probing as `mcp.reader` showed 4.8 answers
+  any search containing `linkRef/@` with nobody unless the user has `#search` on both `UserType` and `ShadowType`
+  (details in `docs/midpoint-notes.md`). Fixed by granting it in the seed roles and guarding the tool (see "Decided
+  here"); `anyUserWithOwnFailures` added to the client, `FakeMidpoint` can answer by request body for the guard's test.
+  Then all 9 new and 15 M1 real-midPoint tests passed on 4.8.15, 4.10.6 and 4.11.1, each from an empty database, and
+  `./mvnw verify` passes. The guard itself is tested against the mock only; real 4.8 was probed by hand.

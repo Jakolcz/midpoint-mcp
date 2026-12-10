@@ -152,6 +152,11 @@ Checked on all three versions as administrator and with the seeded roles.
 - **Queries on users** work as expected: `operationExecution matches (status = "fatal_error" and timestamp > "…")`, and
   dereferencing links, `linkRef/@ matches (operationExecution matches (status = "in_progress"))` or
   `linkRef/@ matches (pendingOperation exists)`. Ordered by `name` they page like M1 searches.
+- **4.8 needs `#search` to dereference links.** For a user with only `authorization-model-3#read`, 4.8 answers any
+  user search whose filter contains `linkRef/@` with nobody, without an error, even when an `or` branch without it
+  matches (`name = "ldap.down" or linkRef/@ matches (…)` found nothing; `name = "ldap.down"` alone found the user).
+  Adding `authorization-model-3#search` for `UserType` and `ShadowType` fixes it; either type alone does not
+  (each tried on a fresh 4.8.15). Administrators and 4.10, 4.11 with `#read` only are not affected.
 - **Queries on shadows** with `noFetch` need the resource and a kind (or object class) in the filter: without the
   resource 500 "Resource not defined in a search query", with only the resource 400 "Object type or object class must
   be specified". `resourceRef matches (oid = "…") and kind = "account" and name = "…"` works; so do `… and kind =
@@ -163,7 +168,7 @@ Checked on all three versions as administrator and with the seeded roles.
   `mcp.reader`, who may not read roles, still got the role names (not checked on 4.8 and 4.10).
 - **Audit:** `GET /ws/rest/audit` answers 400 "Not suitable class found for rest type: audit" on all three versions.
 - **Authorizations** (seed roles in `010-roles.xml`): `authorization-rest-3#getObject` for `GET` by OID; model `#read` on
-  `ShadowType` and `ResourceType`. A shadow read limited by `<owner><special>self</special></owner>` gives the user their
+  `ShadowType` and `ResourceType`; on 4.8 also model `#search` on `UserType` and `ShadowType` (above). A shadow read limited by `<owner><special>self</special></owner>` gives the user their
   own shadows and 403 for others. A resource read limited to `<item>` name, operationalState and
   administrativeOperationalState returns only those (plus `oid`, `version`): connector configuration stays unreadable.
 

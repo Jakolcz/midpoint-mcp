@@ -178,6 +178,28 @@ class ProvisioningToolsTest {
         });
     }
 
+    @Test
+    void listProvisioningErrorsNamesTheAuthorizationMidpoint48SilentlyNeeds() {
+        serve("4.8");
+        // As midPoint 4.8 answers without #search: nobody for the search through links, the failures without them.
+        midpoint.respondWhenBodyContains(
+                "users/search", "linkRef/@", 200, FakeMidpoint.fixture("4.8", "search-users-empty.json"));
+        try {
+            call("list_provisioning_errors", Map.of(), response -> {
+                String message = errorText(response);
+                assertTrue(message.contains("authorization-model-3#search"), message);
+            });
+            // Nobody either way: no failures, no error.
+            midpoint.respondWithFixture("users/search", "4.8", "search-users-empty.json");
+            call(
+                    "list_provisioning_errors",
+                    Map.of(),
+                    response -> assertEquals(new JsonArray(), ok(response).getJsonArray("users")));
+        } finally {
+            midpoint.forgetBodyResponses();
+        }
+    }
+
     @ParameterizedTest
     @CsvSource({
         "4.8, duplicate, account_already_exists",

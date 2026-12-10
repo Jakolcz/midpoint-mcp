@@ -28,6 +28,18 @@
                 <type>ResourceType</type>
             </object>
         </authorization>
+        <!-- midPoint 4.8 needs #search, not only #read, to dereference links in a search (linkRef/@): without it a
+             user search that does so returns nobody. 4.10 and 4.11 don't. -->
+        <authorization>
+            <name>search-users-and-shadows</name>
+            <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#search</action>
+            <object>
+                <type>UserType</type>
+            </object>
+            <object>
+                <type>ShadowType</type>
+            </object>
+        </authorization>
     </role>
 
     <role oid="7d3c6e2a-4b1f-4c8e-9a10-000000000002">
@@ -66,6 +78,20 @@
             <item>name</item>
             <item>operationalState</item>
             <item>administrativeOperationalState</item>
+        </authorization>
+        <!-- See mcp-reader: midPoint 4.8 needs #search to dereference links in a search. -->
+        <authorization>
+            <name>search-self-and-own-shadows</name>
+            <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#search</action>
+            <object>
+                <special>self</special>
+            </object>
+            <object>
+                <type>ShadowType</type>
+                <owner>
+                    <special>self</special>
+                </owner>
+            </object>
         </authorization>
     </role>
 

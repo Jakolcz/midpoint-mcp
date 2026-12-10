@@ -409,6 +409,14 @@ public class ProvisioningTools {
                     checkPage(limit, 50, offset);
                     Instant since = clock.instant().minus(Duration.ofDays(days));
                     FailurePage page = new Diagnostics(client).recentFailures(since, offset, limit);
+                    // midPoint 4.8 silently returns nobody for this search without #search (docs/midpoint-notes.md):
+                    // say so rather than report no errors.
+                    if (offset == 0 && page.users().isEmpty() && client.anyUserWithOwnFailures(since)) {
+                        throw new ToolCallException("midPoint returned no users, yet some have failed operations: on"
+                                + " midPoint 4.8 the midPoint user also needs the authorization"
+                                + " http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#search"
+                                + " for users and shadows (UserType, ShadowType) for this search.");
+                    }
                     List<UserErrors> users = page.users().stream()
                             .map(u -> new UserErrors(
                                     UserTools.found(u.user()),

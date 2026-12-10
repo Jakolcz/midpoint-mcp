@@ -48,8 +48,9 @@ public final class MidpointClient implements AutoCloseable {
 
     // %1$s is the quoted time. A retried failure (target down, wrong credentials) leaves nothing on the user, only an
     // in_progress record on its shadow; see docs/midpoint-notes.md.
-    private static final String FAILED_USERS_FILTER = "operationExecution matches (timestamp > %1$s"
-            + " and (status = \"fatal_error\" or status = \"partial_error\"))"
+    private static final String OWN_FAILURES_FILTER = "operationExecution matches (timestamp > %1$s"
+            + " and (status = \"fatal_error\" or status = \"partial_error\"))";
+    private static final String FAILED_USERS_FILTER = OWN_FAILURES_FILTER
             + " or linkRef/@ matches (operationExecution matches (timestamp > %1$s"
             + " and (status = \"fatal_error\" or status = \"partial_error\" or status = \"in_progress\")))";
 
@@ -159,6 +160,17 @@ public final class MidpointClient implements AutoCloseable {
         return searchUsers("users/search?options=resolveNames&exclude=credentials", filter, offset, maxSize).stream()
                 .map(Mapping::userDetail)
                 .toList();
+    }
+
+    /**
+     * Whether any user the caller may read has a fatal or partial error record of their own newer than {@code since}.
+     * midPoint 4.8 returns nobody for {@link #findUsersWithFailures} when the caller lacks the {@code #search}
+     * authorization it needs there; this search, without links, tells that apart from "no failures".
+     */
+    public boolean anyUserWithOwnFailures(Instant since) {
+        Objects.requireNonNull(since, "since");
+        String filter = OWN_FAILURES_FILTER.formatted(Mql.quote(since.toString()));
+        return !searchUsers("users/search?exclude=credentials", filter, 0, 1).isEmpty();
     }
 
     private List<JsonNode> searchUsers(String path, String filter, int offset, int maxSize) {

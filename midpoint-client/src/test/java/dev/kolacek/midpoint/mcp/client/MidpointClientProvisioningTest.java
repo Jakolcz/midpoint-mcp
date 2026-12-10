@@ -263,6 +263,23 @@ class MidpointClientProvisioningTest {
         assertEquals(expected, JsonMapper.shared().readTree(request.body()));
     }
 
+    @Test
+    void anyUserWithOwnFailuresSearchesWithoutLinks() {
+        midpoint.respondWithFixture("users/search", "4.8", "search-users-failures.json");
+        assertTrue(client.anyUserWithOwnFailures(Instant.parse("2026-12-03T10:15:30Z")));
+        midpoint.respondWithFixture("users/search", "4.8", "search-users-empty.json");
+        assertFalse(client.anyUserWithOwnFailures(Instant.parse("2026-12-03T10:15:30Z")));
+
+        var request = midpoint.requests().getFirst();
+        assertEquals("exclude=credentials", request.uri().getQuery());
+        var query = JsonMapper.shared().readTree(request.body()).path("query");
+        assertEquals(
+                "operationExecution matches (timestamp > \"2026-12-03T10:15:30Z\""
+                        + " and (status = \"fatal_error\" or status = \"partial_error\"))",
+                query.path("filter").path("text").stringValue());
+        assertEquals(1, query.path("paging").path("maxSize").intValue());
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"4.8", "4.10", "4.11"})
     void noRecordCarriesAnEncryptedValueFromTheResponses(String version) {
