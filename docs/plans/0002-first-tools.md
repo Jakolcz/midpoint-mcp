@@ -1,8 +1,8 @@
 # 0002: First real tools, local mode
 
 Status: in progress
-Next step: task 8, after the owner approves: push `feat/0002-first-tools`, open the PR, and check that CI and
-`nightly.yml` (all three versions) pass on it.
+Next step: the owner merges PR #4; then set this plan to done and start M2 by drafting plan 0003 (provisioning
+diagnosis).
 
 ## Goal
 
@@ -151,7 +151,7 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1â€
 - [x] 6. REST authentication options per version for M3 (open question above), in `docs/midpoint-notes.md`.
   Schema check only; not yet tried with an identity provider.
 - [x] 7. ADR 0004 (query building); README (configuration, tools, dev midPoint), CHANGELOG, CLAUDE.md commands.
-- [ ] 8. PR: CI green, and `nightly.yml` green for all three versions (it runs on PRs that touch `dev/**`).
+- [x] 8. PR: CI green, and `nightly.yml` green for all three versions (it runs on PRs that touch `dev/**`).
 
 ## Verification
 
@@ -235,3 +235,10 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1â€
   characters, Unicode separators and whitespace become `?` (test with a forged OID). Compose: PostgreSQL healthcheck
   over TCP (a socket check passes during initdb), `data_init` waits for it and fails on real errors; the wait script's
   `curl` is bounded. Null-guarded `@AfterAll` closes; `server` declares `midpoint-client` directly.
+- 2026-12-10: Task 8 done. PR #4 (https://github.com/Jakolcz/midpoint-mcp/pull/4): all 9 checks green on `f0d5adf`
+  (Build and test, Lint workflows, Dependency review, CodeQL with both analyses, and `nightly.yml` for midPoint 4.8,
+  4.10 and 4.11; the nightly run was also green on the first push, `9bb5878`). Owner's follow-up review: LGTM, one
+  non-blocking nit, now fixed: `midpointDataCannotForgeAuditFields` asserts the exact sanitised target, because `\S+`
+  without `(?U)` would also accept U+2028 and NEL; checked by running it against a `printable()` that only replaces
+  ASCII whitespace, which now fails. That last change is test-only and was verified with `./mvnw verify`; its CI runs
+  after the push (`nightly.yml` doesn't, by its path filter). All tasks of this plan are done; it closes on merge.
