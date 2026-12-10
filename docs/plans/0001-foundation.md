@@ -1,7 +1,7 @@
 # 0001: Foundation
 
 Status: in progress
-Next step: ADRs 0001–0003.
+Next step: Claude Code config.
 
 ## Goal
 
@@ -100,7 +100,7 @@ Open questions (not blocking M0):
 - [x] Maven skeleton: parent POM, modules `midpoint-client`, `diagnostics`, `server`, wrapper, Java 25, Spotless
 - [x] `ping` tool with MCP tests: HTTP with protocol 2025-11-25 and 2026-07-28, stdio against the packaged jar
 - [x] Local and remote mode from one artifact: verify the transport switches at runtime and no TCP listener in local mode
-- [ ] ADRs 0001 Quarkus, 0002 midPoint REST client, 0003 transports
+- [x] ADRs 0001 Quarkus, 0002 midPoint REST client, 0003 transports
 - [ ] Claude Code config: `CLAUDE.md` (under 100 lines, every command run), `.claude/rules/` (server, midpoint-client, GitHub workflows), `.claude/settings.json` permissions, `/continue-plan` skill
 - [ ] GitHub Actions: `ci.yml`, `codeql.yml`; minimal permissions, SHA-pinned, no `pull_request_target`, no secrets
 - [ ] Dependabot: Maven and GitHub Actions weekly, grouped, majors outside groups
