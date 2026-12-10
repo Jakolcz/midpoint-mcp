@@ -111,6 +111,8 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1â€
 ## Decided here (no owner decision needed)
 
 - `server` tools call `midpoint-client` directly in M1; there is no diagnostics logic yet.
+- midPoint tools refuse to run in the `remote` profile until M3 (added during task 7): remote mode has no per-user
+  login yet, so `MIDPOINT_*` settings there would let every HTTP client act as one midPoint user (security rule 2).
 - `midpoint-client` asks midPoint to leave out credentials where the API allows (`exclude=credentials`, verified per
   version) and maps responses to its own records; raw JSON never leaves the module. A test feeds a `/self` fixture with
   an encrypted password and checks it never appears in the tool output.
@@ -210,3 +212,7 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1â€
   requests that change `dev/**`, the workflow or a `*MidpointIT` test, so seed changes are checked on all versions before
   merge and this PR runs it without waiting for `main`. actionlint 1.7.12 clean; the version and log commands were run
   locally against the 4.11 dev midPoint. GitHub disables scheduled workflows after 60 days without repository activity.
+- 2026-12-10: While writing the README for task 7, found that task 3 let remote mode (HTTP, no login) use the
+  `MIDPOINT_*` credentials for every client, a shared-account fallback that security rule 2 forbids. Fixed before any
+  release: `MidpointConnection` refuses midPoint tools when the `remote` profile is active; `RemoteModeTest` checks that
+  midPoint is never called there and `ping` still works. M3 replaces this with per-user token exchange.

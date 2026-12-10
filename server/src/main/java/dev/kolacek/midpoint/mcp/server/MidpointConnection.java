@@ -3,6 +3,7 @@ package dev.kolacek.midpoint.mcp.server;
 import dev.kolacek.midpoint.mcp.client.MidpointClient;
 import dev.kolacek.midpoint.mcp.client.MidpointConfig;
 import io.quarkiverse.mcp.server.ToolCallException;
+import io.quarkus.runtime.configuration.ConfigUtils;
 import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.io.UncheckedIOException;
@@ -45,6 +46,12 @@ class MidpointConnection {
     }
 
     synchronized MidpointClient client() {
+        // Remote mode has no per-user login yet (M3). With these settings every HTTP client would act as one midPoint
+        // user, which security rule 2 forbids, so midPoint tools stay local-only until then.
+        if (ConfigUtils.isProfileActive("remote")) {
+            throw new ToolCallException("midPoint tools are not available in remote mode yet: it has no per-user"
+                    + " login, and this server never lets several users share one midPoint account. Use local mode.");
+        }
         if (client == null) {
             List<String> missing = new ArrayList<>();
             if (url.isEmpty()) missing.add("MIDPOINT_URL");
