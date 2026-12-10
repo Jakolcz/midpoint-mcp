@@ -1,7 +1,7 @@
 # 0001: Foundation
 
 Status: in progress
-Next step: Maven skeleton.
+Next step: `ping` tool with MCP tests.
 
 ## Goal
 
@@ -92,7 +92,7 @@ Open questions (not blocking M0):
 ## Tasks
 
 - [x] Plan structure: `docs/brief.md`, `docs/plans/README.md`, this plan, `docs/plans/drafts/` ignored, `plansDirectory` set
-- [ ] Maven skeleton: parent POM, modules `midpoint-client`, `diagnostics`, `server`, wrapper, Java 25, Spotless
+- [x] Maven skeleton: parent POM, modules `midpoint-client`, `diagnostics`, `server`, wrapper, Java 25, Spotless
 - [ ] `ping` tool with MCP tests: HTTP with protocol 2025-11-25 and 2026-07-28, stdio against the packaged jar
 - [ ] Local and remote mode from one artifact: verify the transport switches at runtime and no TCP listener in local mode
 - [ ] ADRs 0001 Quarkus, 0002 midPoint REST client, 0003 transports
