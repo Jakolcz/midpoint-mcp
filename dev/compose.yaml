@@ -19,22 +19,32 @@ services:
       - POSTGRES_INITDB_ARGS=--lc-collate=en_US.utf8 --lc-ctype=en_US.utf8
     volumes:
       - midpoint_data:/var/lib/postgresql/data
+    # Over TCP on purpose: during initdb the image runs a temporary server on the Unix socket only, which a socket
+    # check would already report as ready.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U midpoint -d midpoint"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
 
   data_init:
     image: evolveum/midpoint:${MP_VER:-4.11}-latest
     command: >
       bash -c "
+      set -e ;
       cd /opt/midpoint ;
       bin/midpoint.sh init-native ;
-      bin/ninja.sh -B info >/dev/null 2>/tmp/ninja.log ;
-      grep -q \"ERROR\" /tmp/ninja.log && (
+      bin/ninja.sh -B info >/dev/null 2>/tmp/ninja.log || true ;
+      if grep -q ERROR /tmp/ninja.log ; then
       bin/ninja.sh run-sql --create --mode REPOSITORY ;
-      bin/ninja.sh run-sql --create --mode AUDIT
-      ) ||
+      bin/ninja.sh run-sql --create --mode AUDIT ;
+      else
       echo 'Repository init is not needed.' ;
+      fi
       "
     depends_on:
-      - midpoint_data
+      midpoint_data:
+        condition: service_healthy
     environment:
       - MP_SET_midpoint_repository_jdbcUsername=midpoint
       - MP_SET_midpoint_repository_jdbcPassword=db.secret.pw.007

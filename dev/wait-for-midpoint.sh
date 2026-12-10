@@ -5,7 +5,8 @@ set -euo pipefail
 base=${1:-http://localhost:8080/midpoint}
 timeout=${2:-600}
 deadline=$((SECONDS + timeout))
-until [ "$(curl -s -o /dev/null -w '%{http_code}' -u 'mcp.reader:McpDev.2026' "$base/ws/rest/self")" = 200 ]; do
+# Each probe is bounded, so a midPoint that accepts the connection but stalls can't outlast the deadline.
+until [ "$(curl -s --connect-timeout 5 --max-time 10 -o /dev/null -w '%{http_code}' -u 'mcp.reader:McpDev.2026' "$base/ws/rest/self")" = 200 ]; do
   if [ "$SECONDS" -ge "$deadline" ]; then
     echo "midPoint at $base not ready after ${timeout}s" >&2
     exit 1

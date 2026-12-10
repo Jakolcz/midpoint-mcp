@@ -111,8 +111,9 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1â€
 ## Decided here (no owner decision needed)
 
 - `server` tools call `midpoint-client` directly in M1; there is no diagnostics logic yet.
-- midPoint tools refuse to run in the `remote` profile until M3 (added during task 7): remote mode has no per-user
-  login yet, so `MIDPOINT_*` settings there would let every HTTP client act as one midPoint user (security rule 2).
+- midPoint tools refuse to run in the `remote` profile, and whenever the HTTP listener is on outside `@QuarkusTest`,
+  until M3 (added during task 7, widened after review): remote mode has no per-user login yet, so `MIDPOINT_*` settings
+  there would let every HTTP client act as one midPoint user (security rule 2).
 - `midpoint-client` asks midPoint to leave out credentials where the API allows (`exclude=credentials`, verified per
   version) and maps responses to its own records; raw JSON never leaves the module. A test feeds a `/self` fixture with
   an encrypted password and checks it never appears in the tool output.
@@ -224,3 +225,13 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1â€
   4.11 (15 passed), `./mvnw verify`, actionlint; CLAUDE.md is 73 lines. Not run: the README's
   `claude mcp add --env ...` line, because there is no `claude` CLI on this machine (as in M0); the same settings were
   exercised through `UserToolsStdioIT` and by hand over stdio.
+- 2026-12-10: PR #4 opened. Owner's review: 11 inline comments, all valid and all handled on the branch. Output records
+  leave absent values out (`@JsonInclude(NON_NULL)`) because the generated schema declares plain strings; a test checks
+  results against the schema. `findUsers` rejects responses without the outer object list or with non-object users,
+  and checks its own arguments; `Redirect.NEVER` is explicit. `MidpointConfig` rejects user info, query and fragment,
+  and an unparseable `MIDPOINT_URL` is no longer echoed (the JDK's message quotes it, password included). The
+  remote-mode guard also fires when the HTTP listener is turned on without the profile (stdio IT starts the jar with
+  `-Dquarkus.http.host-enabled=true`). Blank settings count as unset. Audit: `Locale.ROOT`, and controls, format
+  characters, Unicode separators and whitespace become `?` (test with a forged OID). Compose: PostgreSQL healthcheck
+  over TCP (a socket check passes during initdb), `data_init` waits for it and fails on real errors; the wait script's
+  `curl` is bounded. Null-guarded `@AfterAll` closes; `server` declares `midpoint-client` directly.
