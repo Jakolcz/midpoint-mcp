@@ -1,8 +1,8 @@
 # 0002: First real tools, local mode
 
 Status: in progress
-Next step: task 2, `midpoint-client` (config, HTTP client with custom CA, `self()`, `searchUsers(...)`, escaping
-builder), tested against the fixtures recorded in task 1.
+Next step: task 3, `server`: `midpoint.*` config, `whoami` and `find_user` tools over `MidpointClient`, MCP tests
+against `FakeMidpoint` (share it with the server tests through a `midpoint-client` test-jar).
 
 ## Goal
 
@@ -138,7 +138,7 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1â€
 - [x] 1. Dev midPoint: `dev/compose.yaml`, seed objects, wait script. Start 4.8, 4.10 and 4.11 in turn; record observed
   wrappers, search body and paging, matching rules with `contains`, error bodies, tags, health endpoint in
   `docs/midpoint-notes.md`; record fixtures for D3.
-- [ ] 2. `midpoint-client`: connection config, HTTP client with custom CA, Basic auth, `self()`, `searchUsers(...)`,
+- [x] 2. `midpoint-client`: connection config, HTTP client with custom CA, Basic auth, `self()`, `searchUsers(...)`,
   escaping MQL builder, records, error types. Unit tests against fixtures of all three versions.
 - [ ] 3. `server`: `midpoint.*` config, `whoami` and `find_user` tools, length caps, audit line, error mapping. MCP tests
   for protocol versions 2025-11-25 and 2026-07-28 against the mock; secret-not-leaked test; stdio IT for the audit line.
@@ -180,3 +180,11 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1â€
   (otherwise `polyStringNorm` reduces it to nothing and it matches every user).
 - 2026-12-10: Task 6 done from the image schemas: the `oidc` module's `resourceServer` exists in 4.8, 4.10 and 4.11;
   4.11 dropped the duplicate fields directly on `resourceServer`.
+- 2026-12-10: Task 2 done. `MidpointClient` (`self()`, `findUsers(term, offset, maxSize)`), `MidpointConfig` (https
+  required except for loopback hosts, password hidden from `toString`), `MidpointUser`, `MidpointException` with a kind
+  per failure, and package-private `Mql.quote`. Differences from the task text: no generic `searchUsers(filter)`; the
+  client composes each query itself, so callers can pass values but never query text. Error kinds gained `TLS`, so a
+  missing `MIDPOINT_CA_FILE` can be named in the tool error. Tests: 56 in `midpoint-client`, against the fixtures of all
+  three versions through `FakeMidpoint` (JDK `HttpServer`), plus a keytool-generated certificate for the CA file; a
+  quoted value is checked against Prism's lexer rule and unescaping. Smoke run against the live 4.11 dev midPoint
+  matched the probes (paging, escaping, self-only user, 401).
