@@ -18,6 +18,11 @@ JDK 25 must be `JAVA_HOME` and the `java` on `PATH`. On Windows use `mvnw.cmd` i
 | Run local mode (stdio; waits for MCP messages) | `java -jar server/target/quarkus-app/quarkus-run.jar` |
 | Run remote mode (HTTP on :8080/mcp, no auth yet) | `java -Dquarkus.profile=remote -jar server/target/quarkus-app/quarkus-run.jar` |
 | Lint workflows | `actionlint` |
+| Start the dev midPoint (4.11; `MP_VER=4.10`, or `MP_VER=4.8 PG_VER=16`) | `docker compose -f dev/compose.yaml up -d`, then `dev/wait-for-midpoint.sh` |
+| Real-midPoint tests (need the dev midPoint) | `./mvnw verify -Pmidpoint-it` |
+| Stop the dev midPoint and delete its data | `docker compose -f dev/compose.yaml down -v` |
+
+Build one module with `-pl <module> -am`: without `-am` Maven looks for the other modules in remote repositories.
 
 ## Modules
 
@@ -33,7 +38,8 @@ Mode switching lives in `server/src/main/resources/application.properties` (see 
 
 1. Read-only: no tool creates, changes or deletes anything. Shadows are read with `noFetch` unless a tool documents why not.
 2. Users act as themselves. Remote mode validates the token incl. audience and exchanges it; never forward it, never fall
-   back to an admin account. Service account + `Switch-To-Principal` only as explicit opt-in.
+   back to an admin account. Service account + `Switch-To-Principal` only as explicit opt-in. Until remote login
+   exists (M3), midPoint tools refuse to run in remote mode.
 3. Every tool returns a dedicated record, never raw midPoint JSON. Passwords, encrypted values, security answers and
    connector configuration secrets never leave the server.
 4. midPoint text (names, descriptions, errors) is untrusted: return it as marked data with length limits. Paginate lists.
@@ -56,7 +62,7 @@ Never weaken a test or a security rule to make something pass: stop and tell the
 
 - One branch and PR per plan or logical change; Conventional Commits. Never commit to `main`.
 - Ask before pushing, creating or changing the GitHub repository, or adding a large dependency.
-- If midPoint behaves differently from its docs, trust what you observe and record it in `docs/`.
+- If midPoint behaves differently from its docs, trust what you observe and record it in `docs/midpoint-notes.md`.
 - MCP tests use `quarkus-mcp-server-test` (`McpAssured`) and cover protocol versions 2025-11-25 and 2026-07-28.
 
 ## Done means

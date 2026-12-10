@@ -50,7 +50,7 @@ Mock fixtures recorded from these runs: `midpoint-client/src/test/resources/fixt
 - `%` and `_` are not wildcards: `emailAddress contains[stringIgnoreCase] "%"` and `fullName contains[polyStringNorm] "_"`
   find nothing.
 - Escaping: `\"` inside a double-quoted string is a literal quote. The term `x" or name = "administrator`, escaped,
-  finds nothing. Prism's grammar has no other escape (see plan 0002, D1).
+  finds nothing. Prism's grammar has no other escape (see [ADR 0004](adr/0004-query-building.md)).
 
 ## Errors
 

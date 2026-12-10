@@ -1,8 +1,8 @@
 # 0002: First real tools, local mode
 
 Status: in progress
-Next step: task 7, ADR 0004 (query building), README (configuration, tools, dev midPoint), CHANGELOG and CLAUDE.md
-commands. Task 6 is already done.
+Next step: task 8, after the owner approves: push `feat/0002-first-tools`, open the PR, and check that CI and
+`nightly.yml` (all three versions) pass on it.
 
 ## Goal
 
@@ -149,7 +149,7 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1â€
 - [x] 5. `nightly.yml`; actionlint clean. Not yet run on GitHub: its first run comes with the PR (task 8).
 - [x] 6. REST authentication options per version for M3 (open question above), in `docs/midpoint-notes.md`.
   Schema check only; not yet tried with an identity provider.
-- [ ] 7. ADR 0004 (query building); README (configuration, tools, dev midPoint), CHANGELOG, CLAUDE.md commands.
+- [x] 7. ADR 0004 (query building); README (configuration, tools, dev midPoint), CHANGELOG, CLAUDE.md commands.
 - [ ] 8. PR: CI green, and `nightly.yml` green for all three versions (it runs on PRs that touch `dev/**`).
 
 ## Verification
@@ -216,3 +216,11 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1â€
   `MIDPOINT_*` credentials for every client, a shared-account fallback that security rule 2 forbids. Fixed before any
   release: `MidpointConnection` refuses midPoint tools when the `remote` profile is active; `RemoteModeTest` checks that
   midPoint is never called there and `ping` still works. M3 replaces this with per-user token exchange.
+- 2026-12-10: Task 7 done. ADR 0004 (MQL through `Mql.quote`, with the Prism evidence). README: tools table, `MIDPOINT_*`
+  settings and needed midPoint authorizations, the audit line, local-mode setup with `--env`/`"env"` and user scope,
+  the dev midPoint, tested versions, which security rules act today. CHANGELOG, CONTRIBUTING, CLAUDE.md (dev midPoint
+  and `-Pmidpoint-it` commands, `-pl â€¦ -am`, `docs/midpoint-notes.md`), `.claude/rules/mcp-tools.md` (`ToolCalls`,
+  `Untrusted`, `FakeMidpoint`). Ran every new command: compose up and the wait script, `./mvnw verify -Pmidpoint-it` on
+  4.11 (15 passed), `./mvnw verify`, actionlint; CLAUDE.md is 73 lines. Not run: the README's
+  `claude mcp add --env ...` line, because there is no `claude` CLI on this machine (as in M0); the same settings were
+  exercised through `UserToolsStdioIT` and by hand over stdio.

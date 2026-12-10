@@ -12,9 +12,12 @@ paths:
   security answers and connector configuration secrets.
 - Text that comes from midPoint (names, descriptions, error messages) is untrusted: put it in clearly named fields,
   cap its length, and never mix it into text the server writes as its own. Paginate every list with a limit.
+- Run midPoint calls through `ToolCalls.run` (error mapping and the audit line) and cap midPoint text with
+  `Untrusted.cap`; see `UserTools`.
 - Log exactly one line per tool call: user, tool, target OID, outcome. No tokens, passwords or bodies.
   Leave `quarkus.mcp.server.traffic-logging.enabled` at its default, `false`: it logs message bodies.
 - Nothing but MCP messages may reach stdout in local mode; use the logger, never `System.out`.
-- Test each tool through MCP with `McpAssured`, for protocol versions 2025-11-25 and 2026-07-28 (see `PingToolTest`).
-  `PingStdioIT` covers the packaged jar over stdio.
+- Test each tool through MCP with `McpAssured`, for protocol versions 2025-11-25 and 2026-07-28, against `FakeMidpoint`
+  and the recorded fixtures (see `UserToolsTest`). Add real-midPoint cases to a `*MidpointIT` (see
+  `UserToolsMidpointIT`); `*StdioIT` tests cover the packaged jar over stdio.
 - Remote mode (M3): validate the incoming token including audience, exchange it for a midPoint token, never forward it.
