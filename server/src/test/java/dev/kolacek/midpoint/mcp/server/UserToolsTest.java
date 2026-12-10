@@ -275,8 +275,11 @@ class UserToolsTest {
         List<String> lines = auditLinesOf(() -> call("whoami", Map.of(), response -> assertFalse(response.isError())));
 
         assertEquals(1, lines.size(), lines.toString());
+        // The exact value, not \S+: without (?U), \S only excludes ASCII whitespace and would let U+2028 and NEL pass.
         assertTrue(
-                lines.getFirst().matches("tool=whoami user=mcp\\.reader target=\\S+ outcome=ok durationMs=\\d+"),
+                lines.getFirst()
+                        .matches("tool=whoami user=mcp\\.reader target=1\\?outcome=ok\\?tool=forged\\?x"
+                                + " outcome=ok durationMs=\\d+"),
                 lines.getFirst());
     }
 
