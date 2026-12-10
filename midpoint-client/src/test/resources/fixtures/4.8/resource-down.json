@@ -5,10 +5,10 @@
     "name" : "ldap-down",
     "description" : "midpoint-mcp tests: LDAP resource whose server stops answering.",
     "metadata" : {
-      "requestTimestamp" : "2026-12-10T11:39:05.174Z",
-      "createTimestamp" : "2026-12-10T11:39:05.179Z",
+      "requestTimestamp" : "2026-12-10T12:11:07.070Z",
+      "createTimestamp" : "2026-12-10T12:11:07.074Z",
       "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#init",
-      "modifyTimestamp" : "2026-12-10T11:39:11.655Z",
+      "modifyTimestamp" : "2026-12-10T12:11:12.858Z",
       "modifierRef" : {
         "oid" : "00000000-0000-0000-0000-000000000002",
         "relation" : "org:default",
@@ -19,7 +19,7 @@
     "operationExecution" : [ {
       "@id" : 7,
       "recordType" : "simple",
-      "timestamp" : "2026-12-10T11:39:05.188Z",
+      "timestamp" : "2026-12-10T12:11:07.084Z",
       "operation" : {
         "objectDelta" : {
           "changeType" : "add",
@@ -38,7 +38,7 @@
     }, {
       "@id" : 10,
       "recordType" : "simple",
-      "timestamp" : "2026-12-10T11:39:11.719Z",
+      "timestamp" : "2026-12-10T12:11:12.921Z",
       "operation" : {
         "objectDelta" : {
           "changeType" : "modify",
@@ -48,7 +48,7 @@
           "operation" : "com.evolveum.midpoint.model.impl.lens.ChangeExecutor.executeDelta",
           "status" : "success",
           "importance" : "normal",
-          "token" : 1000000000000000945
+          "token" : 1000000000000000944
         },
         "objectName" : "ldap-down"
       },
@@ -65,24 +65,24 @@
     "operationalState" : {
       "lastAvailabilityStatus" : "down",
       "message" : "Status changed from UP to DOWN because adding null ended with communication problem, Error communicating with the resource (ldap-down: ACCOUNT/default (inetOrgPerson), ConnId com.evolveum.polygon.connector.ldap.LdapConnector v3.7.6): Connection failed: org.identityconnectors.framework.common.exceptions.ConnectionFailedException(Unable to connect to LDAP server ldap:3899: ERR_04110_CANNOT_CONNECT_TO_SERVER Cannot connect to the server: Connection refused (connect failed))->org.apache.directory.ldap.client.api.exception.InvalidConnectionException(ERR_04110_CANNOT_CONNECT_TO_SERVER Cannot connect to the server: Connection refused (connect failed))->java.net.ConnectException(Connection refused (connect failed))",
-      "timestamp" : "2026-12-10T11:39:13.812Z",
+      "timestamp" : "2026-12-10T12:11:15.068Z",
       "nodeId" : "DefaultNode"
     },
     "operationalStateHistory" : [ {
       "@id" : 9,
       "lastAvailabilityStatus" : "up",
       "message" : "Status set to UP because resource schema was successfully fetched",
-      "timestamp" : "2026-12-10T11:39:10.502Z",
+      "timestamp" : "2026-12-10T12:11:11.811Z",
       "nodeId" : "DefaultNode"
     }, {
       "@id" : 11,
       "lastAvailabilityStatus" : "down",
       "message" : "Status changed from UP to DOWN because adding null ended with communication problem, Error communicating with the resource (ldap-down: ACCOUNT/default (inetOrgPerson), ConnId com.evolveum.polygon.connector.ldap.LdapConnector v3.7.6): Connection failed: org.identityconnectors.framework.common.exceptions.ConnectionFailedException(Unable to connect to LDAP server ldap:3899: ERR_04110_CANNOT_CONNECT_TO_SERVER Cannot connect to the server: Connection refused (connect failed))->org.apache.directory.ldap.client.api.exception.InvalidConnectionException(ERR_04110_CANNOT_CONNECT_TO_SERVER Cannot connect to the server: Connection refused (connect failed))->java.net.ConnectException(Connection refused (connect failed))",
-      "timestamp" : "2026-12-10T11:39:13.812Z",
+      "timestamp" : "2026-12-10T12:11:15.068Z",
       "nodeId" : "DefaultNode"
     } ],
     "connectorRef" : {
-      "oid" : "831621c8-192e-438f-9ba8-359676c94dc4",
+      "oid" : "84d5cb3a-2c45-41b9-9502-359b329c0524",
       "relation" : "org:default",
       "type" : "c:ConnectorType",
       "filter" : {
@@ -106,10 +106,10 @@
               "algorithm" : "http://www.w3.org/2001/04/xmlenc#aes256-cbc"
             },
             "keyInfo" : {
-              "keyName" : "uiqeoiWEHRNV+D/Xjcu4klFGUWU="
+              "keyName" : "kHKK9dePWqiP+aelqlNkYHjcF2A="
             },
             "cipherData" : {
-              "cipherValue" : "7rRrkw+oe1Nx4D2Y4w5VLBUPbd38MRow/tyL14fntPA="
+              "cipherValue" : "o6a64YFePTsXgfAaO94JaCVKjLaWUD1UFHhfkwtzwJk="
             }
           }
         },

@@ -4,45 +4,48 @@
       "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
       "@id" : 1,
       "storage" : {
-        "createTimestamp" : "2026-12-10T11:37:20.496Z",
+        "createTimestamp" : "2026-12-10T11:46:10.053Z",
         "creatorRef" : {
           "oid" : "00000000-0000-0000-0000-000000000002",
           "relation" : "org:default",
-          "type" : "c:UserType"
+          "type" : "c:UserType",
+          "targetName" : "administrator"
         },
         "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest",
-        "modifyTimestamp" : "2026-12-10T11:37:20.664Z"
+        "modifyTimestamp" : "2026-12-10T11:46:10.288Z"
       },
       "process" : {
-        "requestTimestamp" : "2026-12-10T11:37:20.335Z",
+        "requestTimestamp" : "2026-12-10T11:46:09.835Z",
         "requestorRef" : {
           "oid" : "00000000-0000-0000-0000-000000000002",
           "relation" : "org:default",
-          "type" : "c:UserType"
+          "type" : "c:UserType",
+          "targetName" : "administrator"
         }
       }
     },
-    "oid" : "0e3142ed-52d8-4ed7-82ad-40cc398f11b1",
+    "oid" : "c1ed58a2-a461-464e-97c6-e4a0b6bfa6e7",
     "version" : "1",
     "name" : "uid=ldap.healthy,ou=users,dc=example,dc=com",
     "effectiveOperationPolicy" : { },
     "resourceRef" : {
       "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000201",
       "relation" : "org:default",
-      "type" : "c:ResourceType"
+      "type" : "c:ResourceType",
+      "targetName" : "ldap-main"
     },
     "shadowLifecycleState" : "live",
     "synchronizationSituation" : "linked",
-    "synchronizationTimestamp" : "2026-12-10T11:37:20.662Z",
-    "fullSynchronizationTimestamp" : "2026-12-10T11:37:20.662Z",
+    "synchronizationTimestamp" : "2026-12-10T11:46:10.285Z",
+    "fullSynchronizationTimestamp" : "2026-12-10T11:46:10.285Z",
     "synchronizationSituationDescription" : {
       "situation" : "linked",
-      "timestamp" : "2026-12-10T11:37:20.662Z",
+      "timestamp" : "2026-12-10T11:46:10.285Z",
       "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest",
       "full" : true
     },
     "objectClass" : "ri:inetOrgPerson",
-    "primaryIdentifierValue" : "b6a5eee0-0b19-46ac-a345-71cc074f1eae",
+    "primaryIdentifierValue" : "214e3afd-5e84-4b27-973e-6d76cf2fe440",
     "kind" : "account",
     "intent" : "default",
     "exists" : true,
@@ -54,7 +57,7 @@
       "dn" : "uid=ldap.healthy,ou=users,dc=example,dc=com",
       "sn" : "Healthy",
       "cn" : "Hana Healthy",
-      "entryUUID" : "b6a5eee0-0b19-46ac-a345-71cc074f1eae"
+      "entryUUID" : "214e3afd-5e84-4b27-973e-6d76cf2fe440"
     },
     "credentials" : {
       "password" : {
@@ -62,11 +65,12 @@
           "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
           "@id" : 2,
           "storage" : {
-            "createTimestamp" : "2026-12-10T11:37:20.341Z",
+            "createTimestamp" : "2026-12-10T11:46:09.844Z",
             "creatorRef" : {
               "oid" : "00000000-0000-0000-0000-000000000002",
               "relation" : "org:default",
-              "type" : "c:UserType"
+              "type" : "c:UserType",
+              "targetName" : "administrator"
             },
             "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
           }
@@ -77,17 +81,17 @@
               "algorithm" : "http://www.w3.org/2001/04/xmlenc#aes256-cbc"
             },
             "keyInfo" : {
-              "keyName" : "R3R7CU1s9NB+iKaZ1UUwDgWMo40="
+              "keyName" : "cE2bR+dr/V5gmA+Gz4C7k0mU0rI="
             },
             "cipherData" : {
-              "cipherValue" : "377juYG/gH/pdKPSV12JgzQZKyDXtJn/cdQ/JQTRNtY="
+              "cipherValue" : "xMGqygxrgrqDqVkEt9+PYkf39cL7vav/5rhOpxT1zuY="
             }
           }
         }
       }
     },
     "cachingMetadata" : {
-      "retrievalTimestamp" : "2026-12-10T11:37:20.549Z"
+      "retrievalTimestamp" : "2026-12-10T11:46:10.123Z"
     },
     "contentDescription" : "fromRepository"
   }

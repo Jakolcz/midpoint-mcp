@@ -3,11 +3,11 @@
     "@metadata" : {
       "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
       "storage" : {
-        "createTimestamp" : "2026-12-10T11:38:12.092Z",
+        "createTimestamp" : "2026-12-10T12:10:26.423Z",
         "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#objectImport"
       },
       "process" : {
-        "requestTimestamp" : "2026-12-10T11:38:12.113Z"
+        "requestTimestamp" : "2026-12-10T12:10:26.445Z"
       },
       "@id" : 1
     },
@@ -20,7 +20,7 @@
     "operationalState" : {
       "lastAvailabilityStatus" : "up",
       "message" : "Status set to UP because resource schema was successfully fetched",
-      "timestamp" : "2026-12-10T11:38:18.603Z",
+      "timestamp" : "2026-12-10T12:10:32.238Z",
       "nodeId" : "DefaultNode"
     },
     "operationalStateHistory" : {
@@ -28,11 +28,11 @@
       "@id" : 9,
       "lastAvailabilityStatus" : "up",
       "message" : "Status set to UP because resource schema was successfully fetched",
-      "timestamp" : "2026-12-10T11:38:18.603Z",
+      "timestamp" : "2026-12-10T12:10:32.238Z",
       "nodeId" : "DefaultNode"
     },
     "connectorRef" : {
-      "oid" : "47a3ae87-8662-4265-9d50-07bcbaaa1d98",
+      "oid" : "fd4947c3-ef4f-4f1e-848e-57affb659846",
       "relation" : "org:default",
       "type" : "c:ConnectorType",
       "filter" : {
@@ -56,10 +56,10 @@
               "algorithm" : "http://www.w3.org/2001/04/xmlenc#aes256-cbc"
             },
             "keyInfo" : {
-              "keyName" : "vGlOpPrfHf+X9csS4BWk5G5ToXU="
+              "keyName" : "aTdWZnLBonFD4S3bwnKAowILGWI="
             },
             "cipherData" : {
-              "cipherValue" : "pqBWq9SkIVP0rb/kejfeab6h6hW/IyQjzNn2SRHkAL0="
+              "cipherValue" : "fJDEpsnzTFUkG7+3MgZHWtRBs7n9rAjuMcFJvrdxF/E="
             }
           }
         },

@@ -4,22 +4,23 @@
     "version" : "4",
     "name" : "ldap.down",
     "metadata" : {
-      "requestTimestamp" : "2026-12-10T11:39:05.337Z",
-      "createTimestamp" : "2026-12-10T11:39:05.342Z",
+      "requestTimestamp" : "2026-12-10T12:11:07.256Z",
+      "createTimestamp" : "2026-12-10T12:11:07.262Z",
       "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#init",
-      "modifyTimestamp" : "2026-12-10T11:39:13.797Z",
+      "modifyTimestamp" : "2026-12-10T12:11:15.053Z",
       "modifierRef" : {
         "oid" : "00000000-0000-0000-0000-000000000002",
         "relation" : "org:default",
-        "type" : "c:UserType"
+        "type" : "c:UserType",
+        "targetName" : "administrator"
       },
       "modifyChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest",
-      "lastProvisioningTimestamp" : "2026-12-10T11:39:13.797Z"
+      "lastProvisioningTimestamp" : "2026-12-10T12:11:15.053Z"
     },
     "operationExecution" : [ {
       "@id" : 1,
       "recordType" : "simple",
-      "timestamp" : "2026-12-10T11:39:05.350Z",
+      "timestamp" : "2026-12-10T12:11:07.271Z",
       "operation" : {
         "objectDelta" : {
           "changeType" : "add",
@@ -38,7 +39,7 @@
     }, {
       "@id" : 3,
       "recordType" : "simple",
-      "timestamp" : "2026-12-10T11:39:13.911Z",
+      "timestamp" : "2026-12-10T12:11:15.153Z",
       "operation" : [ {
         "objectDelta" : {
           "changeType" : "modify",
@@ -48,7 +49,7 @@
           "operation" : "com.evolveum.midpoint.model.impl.lens.ChangeExecutor.executeDelta",
           "status" : "success",
           "importance" : "normal",
-          "token" : 1000000000000001230
+          "token" : 1000000000000001227
         },
         "objectName" : "ldap.down"
       }, {
@@ -60,7 +61,7 @@
           "operation" : "com.evolveum.midpoint.model.impl.lens.ChangeExecutor.linkShadow",
           "status" : "success",
           "importance" : "normal",
-          "token" : 1000000000000001231
+          "token" : 1000000000000001228
         },
         "objectName" : "ldap.down",
         "resourceOid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000203",
@@ -70,24 +71,27 @@
       "initiatorRef" : {
         "oid" : "00000000-0000-0000-0000-000000000002",
         "relation" : "org:default",
-        "type" : "c:UserType"
+        "type" : "c:UserType",
+        "targetName" : "administrator"
       },
       "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
     } ],
     "assignment" : {
       "@id" : 2,
       "metadata" : {
-        "requestTimestamp" : "2026-12-10T11:39:13.743Z",
+        "requestTimestamp" : "2026-12-10T12:11:14.996Z",
         "requestorRef" : {
           "oid" : "00000000-0000-0000-0000-000000000002",
           "relation" : "org:default",
-          "type" : "c:UserType"
+          "type" : "c:UserType",
+          "targetName" : "administrator"
         },
-        "createTimestamp" : "2026-12-10T11:39:13.797Z",
+        "createTimestamp" : "2026-12-10T12:11:15.053Z",
         "creatorRef" : {
           "oid" : "00000000-0000-0000-0000-000000000002",
           "relation" : "org:default",
-          "type" : "c:UserType"
+          "type" : "c:UserType",
+          "targetName" : "administrator"
         },
         "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
       },
@@ -95,7 +99,8 @@
         "resourceRef" : {
           "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000203",
           "relation" : "org:default",
-          "type" : "c:ResourceType"
+          "type" : "c:ResourceType",
+          "targetName" : "ldap-down"
         },
         "kind" : "account",
         "intent" : "default"
@@ -107,19 +112,20 @@
     "iteration" : 0,
     "iterationToken" : "",
     "linkRef" : {
-      "oid" : "7a94683d-9638-47b9-8d77-ad7467610385",
+      "oid" : "14deaac1-572d-4b62-9982-1149091f3bf4",
       "relation" : "org:default",
-      "type" : "c:ShadowType"
+      "type" : "c:ShadowType",
+      "targetName" : "uid=ldap.down,ou=users,dc=example,dc=com"
     },
     "activation" : {
       "effectiveStatus" : "enabled",
-      "enableTimestamp" : "2026-12-10T11:39:05.339Z"
+      "enableTimestamp" : "2026-12-10T12:11:07.258Z"
     },
     "emailAddress" : "ldap.down@example.com",
     "credentials" : {
       "password" : {
         "metadata" : {
-          "createTimestamp" : "2026-12-10T11:39:05.339Z",
+          "createTimestamp" : "2026-12-10T12:11:07.258Z",
           "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#init"
         },
         "value" : {
@@ -128,10 +134,10 @@
               "algorithm" : "http://www.w3.org/2001/04/xmlenc#aes256-cbc"
             },
             "keyInfo" : {
-              "keyName" : "uiqeoiWEHRNV+D/Xjcu4klFGUWU="
+              "keyName" : "kHKK9dePWqiP+aelqlNkYHjcF2A="
             },
             "cipherData" : {
-              "cipherValue" : "QPpyFlN5ONmxr/LXS5AsNfQrLaLVwlPBBsRnbhXer9o="
+              "cipherValue" : "YTJc3tH/8Vy0HhuQfkBr6xv/SShMsvsnNHrqW3BVblY="
             }
           }
         }

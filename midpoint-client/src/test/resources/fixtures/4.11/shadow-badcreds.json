@@ -4,32 +4,34 @@
       "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
       "@id" : 1,
       "storage" : {
-        "createTimestamp" : "2026-12-10T11:37:21.825Z",
+        "createTimestamp" : "2026-12-10T11:46:11.454Z",
         "creatorRef" : {
           "oid" : "00000000-0000-0000-0000-000000000002",
           "relation" : "org:default",
-          "type" : "c:UserType"
+          "type" : "c:UserType",
+          "targetName" : "administrator"
         },
         "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest",
-        "modifyTimestamp" : "2026-12-10T11:37:21.969Z"
+        "modifyTimestamp" : "2026-12-10T11:46:11.596Z"
       },
       "process" : {
-        "requestTimestamp" : "2026-12-10T11:37:21.797Z",
+        "requestTimestamp" : "2026-12-10T11:46:11.428Z",
         "requestorRef" : {
           "oid" : "00000000-0000-0000-0000-000000000002",
           "relation" : "org:default",
-          "type" : "c:UserType"
+          "type" : "c:UserType",
+          "targetName" : "administrator"
         }
       }
     },
-    "oid" : "e6440468-acf6-46ff-81ed-83d5dcdc66f3",
+    "oid" : "9b69ecaa-4371-4fe9-b7ec-343a2f14bc9b",
     "version" : "2",
     "name" : "uid=ldap.badcreds,ou=users,dc=example,dc=com",
     "operationExecution" : {
       "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
       "@id" : 4,
       "recordType" : "simple",
-      "timestamp" : "2026-12-10T11:37:21.991Z",
+      "timestamp" : "2026-12-10T11:46:11.615Z",
       "operation" : {
         "objectDelta" : {
           "changeType" : "add",
@@ -39,7 +41,7 @@
           "operation" : "com.evolveum.midpoint.model.impl.lens.ChangeExecutor.executeDelta",
           "status" : "in_progress",
           "importance" : "normal",
-          "token" : 1000000000000001681,
+          "token" : 1000000000000001682,
           "message" : "Could not create object on the resource: Error communicating with the resource (ldap-badcreds: account/default (inetOrgPerson), ConnId LDAP Connector v4.0.0): Connection failed: org.identityconnectors.framework.common.exceptions.ConnectionFailedException(Unable to bind to LDAP server ldap:3890 as cn=admin,dc=example,dc=com: invalidCredentials:  (49))->org.identityconnectors.framework.common.exceptions.ConnectionFailedException(Unable to bind to LDAP server ldap:3890 as cn=admin,dc=example,dc=com: invalidCredentials:  (49))"
         },
         "objectName" : "uid=ldap.badcreds,ou=users,dc=example,dc=com",
@@ -53,7 +55,8 @@
       "initiatorRef" : {
         "oid" : "00000000-0000-0000-0000-000000000002",
         "relation" : "org:default",
-        "type" : "c:UserType"
+        "type" : "c:UserType",
+        "targetName" : "administrator"
       },
       "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
     },
@@ -61,7 +64,8 @@
     "resourceRef" : {
       "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000202",
       "relation" : "org:default",
-      "type" : "c:ResourceType"
+      "type" : "c:ResourceType",
+      "targetName" : "ldap-badcreds"
     },
     "shadowLifecycleState" : "conceived",
     "pendingOperation" : {
@@ -75,7 +79,7 @@
           "@type" : "c:ShadowType",
           "@metadata" : {
             "storage" : {
-              "createTimestamp" : "2026-12-10T11:37:21.825Z",
+              "createTimestamp" : "2026-12-10T11:46:11.454Z",
               "creatorRef" : {
                 "oid" : "00000000-0000-0000-0000-000000000002",
                 "type" : "c:UserType"
@@ -83,7 +87,7 @@
               "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
             },
             "process" : {
-              "requestTimestamp" : "2026-12-10T11:37:21.797Z",
+              "requestTimestamp" : "2026-12-10T11:46:11.428Z",
               "requestorRef" : {
                 "oid" : "00000000-0000-0000-0000-000000000002",
                 "type" : "c:UserType"
@@ -111,7 +115,7 @@
             "password" : {
               "@metadata" : {
                 "storage" : {
-                  "createTimestamp" : "2026-12-10T11:37:21.802Z",
+                  "createTimestamp" : "2026-12-10T11:46:11.433Z",
                   "creatorRef" : {
                     "oid" : "00000000-0000-0000-0000-000000000002",
                     "type" : "c:UserType"
@@ -125,10 +129,10 @@
                     "algorithm" : "http://www.w3.org/2001/04/xmlenc#aes256-cbc"
                   },
                   "keyInfo" : {
-                    "keyName" : "R3R7CU1s9NB+iKaZ1UUwDgWMo40="
+                    "keyName" : "cE2bR+dr/V5gmA+Gz4C7k0mU0rI="
                   },
                   "cipherData" : {
-                    "cipherValue" : "7zgtcPMhw96McvGlldhXEFXT1lO5uEFX+z8xKWxjtq0="
+                    "cipherValue" : "bgnqNm6dhTlbzfV7M12was0I4mDqxH353EFHt3w7DXU="
                   }
                 }
               }
@@ -136,19 +140,19 @@
           }
         }
       },
-      "requestTimestamp" : "2026-12-10T11:37:21.859Z",
-      "operationStartTimestamp" : "2026-12-10T11:37:21.859Z",
-      "lastAttemptTimestamp" : "2026-12-10T11:37:21.858Z",
+      "requestTimestamp" : "2026-12-10T11:46:11.485Z",
+      "operationStartTimestamp" : "2026-12-10T11:46:11.485Z",
+      "lastAttemptTimestamp" : "2026-12-10T11:46:11.484Z",
       "executionStatus" : "executing",
       "resultStatus" : "fatal_error",
       "attemptNumber" : 1
     },
     "synchronizationSituation" : "linked",
-    "synchronizationTimestamp" : "2026-12-10T11:37:21.968Z",
-    "fullSynchronizationTimestamp" : "2026-12-10T11:37:21.968Z",
+    "synchronizationTimestamp" : "2026-12-10T11:46:11.596Z",
+    "fullSynchronizationTimestamp" : "2026-12-10T11:46:11.596Z",
     "synchronizationSituationDescription" : {
       "situation" : "linked",
-      "timestamp" : "2026-12-10T11:37:21.968Z",
+      "timestamp" : "2026-12-10T11:46:11.596Z",
       "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest",
       "full" : true
     },
@@ -171,11 +175,12 @@
           "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
           "@id" : 2,
           "storage" : {
-            "createTimestamp" : "2026-12-10T11:37:21.802Z",
+            "createTimestamp" : "2026-12-10T11:46:11.433Z",
             "creatorRef" : {
               "oid" : "00000000-0000-0000-0000-000000000002",
               "relation" : "org:default",
-              "type" : "c:UserType"
+              "type" : "c:UserType",
+              "targetName" : "administrator"
             },
             "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
           }
@@ -186,17 +191,17 @@
               "algorithm" : "http://www.w3.org/2001/04/xmlenc#aes256-cbc"
             },
             "keyInfo" : {
-              "keyName" : "R3R7CU1s9NB+iKaZ1UUwDgWMo40="
+              "keyName" : "cE2bR+dr/V5gmA+Gz4C7k0mU0rI="
             },
             "cipherData" : {
-              "cipherValue" : "7zgtcPMhw96McvGlldhXEFXT1lO5uEFX+z8xKWxjtq0="
+              "cipherValue" : "bgnqNm6dhTlbzfV7M12was0I4mDqxH353EFHt3w7DXU="
             }
           }
         }
       }
     },
     "cachingMetadata" : {
-      "retrievalTimestamp" : "2026-12-10T11:37:21.859Z"
+      "retrievalTimestamp" : "2026-12-10T11:46:11.485Z"
     },
     "contentDescription" : "fromRepository"
   }

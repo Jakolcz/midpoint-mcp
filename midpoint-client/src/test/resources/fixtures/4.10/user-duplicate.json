@@ -2,24 +2,25 @@
   "user" : {
     "@metadata" : {
       "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "@id" : 1,
       "storage" : {
-        "createTimestamp" : "2026-12-10T11:38:12.242Z",
+        "createTimestamp" : "2026-12-10T12:10:26.585Z",
         "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#objectImport",
-        "modifyTimestamp" : "2026-12-10T11:38:22.940Z",
+        "modifyTimestamp" : "2026-12-10T12:10:36.676Z",
         "modifierRef" : {
           "oid" : "00000000-0000-0000-0000-000000000002",
           "relation" : "org:default",
-          "type" : "c:UserType"
+          "type" : "c:UserType",
+          "targetName" : "administrator"
         },
         "modifyChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
       },
       "process" : {
-        "requestTimestamp" : "2026-12-10T11:38:12.242Z"
+        "requestTimestamp" : "2026-12-10T12:10:26.585Z"
       },
       "provisioning" : {
-        "lastProvisioningTimestamp" : "2026-12-10T11:38:22.940Z"
-      },
-      "@id" : 1
+        "lastProvisioningTimestamp" : "2026-12-10T12:10:36.676Z"
+      }
     },
     "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000108",
     "version" : "2",
@@ -28,7 +29,7 @@
       "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
       "@id" : 8,
       "recordType" : "simple",
-      "timestamp" : "2026-12-10T11:38:23.054Z",
+      "timestamp" : "2026-12-10T12:10:36.787Z",
       "operation" : [ {
         "objectDelta" : {
           "changeType" : "add",
@@ -64,49 +65,54 @@
       "initiatorRef" : {
         "oid" : "00000000-0000-0000-0000-000000000002",
         "relation" : "org:default",
-        "type" : "c:UserType"
+        "type" : "c:UserType",
+        "targetName" : "administrator"
       },
       "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
     },
     "assignment" : {
       "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
       "@metadata" : {
+        "@id" : 4,
         "storage" : {
-          "createTimestamp" : "2026-12-10T11:38:22.940Z",
+          "createTimestamp" : "2026-12-10T12:10:36.676Z",
           "creatorRef" : {
             "oid" : "00000000-0000-0000-0000-000000000002",
             "relation" : "org:default",
-            "type" : "c:UserType"
+            "type" : "c:UserType",
+            "targetName" : "administrator"
           },
           "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
         },
         "process" : {
-          "requestTimestamp" : "2026-12-10T11:38:22.918Z",
+          "requestTimestamp" : "2026-12-10T12:10:36.653Z",
           "requestorRef" : {
             "oid" : "00000000-0000-0000-0000-000000000002",
             "relation" : "org:default",
-            "type" : "c:UserType"
+            "type" : "c:UserType",
+            "targetName" : "administrator"
           }
         },
         "provenance" : {
           "acquisition" : {
+            "@id" : 5,
             "actorRef" : {
               "oid" : "00000000-0000-0000-0000-000000000002",
               "relation" : "org:default",
-              "type" : "c:UserType"
+              "type" : "c:UserType",
+              "targetName" : "administrator"
             },
             "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest",
-            "timestamp" : "2026-12-10T11:38:22.918Z",
-            "@id" : "5"
+            "timestamp" : "2026-12-10T12:10:36.653Z"
           }
-        },
-        "@id" : 4
+        }
       },
       "@id" : 3,
       "targetRef" : {
         "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000003",
         "relation" : "org:default",
-        "type" : "c:RoleType"
+        "type" : "c:RoleType",
+        "targetName" : "ldap-account"
       },
       "activation" : {
         "effectiveStatus" : "enabled"
@@ -119,14 +125,15 @@
         "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
         "@id" : 6,
         "storage" : {
-          "createTimestamp" : "2026-12-10T11:38:22.927Z"
+          "createTimestamp" : "2026-12-10T12:10:36.663Z"
         },
         "provenance" : {
           "assignmentPath" : {
             "sourceRef" : {
               "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000108",
               "relation" : "org:default",
-              "type" : "c:UserType"
+              "type" : "c:UserType",
+              "targetName" : "ldap.duplicate"
             },
             "segment" : {
               "@id" : 7,
@@ -135,7 +142,8 @@
               "targetRef" : {
                 "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000003",
                 "relation" : "org:default",
-                "type" : "c:RoleType"
+                "type" : "c:RoleType",
+                "targetName" : "ldap-account"
               },
               "matchingOrder" : true
             }
@@ -144,22 +152,23 @@
       },
       "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000003",
       "relation" : "org:default",
-      "type" : "c:RoleType"
+      "type" : "c:RoleType",
+      "targetName" : "ldap-account"
     },
     "activation" : {
       "effectiveStatus" : "enabled",
-      "enableTimestamp" : "2026-12-10T11:38:12.244Z"
+      "enableTimestamp" : "2026-12-10T12:10:26.588Z"
     },
     "emailAddress" : "ldap.duplicate@example.com",
     "credentials" : {
       "password" : {
         "@metadata" : {
           "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+          "@id" : 2,
           "storage" : {
-            "createTimestamp" : "2026-12-10T11:38:12.244Z",
+            "createTimestamp" : "2026-12-10T12:10:26.588Z",
             "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#init"
-          },
-          "@id" : 2
+          }
         },
         "value" : {
           "encryptedData" : {
@@ -167,10 +176,10 @@
               "algorithm" : "http://www.w3.org/2001/04/xmlenc#aes256-cbc"
             },
             "keyInfo" : {
-              "keyName" : "vGlOpPrfHf+X9csS4BWk5G5ToXU="
+              "keyName" : "aTdWZnLBonFD4S3bwnKAowILGWI="
             },
             "cipherData" : {
-              "cipherValue" : "UCmAFIWLYq7pmgPTXiXbPVzQrar/Gt9cS5jjKo0hM88="
+              "cipherValue" : "rW/hV/Jv4N24CWqsWIo46oh+3jcihDI6ZqBqFsealgc="
             }
           }
         }

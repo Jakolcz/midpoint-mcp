@@ -10,11 +10,11 @@
         "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
         "@id" : 1,
         "storage" : {
-          "createTimestamp" : "2026-12-10T11:37:21.421Z",
-          "modifyTimestamp" : "2026-12-10T11:37:21.481Z"
+          "createTimestamp" : "2026-12-10T11:46:11.059Z",
+          "modifyTimestamp" : "2026-12-10T11:46:11.119Z"
         }
       },
-      "oid" : "324a8e4f-1645-4d89-a617-2159982c13f1",
+      "oid" : "6bfab57c-853f-4b57-ae7e-741444282077",
       "version" : "4",
       "name" : "uid=ldap.duplicate,ou=users,dc=example,dc=com",
       "effectiveOperationPolicy" : { },
@@ -25,10 +25,10 @@
         "type" : "c:ResourceType"
       },
       "shadowLifecycleState" : "live",
-      "synchronizationTimestamp" : "2026-12-10T11:37:21.454Z",
-      "fullSynchronizationTimestamp" : "2026-12-10T11:37:21.454Z",
+      "synchronizationTimestamp" : "2026-12-10T11:46:11.091Z",
+      "fullSynchronizationTimestamp" : "2026-12-10T11:46:11.091Z",
       "objectClass" : "ri:inetOrgPerson",
-      "primaryIdentifierValue" : "fca9b2e8-6e2a-4dab-a1fb-6b3f08e0cce6",
+      "primaryIdentifierValue" : "3cf6e15b-91d7-432a-b13a-86c8da6d6848",
       "kind" : "account",
       "intent" : "default",
       "exists" : true,
@@ -38,10 +38,10 @@
         "dn" : "uid=ldap.duplicate,ou=users,dc=example,dc=com",
         "sn" : "Else",
         "cn" : "Someone Else",
-        "entryUUID" : "fca9b2e8-6e2a-4dab-a1fb-6b3f08e0cce6"
+        "entryUUID" : "3cf6e15b-91d7-432a-b13a-86c8da6d6848"
       },
       "cachingMetadata" : {
-        "retrievalTimestamp" : "2026-12-10T11:37:21.481Z"
+        "retrievalTimestamp" : "2026-12-10T11:46:11.119Z"
       },
       "contentDescription" : "fromRepository"
     } ]

@@ -2,14 +2,14 @@
   "user" : {
     "@metadata" : {
       "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "@id" : 1,
       "storage" : {
-        "createTimestamp" : "2026-12-10T11:38:12.257Z",
+        "createTimestamp" : "2026-12-10T12:10:26.601Z",
         "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#objectImport"
       },
       "process" : {
-        "requestTimestamp" : "2026-12-10T11:38:12.258Z"
-      },
-      "@id" : 1
+        "requestTimestamp" : "2026-12-10T12:10:26.601Z"
+      }
     },
     "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000109",
     "version" : "2",
@@ -18,18 +18,20 @@
       "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
       "@id" : 4,
       "recordType" : "complex",
-      "timestamp" : "2026-12-10T11:38:24.792Z",
+      "timestamp" : "2026-12-10T12:10:38.517Z",
       "status" : "fatal_error",
       "message" : "Division by zero in (new) expression in mapping in outbound mapping for attribute {.../resource/instance-3}description in role:7d3c6e2a-4b1f-4c8e-9a10-000000000005(ldap-broken-mapping)",
       "initiatorRef" : {
         "oid" : "00000000-0000-0000-0000-000000000002",
         "relation" : "org:default",
-        "type" : "c:UserType"
+        "type" : "c:UserType",
+        "targetName" : "administrator"
       },
       "taskRef" : {
         "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000301",
         "relation" : "org:default",
-        "type" : "c:TaskType"
+        "type" : "c:TaskType",
+        "targetName" : "Recompute ldap.mapping (midpoint-mcp seed)"
       },
       "activityPath" : { }
     },
@@ -39,25 +41,26 @@
       "targetRef" : {
         "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000005",
         "relation" : "org:default",
-        "type" : "c:RoleType"
+        "type" : "c:RoleType",
+        "targetName" : "ldap-broken-mapping"
       }
     },
     "iteration" : 0,
     "iterationToken" : "",
     "activation" : {
       "effectiveStatus" : "enabled",
-      "enableTimestamp" : "2026-12-10T11:38:12.260Z"
+      "enableTimestamp" : "2026-12-10T12:10:26.603Z"
     },
     "emailAddress" : "ldap.mapping@example.com",
     "credentials" : {
       "password" : {
         "@metadata" : {
           "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+          "@id" : 2,
           "storage" : {
-            "createTimestamp" : "2026-12-10T11:38:12.260Z",
+            "createTimestamp" : "2026-12-10T12:10:26.603Z",
             "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#init"
-          },
-          "@id" : 2
+          }
         },
         "value" : {
           "encryptedData" : {
@@ -65,10 +68,10 @@
               "algorithm" : "http://www.w3.org/2001/04/xmlenc#aes256-cbc"
             },
             "keyInfo" : {
-              "keyName" : "vGlOpPrfHf+X9csS4BWk5G5ToXU="
+              "keyName" : "aTdWZnLBonFD4S3bwnKAowILGWI="
             },
             "cipherData" : {
-              "cipherValue" : "7VxfnDn6mSIJ3nowKGSOuj8aHwSt0nFu+jjnjCZluAM="
+              "cipherValue" : "jlvpyRhpbkCDWPKmuoM7YxYrwrClhpFfHiz5MwbfkLU="
             }
           }
         }

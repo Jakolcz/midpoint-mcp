@@ -1,8 +1,8 @@
 # 0003: Provisioning diagnosis
 
 Status: in progress
-Next step: task 2, the `midpoint-client` reads (user detail, shadow with `noFetch`, resource state, users with failed
-operations) against the fixtures recorded in task 1.
+Next step: task 3, `diagnostics`: gather the evidence for one user through `MidpointClient` and classify it with the
+rule table (D3), tested on the fixtures of all three versions.
 
 ## Goal
 
@@ -165,7 +165,7 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1â€
   and 4.11 in turn; record per failure what midPoint stores (user and shadow `operationExecution`, pending operations,
   shadow and resource state, messages), `noFetch` behaviour, audit REST on 4.8 and 4.10, the `operationExecution`
   filters, which `exclude` options are honoured, and the authorizations needed. Record fixtures.
-- [ ] 2. `midpoint-client`: user detail, shadow (`noFetch`), resource state, users with failed operations since a time;
+- [x] 2. `midpoint-client`: user detail, shadow (`noFetch`), resource state, users with failed operations since a time;
   records without secrets. Unit tests against the fixtures of all three versions.
 - [ ] 3. `diagnostics`: evidence gathering and the rule table; tests per failure and version, plus `unknown` cases.
 - [ ] 4. `server`: the four tools, MCP tests for protocol versions 2025-11-25 and 2026-07-28 against the mock, output
@@ -214,3 +214,13 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1â€
   the user (D2's `list_provisioning_errors` settled above). The M1 real-midPoint paging test now expects the new
   `ldap.*` users (it lists every seeded user); all 15 pass on all three versions, and `./mvnw verify` passes. Not done
   here: the nightly doesn't run the seed script yet (task 6), CLAUDE.md and README don't mention it yet (task 7).
+- 2026-12-10: Task 2 done. `MidpointClient` gains `user(oid)`, `shadow(oid)` (`noFetch`), `resource(oid)` (state only)
+  and `findUsersWithFailures(since, offset, maxSize)` (the one user search from task 1); records `UserDetail`,
+  `Assignment`, `ObjectRef`, `OperationRecord`, `Shadow`, `ResourceState` hold no field that could carry a secret, and
+  `Mapping` copies only named fields. Requests ask for `resolveNames` (names of roles, shadows and resources without
+  extra reads; works on all versions) and exclude credentials, attributes, pending deltas and resource configuration.
+  OIDs must match `[A-Za-z0-9_-]{1,64}` because they go into URL paths. Fixtures re-recorded on all three versions with
+  the client's exact options and filter. 50 new tests (`MidpointClientProvisioningTest`), including one that maps every
+  M2 fixture and checks that no `cipherValue` from the responses reaches a record; it failed on all versions when the
+  mapping was changed to copy the connector configuration. `./mvnw verify` passes. Not built: a shadow search by name
+  for the duplicate's unlinked shadow (its fixture is kept); task 3 adds it only if the classification needs it.

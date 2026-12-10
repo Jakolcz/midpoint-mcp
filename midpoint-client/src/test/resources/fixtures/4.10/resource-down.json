@@ -3,9 +3,9 @@
     "@metadata" : {
       "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
       "storage" : {
-        "createTimestamp" : "2026-12-10T11:38:12.155Z",
+        "createTimestamp" : "2026-12-10T12:10:26.489Z",
         "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#objectImport",
-        "modifyTimestamp" : "2026-12-10T11:38:21.575Z",
+        "modifyTimestamp" : "2026-12-10T12:10:35.335Z",
         "modifierRef" : {
           "oid" : "00000000-0000-0000-0000-000000000002",
           "relation" : "org:default",
@@ -14,7 +14,7 @@
         "modifyChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
       },
       "process" : {
-        "requestTimestamp" : "2026-12-10T11:38:12.155Z"
+        "requestTimestamp" : "2026-12-10T12:10:26.490Z"
       },
       "@id" : 1
     },
@@ -27,7 +27,7 @@
     "operationalState" : {
       "lastAvailabilityStatus" : "down",
       "message" : "Status changed from UP to DOWN because adding null ended with communication problem, Error communicating with the resource (ldap-down: ACCOUNT/default (inetOrgPerson), ConnId com.evolveum.polygon.connector.ldap.LdapConnector v3.9.4): Connection failed: org.identityconnectors.framework.common.exceptions.ConnectionFailedException(Unable to connect to LDAP server ldap:3899: ERR_04110_CANNOT_CONNECT_TO_SERVER Cannot connect to the server: Connection refused (connect failed))->org.apache.directory.ldap.client.api.exception.InvalidConnectionException(ERR_04110_CANNOT_CONNECT_TO_SERVER Cannot connect to the server: Connection refused (connect failed))->java.net.ConnectException(Connection refused (connect failed))",
-      "timestamp" : "2026-12-10T11:38:23.895Z",
+      "timestamp" : "2026-12-10T12:10:37.613Z",
       "nodeId" : "DefaultNode"
     },
     "operationalStateHistory" : [ {
@@ -35,18 +35,18 @@
       "@id" : 9,
       "lastAvailabilityStatus" : "up",
       "message" : "Status set to UP because resource schema was successfully fetched",
-      "timestamp" : "2026-12-10T11:38:20.540Z",
+      "timestamp" : "2026-12-10T12:10:34.241Z",
       "nodeId" : "DefaultNode"
     }, {
       "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
       "@id" : 10,
       "lastAvailabilityStatus" : "down",
       "message" : "Status changed from UP to DOWN because adding null ended with communication problem, Error communicating with the resource (ldap-down: ACCOUNT/default (inetOrgPerson), ConnId com.evolveum.polygon.connector.ldap.LdapConnector v3.9.4): Connection failed: org.identityconnectors.framework.common.exceptions.ConnectionFailedException(Unable to connect to LDAP server ldap:3899: ERR_04110_CANNOT_CONNECT_TO_SERVER Cannot connect to the server: Connection refused (connect failed))->org.apache.directory.ldap.client.api.exception.InvalidConnectionException(ERR_04110_CANNOT_CONNECT_TO_SERVER Cannot connect to the server: Connection refused (connect failed))->java.net.ConnectException(Connection refused (connect failed))",
-      "timestamp" : "2026-12-10T11:38:23.895Z",
+      "timestamp" : "2026-12-10T12:10:37.613Z",
       "nodeId" : "DefaultNode"
     } ],
     "connectorRef" : {
-      "oid" : "47a3ae87-8662-4265-9d50-07bcbaaa1d98",
+      "oid" : "fd4947c3-ef4f-4f1e-848e-57affb659846",
       "relation" : "org:default",
       "type" : "c:ConnectorType",
       "filter" : {
@@ -70,10 +70,10 @@
               "algorithm" : "http://www.w3.org/2001/04/xmlenc#aes256-cbc"
             },
             "keyInfo" : {
-              "keyName" : "vGlOpPrfHf+X9csS4BWk5G5ToXU="
+              "keyName" : "aTdWZnLBonFD4S3bwnKAowILGWI="
             },
             "cipherData" : {
-              "cipherValue" : "/eJbRlH7lPeJt8OB6DcLUg9SnYkKvj1JoXCygYxdH/Y="
+              "cipherValue" : "hul4GOdu+sNtCKb1WYmQPterSLJylh7K1IQVG3ofniU="
             }
           }
         },

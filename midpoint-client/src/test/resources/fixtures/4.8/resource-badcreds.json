@@ -5,10 +5,10 @@
     "name" : "ldap-badcreds",
     "description" : "midpoint-mcp tests: LDAP resource whose bind password becomes wrong.",
     "metadata" : {
-      "requestTimestamp" : "2026-12-10T11:39:05.148Z",
-      "createTimestamp" : "2026-12-10T11:39:05.154Z",
+      "requestTimestamp" : "2026-12-10T12:11:07.039Z",
+      "createTimestamp" : "2026-12-10T12:11:07.047Z",
       "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#init",
-      "modifyTimestamp" : "2026-12-10T11:39:11.243Z",
+      "modifyTimestamp" : "2026-12-10T12:11:12.443Z",
       "modifierRef" : {
         "oid" : "00000000-0000-0000-0000-000000000002",
         "relation" : "org:default",
@@ -19,7 +19,7 @@
     "operationExecution" : [ {
       "@id" : 7,
       "recordType" : "simple",
-      "timestamp" : "2026-12-10T11:39:05.166Z",
+      "timestamp" : "2026-12-10T12:11:07.060Z",
       "operation" : {
         "objectDelta" : {
           "changeType" : "add",
@@ -38,7 +38,7 @@
     }, {
       "@id" : 10,
       "recordType" : "simple",
-      "timestamp" : "2026-12-10T11:39:11.327Z",
+      "timestamp" : "2026-12-10T12:11:12.523Z",
       "operation" : {
         "objectDelta" : {
           "changeType" : "modify",
@@ -48,7 +48,7 @@
           "operation" : "com.evolveum.midpoint.model.impl.lens.ChangeExecutor.executeDelta",
           "status" : "success",
           "importance" : "normal",
-          "token" : 1000000000000000933
+          "token" : 1000000000000000932
         },
         "objectName" : "ldap-badcreds"
       },
@@ -65,24 +65,24 @@
     "operationalState" : {
       "lastAvailabilityStatus" : "down",
       "message" : "Status changed from UP to DOWN because adding null ended with communication problem, Error communicating with the resource (ldap-badcreds: ACCOUNT/default (inetOrgPerson), ConnId com.evolveum.polygon.connector.ldap.LdapConnector v3.7.6): Connection failed: org.identityconnectors.framework.common.exceptions.ConnectionFailedException(Unable to bind to LDAP server ldap:3890 as cn=admin,dc=example,dc=com: invalidCredentials:  (49))->org.identityconnectors.framework.common.exceptions.ConnectionFailedException(Unable to bind to LDAP server ldap:3890 as cn=admin,dc=example,dc=com: invalidCredentials:  (49))",
-      "timestamp" : "2026-12-10T11:39:13.374Z",
+      "timestamp" : "2026-12-10T12:11:14.621Z",
       "nodeId" : "DefaultNode"
     },
     "operationalStateHistory" : [ {
       "@id" : 9,
       "lastAvailabilityStatus" : "up",
       "message" : "Status set to UP because resource schema was successfully fetched",
-      "timestamp" : "2026-12-10T11:39:09.551Z",
+      "timestamp" : "2026-12-10T12:11:10.866Z",
       "nodeId" : "DefaultNode"
     }, {
       "@id" : 11,
       "lastAvailabilityStatus" : "down",
       "message" : "Status changed from UP to DOWN because adding null ended with communication problem, Error communicating with the resource (ldap-badcreds: ACCOUNT/default (inetOrgPerson), ConnId com.evolveum.polygon.connector.ldap.LdapConnector v3.7.6): Connection failed: org.identityconnectors.framework.common.exceptions.ConnectionFailedException(Unable to bind to LDAP server ldap:3890 as cn=admin,dc=example,dc=com: invalidCredentials:  (49))->org.identityconnectors.framework.common.exceptions.ConnectionFailedException(Unable to bind to LDAP server ldap:3890 as cn=admin,dc=example,dc=com: invalidCredentials:  (49))",
-      "timestamp" : "2026-12-10T11:39:13.374Z",
+      "timestamp" : "2026-12-10T12:11:14.621Z",
       "nodeId" : "DefaultNode"
     } ],
     "connectorRef" : {
-      "oid" : "831621c8-192e-438f-9ba8-359676c94dc4",
+      "oid" : "84d5cb3a-2c45-41b9-9502-359b329c0524",
       "relation" : "org:default",
       "type" : "c:ConnectorType",
       "filter" : {
@@ -106,10 +106,10 @@
               "algorithm" : "http://www.w3.org/2001/04/xmlenc#aes256-cbc"
             },
             "keyInfo" : {
-              "keyName" : "uiqeoiWEHRNV+D/Xjcu4klFGUWU="
+              "keyName" : "kHKK9dePWqiP+aelqlNkYHjcF2A="
             },
             "cipherData" : {
-              "cipherValue" : "b3ReLIfrQO+/CUx2VWJZxW/relAHRAzKgm9os2yxioU="
+              "cipherValue" : "r+7axzYt/9bivaqP8S/Z4neg7r/mqatV1iB3/SBFBH8="
             }
           }
         },

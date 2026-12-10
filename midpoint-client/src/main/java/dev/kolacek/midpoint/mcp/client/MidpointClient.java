@@ -17,9 +17,11 @@ import java.security.cert.Certificate;
 import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.Base64;
 import java.util.List;
 import java.util.Objects;
+import java.util.regex.Pattern;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLException;
 import javax.net.ssl.TrustManagerFactory;
@@ -43,6 +45,16 @@ public final class MidpointClient implements AutoCloseable {
     private static final String FIND_USERS_FILTER = "name contains[polyStringNorm] %1$s"
             + " or fullName contains[polyStringNorm] %1$s"
             + " or emailAddress contains[stringIgnoreCase] %1$s";
+
+    // %1$s is the quoted time. A retried failure (target down, wrong credentials) leaves nothing on the user, only an
+    // in_progress record on its shadow; see docs/midpoint-notes.md.
+    private static final String FAILED_USERS_FILTER = "operationExecution matches (timestamp > %1$s"
+            + " and (status = \"fatal_error\" or status = \"partial_error\"))"
+            + " or linkRef/@ matches (operationExecution matches (timestamp > %1$s"
+            + " and (status = \"fatal_error\" or status = \"partial_error\" or status = \"in_progress\")))";
+
+    // OIDs go into URL paths: no dots, slashes, percent signs or query characters.
+    private static final Pattern OID = Pattern.compile("[A-Za-z0-9_-]{1,64}");
 
     private final URI restBase;
     private final String authorization;
@@ -80,14 +92,84 @@ public final class MidpointClient implements AutoCloseable {
      */
     public List<MidpointUser> findUsers(String term, int offset, int maxSize) {
         Objects.requireNonNull(term, "term");
+        String filter = FIND_USERS_FILTER.formatted(Mql.quote(term));
+        return searchUsers("users/search?exclude=credentials", filter, offset, maxSize).stream()
+                .map(MidpointClient::toUser)
+                .toList();
+    }
+
+    /**
+     * One user with assignments, memberships, linked shadows and operation records, names of referenced objects
+     * resolved by midPoint ({@code GET /users/{oid}}).
+     *
+     * @throws IllegalArgumentException if {@code oid} is not a plausible OID
+     */
+    public UserDetail user(String oid) {
+        String path = "users/" + checkOid(oid) + "?options=resolveNames&exclude=credentials";
+        JsonNode user = send(request(path).GET().build()).path("user");
+        if (!user.isObject()) {
+            throw unexpected("the user response holds no user");
+        }
+        return Mapping.userDetail(user);
+    }
+
+    /**
+     * One shadow as midPoint stores it, read with {@code noFetch}: midPoint does not contact the resource, which could
+     * trigger consistency repairs (security rule 1).
+     *
+     * @throws IllegalArgumentException if {@code oid} is not a plausible OID
+     */
+    public Shadow shadow(String oid) {
+        String path = "shadows/" + checkOid(oid) + "?options=noFetch&options=resolveNames"
+                + "&exclude=credentials&exclude=attributes&exclude=pendingOperation/delta";
+        JsonNode shadow = send(request(path).GET().build()).path("shadow");
+        if (!shadow.isObject()) {
+            throw unexpected("the shadow response holds no shadow");
+        }
+        return Mapping.shadow(shadow);
+    }
+
+    /**
+     * A resource's name and availability as midPoint last recorded them, without its configuration ({@code noFetch}:
+     * midPoint does not contact the resource).
+     *
+     * @throws IllegalArgumentException if {@code oid} is not a plausible OID
+     */
+    public ResourceState resource(String oid) {
+        String path = "resources/" + checkOid(oid) + "?options=noFetch&exclude=connectorConfiguration"
+                + "&exclude=schema&exclude=schemaHandling&exclude=capabilities";
+        JsonNode resource = send(request(path).GET().build()).path("resource");
+        if (!resource.isObject()) {
+            throw unexpected("the resource response holds no resource");
+        }
+        return Mapping.resourceState(resource);
+    }
+
+    /**
+     * Users with a failed operation record newer than {@code since}, on themselves (fatal or partial error) or on a
+     * linked shadow (also an operation in progress, which is how midPoint records a failure it will retry), sorted by
+     * name. midPoint returns only users the caller may read. Each user carries all their own records; read the linked
+     * shadows for theirs.
+     *
+     * @throws IllegalArgumentException if {@code offset} is negative or {@code maxSize} is not positive
+     */
+    public List<UserDetail> findUsersWithFailures(Instant since, int offset, int maxSize) {
+        Objects.requireNonNull(since, "since");
+        String filter = FAILED_USERS_FILTER.formatted(Mql.quote(since.toString()));
+        return searchUsers("users/search?options=resolveNames&exclude=credentials", filter, offset, maxSize).stream()
+                .map(Mapping::userDetail)
+                .toList();
+    }
+
+    private List<JsonNode> searchUsers(String path, String filter, int offset, int maxSize) {
         if (offset < 0 || maxSize < 1) {
             throw new IllegalArgumentException("offset must not be negative and maxSize must be positive");
         }
         ObjectNode body = JSON.createObjectNode();
         ObjectNode query = body.putObject("query");
-        query.putObject("filter").put("text", FIND_USERS_FILTER.formatted(Mql.quote(term)));
+        query.putObject("filter").put("text", filter);
         query.putObject("paging").put("offset", offset).put("maxSize", maxSize).put("orderBy", "name");
-        HttpRequest request = request("users/search?exclude=credentials")
+        HttpRequest request = request(path)
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofByteArray(JSON.writeValueAsBytes(body)))
                 .build();
@@ -103,7 +185,16 @@ public final class MidpointClient implements AutoCloseable {
         if (!users.isArray()) {
             throw unexpected("the search response holds no list of users");
         }
-        return users.values().stream().map(MidpointClient::toUser).toList();
+        return List.copyOf(users.values());
+    }
+
+    private static String checkOid(String oid) {
+        Objects.requireNonNull(oid, "oid");
+        if (!OID.matcher(oid).matches()) {
+            // The message must not echo the value: it is caller input.
+            throw new IllegalArgumentException("An OID must be 1-64 letters, digits, hyphens or underscores");
+        }
+        return oid;
     }
 
     @Override
@@ -155,12 +246,12 @@ public final class MidpointClient implements AutoCloseable {
         };
     }
 
-    private static MidpointException unexpected(String what) {
+    static MidpointException unexpected(String what) {
         return new MidpointException(
                 MidpointException.Kind.UNEXPECTED_RESPONSE, "Unexpected midPoint response: " + what, null);
     }
 
-    private static MidpointUser toUser(JsonNode user) {
+    static MidpointUser toUser(JsonNode user) {
         if (!user.isObject()) {
             throw unexpected("a user in the response is not an object");
         }
@@ -173,7 +264,7 @@ public final class MidpointClient implements AutoCloseable {
     }
 
     // PolyString values arrive as plain strings, or as {"orig": ..., "norm": ...}.
-    private static String text(JsonNode node) {
+    static String text(JsonNode node) {
         JsonNode value = node.isObject() ? node.path("orig") : node;
         return value.isString() ? value.stringValue() : null;
     }

@@ -79,8 +79,8 @@ identity provider.
 Observed on 2026-12-10 with 4.8.15, 4.10.6 and 4.11.1 against `osixia/openldap` 2.6.15, each from an empty database
 with `dev/seed-failures.sh`. Bundled LDAP connector: 3.7.6 (4.8), 3.9.4 (4.10), 4.0.0 (4.11). Fixtures:
 `midpoint-client/src/test/resources/fixtures/<version>/{user,shadow,resource,search}-*.json`, recorded as administrator
-without `exclude` (so they carry the encrypted values a client must drop); resources without schema, schemaHandling and
-capabilities.
+with the options `MidpointClient` sends except `exclude` (so they carry the encrypted values a client must drop);
+resources without schema, schemaHandling and capabilities.
 
 - **midPoint records a failure only for a change it executes.** A failure in the projector rejects the whole change and
   stores nothing, not even the assignment that was being added: a mapping that throws (REST 400), a resource whose schema
@@ -154,6 +154,9 @@ Checked on all three versions as administrator and with the seeded roles.
   "account" and pendingOperation exists` and `… and operationExecution matches (status = "in_progress")` (these two
   checked on 4.11 only). `options=raw` searches across resources but needs `authorization-model-3#rawOperation` (403
   for the seeded readers).
+- **`options=resolveNames`** adds `targetName` to every reference (`roleMembershipRef`, `assignment/targetRef`,
+  construction `resourceRef`, `linkRef` with the shadow's name, a shadow's `resourceRef`) on all three versions. On 4.11
+  `mcp.reader`, who may not read roles, still got the role names (not checked on 4.8 and 4.10).
 - **Audit:** `GET /ws/rest/audit` answers 400 "Not suitable class found for rest type: audit" on all three versions.
 - **Authorizations** (seed roles in `010-roles.xml`): `authorization-rest-3#getObject` for `GET` by OID; model `#read` on
   `ShadowType` and `ResourceType`. A shadow read limited by `<owner><special>self</special></owner>` gives the user their

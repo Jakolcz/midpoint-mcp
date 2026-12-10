@@ -4,11 +4,11 @@
       "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
       "@id" : 1,
       "storage" : {
-        "createTimestamp" : "2026-12-10T11:37:12.359Z",
+        "createTimestamp" : "2026-12-10T11:46:02.478Z",
         "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#objectImport"
       },
       "process" : {
-        "requestTimestamp" : "2026-12-10T11:37:12.388Z"
+        "requestTimestamp" : "2026-12-10T11:46:02.507Z"
       }
     },
     "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000201",
@@ -20,7 +20,7 @@
     "operationalState" : {
       "lastAvailabilityStatus" : "up",
       "message" : "Status set to UP because resource schema was successfully fetched",
-      "timestamp" : "2026-12-10T11:37:16.537Z",
+      "timestamp" : "2026-12-10T11:46:05.794Z",
       "nodeId" : "DefaultNode"
     },
     "operationalStateHistory" : {
@@ -28,11 +28,11 @@
       "@id" : 9,
       "lastAvailabilityStatus" : "up",
       "message" : "Status set to UP because resource schema was successfully fetched",
-      "timestamp" : "2026-12-10T11:37:16.537Z",
+      "timestamp" : "2026-12-10T11:46:05.794Z",
       "nodeId" : "DefaultNode"
     },
     "connectorRef" : {
-      "oid" : "d55e4bd9-cfa6-4c07-90d1-db6b46a559a7",
+      "oid" : "008112b4-7274-4ff7-8a60-a825a73c6009",
       "relation" : "org:default",
       "type" : "c:ConnectorType",
       "filter" : {
@@ -56,10 +56,10 @@
               "algorithm" : "http://www.w3.org/2001/04/xmlenc#aes256-cbc"
             },
             "keyInfo" : {
-              "keyName" : "R3R7CU1s9NB+iKaZ1UUwDgWMo40="
+              "keyName" : "cE2bR+dr/V5gmA+Gz4C7k0mU0rI="
             },
             "cipherData" : {
-              "cipherValue" : "asmR3RyE6NrGB2EtjneLAdRB0ACNa2dY6BC/ojYjTHc="
+              "cipherValue" : "j1RQark7qi6rQB1iX6JKKZpQ5F2iZ7lWXudtk7gBAac="
             }
           }
         },
@@ -68,6 +68,6 @@
         "pagingStrategy" : "none"
       }
     },
-    "cacheInvalidationTimestamp" : "2026-12-10T11:37:16.537Z"
+    "cacheInvalidationTimestamp" : "2026-12-10T11:46:05.794Z"
   }
 }
