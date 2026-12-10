@@ -122,9 +122,31 @@ class MidpointClientTest {
     }
 
     @Test
-    void findUsersRejectsUnrepresentableTermsWithoutCallingMidpoint() {
+    void findUsersRejectsBadArgumentsWithoutCallingMidpoint() {
         assertThrows(IllegalArgumentException.class, () -> client.findUsers("back\\slash", 0, 21));
+        assertThrows(IllegalArgumentException.class, () -> client.findUsers("ada", -1, 21));
+        assertThrows(IllegalArgumentException.class, () -> client.findUsers("ada", 0, 0));
+        assertThrows(NullPointerException.class, () -> client.findUsers(null, 0, 21));
         assertTrue(midpoint.requests().isEmpty());
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+            strings = {
+                "",
+                "{}",
+                "{\"object\": \"not a list\"}",
+                "{\"object\": {\"object\": \"not an array\"}}",
+                "{\"object\": {\"object\": [1]}}",
+                "{\"user\": {\"oid\": \"1\"}}"
+            })
+    void findUsersRejectsResponsesThatAreNotASearchResult(String body) {
+        midpoint.respond("users/search", 200, "application/json", body.getBytes(UTF_8));
+
+        assertEquals(
+                MidpointException.Kind.UNEXPECTED_RESPONSE,
+                assertThrows(MidpointException.class, () -> client.findUsers("ada", 0, 21))
+                        .kind());
     }
 
     @ParameterizedTest

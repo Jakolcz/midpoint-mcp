@@ -26,6 +26,10 @@ public record MidpointConfig(URI baseUrl, String username, String password, Path
         if (baseUrl.getHost() == null || scheme == null) {
             throw new IllegalArgumentException("midPoint URL must be an absolute http or https URL with a host");
         }
+        // Credentials belong in username and password, where they are never printed; /ws/rest is appended to the path.
+        if (baseUrl.getRawUserInfo() != null || baseUrl.getRawQuery() != null || baseUrl.getRawFragment() != null) {
+            throw new IllegalArgumentException("midPoint URL must not contain user info, a query or a fragment");
+        }
         if (scheme.equalsIgnoreCase("http")) {
             if (!isLoopback(baseUrl.getHost())) {
                 throw new IllegalArgumentException("midPoint URL must use https unless midPoint runs on this machine");

@@ -19,6 +19,7 @@ import java.security.cert.X509Certificate;
 import java.time.Duration;
 import java.util.Base64;
 import java.util.List;
+import java.util.Objects;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLException;
 import javax.net.ssl.TrustManagerFactory;
@@ -51,8 +52,9 @@ public final class MidpointClient implements AutoCloseable {
         restBase = URI.create(config.baseUrl() + "/ws/rest/");
         authorization = "Basic "
                 + Base64.getEncoder().encodeToString((config.username() + ":" + config.password()).getBytes(UTF_8));
-        // Redirects are not followed (the default), so credentials never go to another URL.
-        var builder = HttpClient.newBuilder().connectTimeout(CONNECT_TIMEOUT);
+        // Never follow redirects, so credentials never go to another URL.
+        var builder =
+                HttpClient.newBuilder().connectTimeout(CONNECT_TIMEOUT).followRedirects(HttpClient.Redirect.NEVER);
         if (config.caFile() != null) {
             builder.sslContext(sslContextTrusting(config.caFile()));
         }
@@ -73,9 +75,14 @@ public final class MidpointClient implements AutoCloseable {
      * Users whose name, full name or e-mail address contains {@code term}, ignoring case (and diacritics in names),
      * sorted by name. midPoint returns only users the caller may read.
      *
-     * @throws IllegalArgumentException if {@code term} contains a backslash or a control character
+     * @throws IllegalArgumentException if {@code term} contains a backslash or a control character, {@code offset} is
+     *     negative or {@code maxSize} is not positive
      */
     public List<MidpointUser> findUsers(String term, int offset, int maxSize) {
+        Objects.requireNonNull(term, "term");
+        if (offset < 0 || maxSize < 1) {
+            throw new IllegalArgumentException("offset must not be negative and maxSize must be positive");
+        }
         ObjectNode body = JSON.createObjectNode();
         ObjectNode query = body.putObject("query");
         query.putObject("filter").put("text", FIND_USERS_FILTER.formatted(Mql.quote(term)));
@@ -84,8 +91,12 @@ public final class MidpointClient implements AutoCloseable {
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofByteArray(JSON.writeValueAsBytes(body)))
                 .build();
+        JsonNode list = send(request).path("object");
+        if (!list.isObject()) {
+            throw unexpected("the search response holds no object list");
+        }
         // With no match midPoint leaves out the inner "object"; with one match it is still a list.
-        JsonNode users = send(request).path("object").path("object");
+        JsonNode users = list.path("object");
         if (users.isMissingNode()) {
             return List.of();
         }
@@ -150,6 +161,9 @@ public final class MidpointClient implements AutoCloseable {
     }
 
     private static MidpointUser toUser(JsonNode user) {
+        if (!user.isObject()) {
+            throw unexpected("a user in the response is not an object");
+        }
         return new MidpointUser(
                 text(user.path("oid")),
                 text(user.path("name")),

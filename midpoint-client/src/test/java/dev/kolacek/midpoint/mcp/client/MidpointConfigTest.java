@@ -37,10 +37,14 @@ class MidpointConfigTest {
                 "http://localhost.example.com/midpoint",
                 "ftp://idm.example.com/midpoint",
                 "idm.example.com/midpoint",
-                "/midpoint"
+                "/midpoint",
+                "https://jdoe:secret@idm.example.com/midpoint",
+                "https://idm.example.com/midpoint?secret=1",
+                "https://idm.example.com/midpoint#secret"
             })
-    void rejectsPlainHttpToOtherHostsAndNonHttpUrls(String url) {
-        assertThrows(IllegalArgumentException.class, () -> config(url));
+    void rejectsPlainHttpToOtherHostsUserInfoQueriesAndNonHttpUrls(String url) {
+        var e = assertThrows(IllegalArgumentException.class, () -> config(url));
+        assertFalse(e.getMessage().contains("secret"), "must not echo the URL: " + e.getMessage());
     }
 
     @Test

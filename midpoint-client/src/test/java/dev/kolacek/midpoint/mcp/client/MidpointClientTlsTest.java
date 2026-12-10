@@ -76,7 +76,9 @@ class MidpointClientTlsTest {
 
     @AfterAll
     static void stop() {
-        midpoint.close();
+        if (midpoint != null) {
+            midpoint.close();
+        }
     }
 
     @Test
