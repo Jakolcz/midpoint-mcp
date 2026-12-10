@@ -1,8 +1,7 @@
 # 0001: Foundation
 
-Status: in progress
-Next step: the owner merges PR #1 and runs `docs/github-setup.md` steps 1–4; then confirm Dependabot (step 5), set this
-plan to done, and start M1 by drafting plan 0002 (first real tools, local mode).
+Status: done
+Next step: none. M1 continues in plan 0002 (first real tools, local mode).
 
 ## Goal
 
@@ -104,9 +103,8 @@ Open questions (not blocking M0):
 - [x] ADRs 0001 Quarkus, 0002 midPoint REST client, 0003 transports
 - [x] Claude Code config: `CLAUDE.md` (under 100 lines, every command run), `.claude/rules/` (server, midpoint-client, GitHub workflows), `.claude/settings.json` permissions, `/continue-plan` skill
 - [x] GitHub Actions: `ci.yml`, `codeql.yml`; minimal permissions, SHA-pinned, no `pull_request_target`, no secrets
-- [ ] Dependabot: Maven and GitHub Actions weekly, grouped, majors outside groups. Written; not validated yet: no schema
-  validator is installed locally, and Dependabot reads its config only from the default branch, so the check is
-  GitHub's own parser after this branch is merged (see `docs/github-setup.md` step 5).
+- [x] Dependabot: Maven and GitHub Actions weekly, grouped, majors outside groups. Validated by GitHub's own parser
+  after the merge: the `maven` and `github_actions` update jobs both ran successfully (see progress log).
 - [x] README, SECURITY.md, CONTRIBUTING.md, CHANGELOG.md, PR template, `.gitattributes`, `.editorconfig`
 - [x] `docs/github-setup.md` with `gh` commands for branch protection, Dependabot alerts and security updates, secret scanning, private vulnerability reporting
 - [x] Fresh-clone build, actionlint clean, this plan up to date with "Next step" pointing to M1
@@ -146,3 +144,10 @@ Open questions (not blocking M0):
   it on; the workflow itself is unchanged.
 - 2026-12-10: Owner enabled the dependency graph; the compare API now answers. Re-ran Dependency review on 7809058: all six
   checks pass (Build and test, Lint workflows, Dependency review, Analyze (java-kotlin), Analyze (actions), CodeQL).
+- 2026-12-10: PR #1 merged. Owner ran `docs/github-setup.md` steps 1–4; checked with read-only `gh api`: ruleset `main`
+  active, Dependabot alerts and security updates on, secret scanning and push protection on, private vulnerability
+  reporting on. Step 5: Dependabot's `maven` and `github_actions` jobs ran successfully; its PRs #2 (Surefire/Failsafe
+  3.6.1) and #3 (wrapper Maven 3.10.2) passed CI and were merged, so the wrapper now uses Maven 3.10.2, not the 3.9.16 in
+  the versions table. The push run of the PR #1 merge failed once because `wget` couldn't download Maven 3.9.16 from
+  Maven Central; every later push to `main` passed, so it was transient. Still not verified by me: connecting Claude
+  Code by following the README (no `claude` CLI on this machine). Docker's daemon now runs (server 29.1.3). Plan done.
