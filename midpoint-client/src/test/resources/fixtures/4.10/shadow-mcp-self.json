@@ -1,0 +1,94 @@
+{
+  "shadow" : {
+    "@metadata" : {
+      "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "@id" : 1,
+      "storage" : {
+        "createTimestamp" : "2026-12-10T11:38:22.600Z",
+        "creatorRef" : {
+          "oid" : "00000000-0000-0000-0000-000000000002",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest",
+        "modifyTimestamp" : "2026-12-10T11:38:22.621Z"
+      },
+      "process" : {
+        "requestTimestamp" : "2026-12-10T11:38:22.567Z",
+        "requestorRef" : {
+          "oid" : "00000000-0000-0000-0000-000000000002",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        }
+      }
+    },
+    "oid" : "b61d848d-7b7c-4acc-b6a6-a1f00810a912",
+    "version" : "1",
+    "name" : "uid=mcp.self,ou=users,dc=example,dc=com",
+    "effectiveOperationPolicy" : { },
+    "resourceRef" : {
+      "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000201",
+      "relation" : "org:default",
+      "type" : "c:ResourceType"
+    },
+    "shadowLifecycleState" : "live",
+    "synchronizationSituation" : "linked",
+    "synchronizationTimestamp" : "2026-12-10T11:38:22.620Z",
+    "fullSynchronizationTimestamp" : "2026-12-10T11:38:22.620Z",
+    "synchronizationSituationDescription" : {
+      "situation" : "linked",
+      "timestamp" : "2026-12-10T11:38:22.620Z",
+      "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest",
+      "full" : true
+    },
+    "objectClass" : "ri:inetOrgPerson",
+    "primaryIdentifierValue" : "91b22c1b-6eff-4ad3-b7f8-0af6a76fce1b",
+    "kind" : "account",
+    "intent" : "default",
+    "exists" : true,
+    "iteration" : 0,
+    "iterationToken" : "",
+    "attributes" : {
+      "@ns" : "http://midpoint.evolveum.com/xml/ns/public/resource/instance-3",
+      "uid" : "mcp.self",
+      "dn" : "uid=mcp.self,ou=users,dc=example,dc=com",
+      "sn" : "Self",
+      "cn" : "Bob Self",
+      "entryUUID" : "91b22c1b-6eff-4ad3-b7f8-0af6a76fce1b"
+    },
+    "credentials" : {
+      "password" : {
+        "@metadata" : {
+          "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+          "@id" : 2,
+          "storage" : {
+            "createTimestamp" : "2026-12-10T11:38:22.573Z",
+            "creatorRef" : {
+              "oid" : "00000000-0000-0000-0000-000000000002",
+              "relation" : "org:default",
+              "type" : "c:UserType"
+            },
+            "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+          }
+        },
+        "value" : {
+          "encryptedData" : {
+            "encryptionMethod" : {
+              "algorithm" : "http://www.w3.org/2001/04/xmlenc#aes256-cbc"
+            },
+            "keyInfo" : {
+              "keyName" : "vGlOpPrfHf+X9csS4BWk5G5ToXU="
+            },
+            "cipherData" : {
+              "cipherValue" : "4/Ot443YBB5cw2A9niqoMnWPnn5KhuiNV0TFwNMImWE="
+            }
+          }
+        }
+      }
+    },
+    "cachingMetadata" : {
+      "retrievalTimestamp" : "2026-12-10T11:38:22.611Z"
+    },
+    "contentDescription" : "fromRepository"
+  }
+}

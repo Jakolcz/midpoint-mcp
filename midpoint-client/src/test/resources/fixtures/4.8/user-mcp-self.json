@@ -1,0 +1,212 @@
+{
+  "user" : {
+    "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000102",
+    "version" : "4",
+    "name" : "mcp.self",
+    "metadata" : {
+      "requestTimestamp" : "2026-12-10T11:39:04.984Z",
+      "createTimestamp" : "2026-12-10T11:39:04.992Z",
+      "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#init",
+      "modifyTimestamp" : "2026-12-10T11:39:12.567Z",
+      "modifierRef" : {
+        "oid" : "00000000-0000-0000-0000-000000000002",
+        "relation" : "org:default",
+        "type" : "c:UserType"
+      },
+      "modifyChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest",
+      "lastProvisioningTimestamp" : "2026-12-10T11:39:12.567Z"
+    },
+    "operationExecution" : [ {
+      "@id" : 2,
+      "recordType" : "simple",
+      "timestamp" : "2026-12-10T11:39:05.004Z",
+      "operation" : {
+        "objectDelta" : {
+          "changeType" : "add",
+          "objectType" : "c:UserType"
+        },
+        "executionResult" : {
+          "operation" : "com.evolveum.midpoint.model.impl.lens.ChangeExecutor.executeDelta",
+          "status" : "success",
+          "importance" : "normal",
+          "token" : 1000000000000000603
+        },
+        "objectName" : "mcp.self"
+      },
+      "status" : "success",
+      "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#init"
+    }, {
+      "@id" : 4,
+      "recordType" : "simple",
+      "timestamp" : "2026-12-10T11:39:12.613Z",
+      "operation" : [ {
+        "objectDelta" : {
+          "changeType" : "modify",
+          "objectType" : "c:UserType"
+        },
+        "executionResult" : {
+          "operation" : "com.evolveum.midpoint.model.impl.lens.ChangeExecutor.executeDelta",
+          "status" : "success",
+          "importance" : "normal",
+          "token" : 1000000000000001010
+        },
+        "objectName" : "mcp.self"
+      }, {
+        "objectDelta" : {
+          "changeType" : "modify",
+          "objectType" : "c:UserType"
+        },
+        "executionResult" : {
+          "operation" : "com.evolveum.midpoint.model.impl.lens.ChangeExecutor.linkShadow",
+          "status" : "success",
+          "importance" : "normal",
+          "token" : 1000000000000001011
+        },
+        "objectName" : "mcp.self",
+        "resourceOid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000201",
+        "resourceName" : "ldap-main"
+      } ],
+      "status" : "success",
+      "initiatorRef" : {
+        "oid" : "00000000-0000-0000-0000-000000000002",
+        "relation" : "org:default",
+        "type" : "c:UserType"
+      },
+      "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+    } ],
+    "assignment" : [ {
+      "@id" : 1,
+      "metadata" : {
+        "requestTimestamp" : "2026-12-10T11:39:04.984Z",
+        "createTimestamp" : "2026-12-10T11:39:04.992Z",
+        "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#init"
+      },
+      "targetRef" : {
+        "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000002",
+        "relation" : "org:default",
+        "type" : "c:RoleType"
+      },
+      "activation" : {
+        "effectiveStatus" : "enabled"
+      }
+    }, {
+      "@id" : 3,
+      "metadata" : {
+        "requestTimestamp" : "2026-12-10T11:39:12.545Z",
+        "requestorRef" : {
+          "oid" : "00000000-0000-0000-0000-000000000002",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "createTimestamp" : "2026-12-10T11:39:12.567Z",
+        "creatorRef" : {
+          "oid" : "00000000-0000-0000-0000-000000000002",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+      },
+      "targetRef" : {
+        "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000003",
+        "relation" : "org:default",
+        "type" : "c:RoleType"
+      },
+      "activation" : {
+        "effectiveStatus" : "enabled"
+      }
+    } ],
+    "iteration" : 0,
+    "iterationToken" : "",
+    "roleMembershipRef" : [ {
+      "@metadata" : {
+        "storage" : {
+          "createTimestamp" : "2026-12-10T11:39:04.989Z"
+        },
+        "provenance" : {
+          "assignmentPath" : {
+            "sourceRef" : {
+              "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000102",
+              "relation" : "org:default",
+              "type" : "c:UserType"
+            },
+            "segment" : {
+              "segmentOrder" : 1,
+              "assignmentId" : 1,
+              "targetRef" : {
+                "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000002",
+                "relation" : "org:default",
+                "type" : "c:RoleType"
+              },
+              "matchingOrder" : true
+            }
+          }
+        }
+      },
+      "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000002",
+      "relation" : "org:default",
+      "type" : "c:RoleType"
+    }, {
+      "@metadata" : {
+        "storage" : {
+          "createTimestamp" : "2026-12-10T11:39:12.555Z"
+        },
+        "provenance" : {
+          "assignmentPath" : {
+            "sourceRef" : {
+              "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000102",
+              "relation" : "org:default",
+              "type" : "c:UserType"
+            },
+            "segment" : {
+              "segmentOrder" : 1,
+              "assignmentId" : 3,
+              "targetRef" : {
+                "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000003",
+                "relation" : "org:default",
+                "type" : "c:RoleType"
+              },
+              "matchingOrder" : true
+            }
+          }
+        }
+      },
+      "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000003",
+      "relation" : "org:default",
+      "type" : "c:RoleType"
+    } ],
+    "linkRef" : {
+      "oid" : "8026e0ea-bdb4-4bd1-8b98-d7007d6871d9",
+      "relation" : "org:default",
+      "type" : "c:ShadowType"
+    },
+    "activation" : {
+      "effectiveStatus" : "enabled",
+      "enableTimestamp" : "2026-12-10T11:39:04.987Z"
+    },
+    "emailAddress" : "bob.self@example.com",
+    "credentials" : {
+      "password" : {
+        "metadata" : {
+          "createTimestamp" : "2026-12-10T11:39:04.987Z",
+          "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#init"
+        },
+        "value" : {
+          "encryptedData" : {
+            "encryptionMethod" : {
+              "algorithm" : "http://www.w3.org/2001/04/xmlenc#aes256-cbc"
+            },
+            "keyInfo" : {
+              "keyName" : "uiqeoiWEHRNV+D/Xjcu4klFGUWU="
+            },
+            "cipherData" : {
+              "cipherValue" : "osCO4R4S4GMyQHDSvHpwhhO+qz+J4A6TH/w3pF3I+vs="
+            }
+          }
+        }
+      }
+    },
+    "fullName" : "Bob Self",
+    "givenName" : "Bob",
+    "familyName" : "Self"
+  }
+}

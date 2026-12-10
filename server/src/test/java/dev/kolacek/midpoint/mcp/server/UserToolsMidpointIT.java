@@ -114,13 +114,17 @@ class UserToolsMidpointIT {
 
     @Test
     void findUserPagesInNameOrder() {
-        JsonObject first = findUser(reader, "example.com", 3, 0);
-        assertEquals(List.of("ADA.Lovelace", "injection.test", "mcp.reader"), names(first));
+        JsonObject first = findUser(reader, "example.com", 4, 0);
+        assertEquals(List.of("ADA.Lovelace", "injection.test", "ldap.badcreds", "ldap.down"), names(first));
         assertTrue(first.getBoolean("hasMore"));
 
-        JsonObject second = findUser(reader, "example.com", 3, 3);
-        assertEquals(List.of("mcp.self", "patrick.obrien", "zofie.novakova"), names(second));
-        assertFalse(second.getBoolean("hasMore"));
+        JsonObject second = findUser(reader, "example.com", 4, 4);
+        assertEquals(List.of("ldap.duplicate", "ldap.healthy", "ldap.mapping", "mcp.reader"), names(second));
+        assertTrue(second.getBoolean("hasMore"));
+
+        JsonObject third = findUser(reader, "example.com", 4, 8);
+        assertEquals(List.of("mcp.self", "patrick.obrien", "zofie.novakova"), names(third));
+        assertFalse(third.getBoolean("hasMore"));
     }
 
     @ParameterizedTest

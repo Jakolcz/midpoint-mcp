@@ -1,0 +1,87 @@
+{
+  "resource" : {
+    "@metadata" : {
+      "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "@id" : 1,
+      "storage" : {
+        "createTimestamp" : "2026-12-10T11:37:12.429Z",
+        "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#objectImport",
+        "modifyTimestamp" : "2026-12-10T11:37:19.982Z",
+        "modifierRef" : {
+          "oid" : "00000000-0000-0000-0000-000000000002",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "modifyChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+      },
+      "process" : {
+        "requestTimestamp" : "2026-12-10T11:37:12.430Z"
+      }
+    },
+    "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000203",
+    "version" : "3",
+    "name" : "ldap-down",
+    "description" : "midpoint-mcp tests: LDAP resource whose server stops answering.",
+    "iteration" : 0,
+    "iterationToken" : "",
+    "operationalState" : {
+      "lastAvailabilityStatus" : "down",
+      "message" : "Status changed from UP to DOWN because adding null ended with communication problem, Error communicating with the resource (ldap-down: account/default (inetOrgPerson), ConnId LDAP Connector v4.0.0): Connection failed: org.identityconnectors.framework.common.exceptions.ConnectionFailedException(Unable to connect to LDAP server ldap:3899: ERR_04110_CANNOT_CONNECT_TO_SERVER Cannot connect to the server: Connection refused (connect failed))->org.apache.directory.ldap.client.api.exception.InvalidConnectionException(ERR_04110_CANNOT_CONNECT_TO_SERVER Cannot connect to the server: Connection refused (connect failed))->java.net.ConnectException(Connection refused (connect failed))",
+      "timestamp" : "2026-12-10T11:37:22.323Z",
+      "nodeId" : "DefaultNode"
+    },
+    "operationalStateHistory" : [ {
+      "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "@id" : 9,
+      "lastAvailabilityStatus" : "up",
+      "message" : "Status set to UP because resource schema was successfully fetched",
+      "timestamp" : "2026-12-10T11:37:18.906Z",
+      "nodeId" : "DefaultNode"
+    }, {
+      "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "@id" : 10,
+      "lastAvailabilityStatus" : "down",
+      "message" : "Status changed from UP to DOWN because adding null ended with communication problem, Error communicating with the resource (ldap-down: account/default (inetOrgPerson), ConnId LDAP Connector v4.0.0): Connection failed: org.identityconnectors.framework.common.exceptions.ConnectionFailedException(Unable to connect to LDAP server ldap:3899: ERR_04110_CANNOT_CONNECT_TO_SERVER Cannot connect to the server: Connection refused (connect failed))->org.apache.directory.ldap.client.api.exception.InvalidConnectionException(ERR_04110_CANNOT_CONNECT_TO_SERVER Cannot connect to the server: Connection refused (connect failed))->java.net.ConnectException(Connection refused (connect failed))",
+      "timestamp" : "2026-12-10T11:37:22.323Z",
+      "nodeId" : "DefaultNode"
+    } ],
+    "connectorRef" : {
+      "oid" : "d55e4bd9-cfa6-4c07-90d1-db6b46a559a7",
+      "relation" : "org:default",
+      "type" : "c:ConnectorType",
+      "filter" : {
+        "equal" : {
+          "path" : "connectorType",
+          "value" : "com.evolveum.polygon.connector.ldap.LdapConnector"
+        }
+      }
+    },
+    "connectorConfiguration" : {
+      "@ns" : "http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/connector-schema-3",
+      "configurationProperties" : {
+        "@ns" : "http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/bundle/com.evolveum.polygon.connector-ldap/com.evolveum.polygon.connector.ldap.LdapConnector",
+        "host" : "ldap",
+        "port" : 3899,
+        "bindDn" : "cn=admin,dc=example,dc=com",
+        "bindPassword" : {
+          "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+          "encryptedData" : {
+            "encryptionMethod" : {
+              "algorithm" : "http://www.w3.org/2001/04/xmlenc#aes256-cbc"
+            },
+            "keyInfo" : {
+              "keyName" : "R3R7CU1s9NB+iKaZ1UUwDgWMo40="
+            },
+            "cipherData" : {
+              "cipherValue" : "vRLwBgHRc4T1hlJqiJJMTsyvHkLSBYHj2PZ/am3xa54="
+            }
+          }
+        },
+        "baseContext" : "dc=example,dc=com",
+        "passwordHashAlgorithm" : "SSHA",
+        "pagingStrategy" : "none"
+      }
+    },
+    "cacheInvalidationTimestamp" : "2026-12-10T11:37:18.905Z"
+  }
+}

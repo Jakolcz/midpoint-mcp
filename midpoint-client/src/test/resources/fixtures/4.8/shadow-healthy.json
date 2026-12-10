@@ -1,0 +1,91 @@
+{
+  "shadow" : {
+    "oid" : "5a7e81c4-2c6d-4f3a-8aa5-c27d88855a12",
+    "version" : "2",
+    "name" : "uid=ldap.healthy,ou=users,dc=example,dc=com",
+    "metadata" : {
+      "requestTimestamp" : "2026-12-10T11:39:12.015Z",
+      "requestorRef" : {
+        "oid" : "00000000-0000-0000-0000-000000000002",
+        "relation" : "org:default",
+        "type" : "c:UserType"
+      },
+      "createTimestamp" : "2026-12-10T11:39:12.151Z",
+      "creatorRef" : {
+        "oid" : "00000000-0000-0000-0000-000000000002",
+        "relation" : "org:default",
+        "type" : "c:UserType"
+      },
+      "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest",
+      "modifyTimestamp" : "2026-12-10T11:39:12.213Z"
+    },
+    "operationExecution" : {
+      "@id" : 1,
+      "recordType" : "simple",
+      "timestamp" : "2026-12-10T11:39:12.243Z",
+      "operation" : {
+        "objectDelta" : {
+          "changeType" : "add",
+          "objectType" : "c:ShadowType"
+        },
+        "executionResult" : {
+          "operation" : "com.evolveum.midpoint.model.impl.lens.ChangeExecutor.executeDelta",
+          "status" : "success",
+          "importance" : "normal",
+          "token" : 1000000000000000977
+        },
+        "objectName" : "uid=ldap.healthy,ou=users,dc=example,dc=com",
+        "resourceOid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000201",
+        "resourceName" : "ldap-main",
+        "shadowKind" : "account",
+        "shadowIntent" : "default"
+      },
+      "status" : "success",
+      "initiatorRef" : {
+        "oid" : "00000000-0000-0000-0000-000000000002",
+        "relation" : "org:default",
+        "type" : "c:UserType"
+      },
+      "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+    },
+    "resourceRef" : {
+      "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000201",
+      "relation" : "org:default",
+      "type" : "c:ResourceType"
+    },
+    "shadowLifecycleState" : "live",
+    "synchronizationSituation" : "linked",
+    "synchronizationTimestamp" : "2026-12-10T11:39:12.211Z",
+    "fullSynchronizationTimestamp" : "2026-12-10T11:39:12.211Z",
+    "synchronizationSituationDescription" : {
+      "situation" : "linked",
+      "timestamp" : "2026-12-10T11:39:12.211Z",
+      "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest",
+      "full" : true
+    },
+    "objectClass" : "ri:inetOrgPerson",
+    "primaryIdentifierValue" : "c7302741-f9b7-4752-8da0-4e55e3e6f11e",
+    "kind" : "account",
+    "intent" : "default",
+    "iteration" : 0,
+    "iterationToken" : "",
+    "attributes" : {
+      "@ns" : "http://midpoint.evolveum.com/xml/ns/public/resource/instance-3",
+      "dn" : "uid=ldap.healthy,ou=users,dc=example,dc=com",
+      "entryUUID" : "c7302741-f9b7-4752-8da0-4e55e3e6f11e"
+    },
+    "credentials" : {
+      "password" : {
+        "metadata" : {
+          "createTimestamp" : "2026-12-10T11:39:12.019Z",
+          "creatorRef" : {
+            "oid" : "00000000-0000-0000-0000-000000000002",
+            "relation" : "org:default",
+            "type" : "c:UserType"
+          },
+          "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+        }
+      }
+    }
+  }
+}

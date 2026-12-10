@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Dev and test only. Roles that give LDAP accounts; dev/seed-failures.sh assigns them to the users in 050. -->
+<objects xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+         xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3">
+
+    <role oid="7d3c6e2a-4b1f-4c8e-9a10-000000000003">
+        <name>ldap-account</name>
+        <description>midpoint-mcp tests: an account on ldap-main.</description>
+        <inducement>
+            <construction>
+                <resourceRef oid="7d3c6e2a-4b1f-4c8e-9a10-000000000201" type="ResourceType"/>
+                <kind>account</kind>
+                <intent>default</intent>
+            </construction>
+        </inducement>
+    </role>
+
+    <role oid="7d3c6e2a-4b1f-4c8e-9a10-000000000004">
+        <name>ldap-badcreds-account</name>
+        <description>midpoint-mcp tests: an account on ldap-badcreds (wrong bind password).</description>
+        <inducement>
+            <construction>
+                <resourceRef oid="7d3c6e2a-4b1f-4c8e-9a10-000000000202" type="ResourceType"/>
+                <kind>account</kind>
+                <intent>default</intent>
+            </construction>
+        </inducement>
+    </role>
+
+    <!-- Broken mapping: the outbound script always fails (division by zero; valid Groovy and MEL, see 030). -->
+    <role oid="7d3c6e2a-4b1f-4c8e-9a10-000000000005">
+        <name>ldap-broken-mapping</name>
+        <description>midpoint-mcp tests: an account on ldap-main with an outbound mapping that fails.</description>
+        <inducement>
+            <construction>
+                <resourceRef oid="7d3c6e2a-4b1f-4c8e-9a10-000000000201" type="ResourceType"/>
+                <kind>account</kind>
+                <intent>default</intent>
+                <attribute>
+                    <ref>ri:description</ref>
+                    <outbound>
+                        <expression>
+                            <script>
+                                <code>1 / 0</code>
+                            </script>
+                        </expression>
+                    </outbound>
+                </attribute>
+            </construction>
+        </inducement>
+    </role>
+
+</objects>

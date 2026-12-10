@@ -1,0 +1,192 @@
+{
+  "user" : {
+    "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000107",
+    "version" : "4",
+    "name" : "ldap.healthy",
+    "metadata" : {
+      "requestTimestamp" : "2026-12-10T11:39:05.266Z",
+      "createTimestamp" : "2026-12-10T11:39:05.272Z",
+      "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#init",
+      "modifyTimestamp" : "2026-12-10T11:39:12.141Z",
+      "modifierRef" : {
+        "oid" : "00000000-0000-0000-0000-000000000002",
+        "relation" : "org:default",
+        "type" : "c:UserType"
+      },
+      "modifyChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest",
+      "lastProvisioningTimestamp" : "2026-12-10T11:39:12.140Z"
+    },
+    "operationExecution" : [ {
+      "@id" : 2,
+      "recordType" : "simple",
+      "timestamp" : "2026-12-10T11:39:05.279Z",
+      "operation" : {
+        "objectDelta" : {
+          "changeType" : "add",
+          "objectType" : "c:UserType"
+        },
+        "executionResult" : {
+          "operation" : "com.evolveum.midpoint.model.impl.lens.ChangeExecutor.executeDelta",
+          "status" : "success",
+          "importance" : "normal",
+          "token" : 1000000000000000661
+        },
+        "objectName" : "ldap.healthy"
+      },
+      "status" : "success",
+      "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#init"
+    }, {
+      "@id" : 4,
+      "recordType" : "simple",
+      "timestamp" : "2026-12-10T11:39:12.243Z",
+      "operation" : [ {
+        "objectDelta" : {
+          "changeType" : "modify",
+          "objectType" : "c:UserType"
+        },
+        "executionResult" : {
+          "operation" : "com.evolveum.midpoint.model.impl.lens.ChangeExecutor.executeDelta",
+          "status" : "success",
+          "importance" : "normal",
+          "token" : 1000000000000000978
+        },
+        "objectName" : "ldap.healthy"
+      }, {
+        "objectDelta" : {
+          "changeType" : "modify",
+          "objectType" : "c:UserType"
+        },
+        "executionResult" : {
+          "operation" : "com.evolveum.midpoint.model.impl.lens.ChangeExecutor.linkShadow",
+          "status" : "success",
+          "importance" : "normal",
+          "token" : 1000000000000000979
+        },
+        "objectName" : "ldap.healthy",
+        "resourceOid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000201",
+        "resourceName" : "ldap-main"
+      } ],
+      "status" : "success",
+      "initiatorRef" : {
+        "oid" : "00000000-0000-0000-0000-000000000002",
+        "relation" : "org:default",
+        "type" : "c:UserType"
+      },
+      "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+    } ],
+    "assignment" : {
+      "@id" : 3,
+      "metadata" : {
+        "requestTimestamp" : "2026-12-10T11:39:12.015Z",
+        "requestorRef" : {
+          "oid" : "00000000-0000-0000-0000-000000000002",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "createTimestamp" : "2026-12-10T11:39:12.141Z",
+        "creatorRef" : {
+          "oid" : "00000000-0000-0000-0000-000000000002",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+      },
+      "targetRef" : {
+        "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000003",
+        "relation" : "org:default",
+        "type" : "c:RoleType"
+      },
+      "activation" : {
+        "effectiveStatus" : "enabled"
+      }
+    },
+    "iteration" : 0,
+    "iterationToken" : "",
+    "roleMembershipRef" : {
+      "@metadata" : {
+        "storage" : {
+          "createTimestamp" : "2026-12-10T11:39:12.040Z"
+        },
+        "provenance" : {
+          "assignmentPath" : {
+            "sourceRef" : {
+              "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000107",
+              "relation" : "org:default",
+              "type" : "c:UserType"
+            },
+            "segment" : {
+              "segmentOrder" : 1,
+              "assignmentId" : 3,
+              "targetRef" : {
+                "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000003",
+                "relation" : "org:default",
+                "type" : "c:RoleType"
+              },
+              "matchingOrder" : true
+            }
+          }
+        }
+      },
+      "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000003",
+      "relation" : "org:default",
+      "type" : "c:RoleType"
+    },
+    "linkRef" : {
+      "oid" : "5a7e81c4-2c6d-4f3a-8aa5-c27d88855a12",
+      "relation" : "org:default",
+      "type" : "c:ShadowType"
+    },
+    "activation" : {
+      "effectiveStatus" : "enabled",
+      "enableTimestamp" : "2026-12-10T11:39:05.268Z"
+    },
+    "emailAddress" : "ldap.healthy@example.com",
+    "credentials" : {
+      "password" : {
+        "metadata" : {
+          "createTimestamp" : "2026-12-10T11:39:05.268Z",
+          "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#init"
+        },
+        "value" : {
+          "encryptedData" : {
+            "encryptionMethod" : {
+              "algorithm" : "http://www.w3.org/2001/04/xmlenc#aes256-cbc"
+            },
+            "keyInfo" : {
+              "keyName" : "uiqeoiWEHRNV+D/Xjcu4klFGUWU="
+            },
+            "cipherData" : {
+              "cipherValue" : "ewAOVOC9t652LBOuL1ZD0eFfHRZtX1nf9/ElTXP5r/g="
+            }
+          }
+        }
+      },
+      "securityQuestions" : {
+        "metadata" : {
+          "createTimestamp" : "2026-12-10T11:39:05.268Z",
+          "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#init"
+        },
+        "questionAnswer" : {
+          "@id" : 1,
+          "questionIdentifier" : "http://midpoint.evolveum.com/xml/ns/public/security/question-2#q001",
+          "questionAnswer" : {
+            "encryptedData" : {
+              "encryptionMethod" : {
+                "algorithm" : "http://www.w3.org/2001/04/xmlenc#aes256-cbc"
+              },
+              "keyInfo" : {
+                "keyName" : "uiqeoiWEHRNV+D/Xjcu4klFGUWU="
+              },
+              "cipherData" : {
+                "cipherValue" : "cDu+/8MvceGcLkao/Sb16+egc3B1xWF/nk26gVJZK2M="
+              }
+            }
+          }
+        }
+      }
+    },
+    "fullName" : "Hana Healthy",
+    "givenName" : "Hana",
+    "familyName" : "Healthy"
+  }
+}

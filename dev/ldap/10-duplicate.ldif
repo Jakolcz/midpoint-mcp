@@ -1,0 +1,7 @@
+# Dev and test only. An entry that midPoint did not create: provisioning the user ldap.duplicate to ldap-main
+# collides with it (the "duplicate account" failure of plan 0003).
+dn: uid=ldap.duplicate,ou=users,dc=example,dc=com
+objectClass: inetOrgPerson
+uid: ldap.duplicate
+cn: Someone Else
+sn: Else

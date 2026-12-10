@@ -1,0 +1,172 @@
+{
+  "user" : {
+    "@metadata" : {
+      "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "@id" : 1,
+      "storage" : {
+        "createTimestamp" : "2026-12-10T11:37:12.502Z",
+        "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#objectImport",
+        "modifyTimestamp" : "2026-12-10T11:37:20.482Z",
+        "modifierRef" : {
+          "oid" : "00000000-0000-0000-0000-000000000002",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "modifyChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+      },
+      "process" : {
+        "requestTimestamp" : "2026-12-10T11:37:12.503Z"
+      },
+      "provisioning" : {
+        "lastProvisioningTimestamp" : "2026-12-10T11:37:20.482Z"
+      }
+    },
+    "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000107",
+    "version" : "2",
+    "name" : "ldap.healthy",
+    "assignment" : {
+      "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "@metadata" : {
+        "@id" : 6,
+        "storage" : {
+          "createTimestamp" : "2026-12-10T11:37:20.482Z",
+          "creatorRef" : {
+            "oid" : "00000000-0000-0000-0000-000000000002",
+            "relation" : "org:default",
+            "type" : "c:UserType"
+          },
+          "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+        },
+        "process" : {
+          "requestTimestamp" : "2026-12-10T11:37:20.335Z",
+          "requestorRef" : {
+            "oid" : "00000000-0000-0000-0000-000000000002",
+            "relation" : "org:default",
+            "type" : "c:UserType"
+          }
+        },
+        "provenance" : {
+          "acquisition" : {
+            "@id" : 7,
+            "actorRef" : {
+              "oid" : "00000000-0000-0000-0000-000000000002",
+              "relation" : "org:default",
+              "type" : "c:UserType"
+            },
+            "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest",
+            "timestamp" : "2026-12-10T11:37:20.335Z"
+          }
+        }
+      },
+      "@id" : 5,
+      "targetRef" : {
+        "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000003",
+        "relation" : "org:default",
+        "type" : "c:RoleType"
+      },
+      "activation" : {
+        "effectiveStatus" : "enabled"
+      }
+    },
+    "iteration" : 0,
+    "iterationToken" : "",
+    "roleMembershipRef" : {
+      "@metadata" : {
+        "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+        "@id" : 8,
+        "storage" : {
+          "createTimestamp" : "2026-12-10T11:37:20.369Z"
+        },
+        "provenance" : {
+          "assignmentPath" : {
+            "sourceRef" : {
+              "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000107",
+              "relation" : "org:default",
+              "type" : "c:UserType"
+            },
+            "segment" : {
+              "@id" : 9,
+              "segmentOrder" : 1,
+              "assignmentId" : 5,
+              "targetRef" : {
+                "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000003",
+                "relation" : "org:default",
+                "type" : "c:RoleType"
+              },
+              "matchingOrder" : true
+            }
+          }
+        }
+      },
+      "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000003",
+      "relation" : "org:default",
+      "type" : "c:RoleType"
+    },
+    "linkRef" : {
+      "oid" : "0e3142ed-52d8-4ed7-82ad-40cc398f11b1",
+      "relation" : "org:default",
+      "type" : "c:ShadowType"
+    },
+    "activation" : {
+      "effectiveStatus" : "enabled",
+      "enableTimestamp" : "2026-12-10T11:37:12.506Z"
+    },
+    "emailAddress" : "ldap.healthy@example.com",
+    "credentials" : {
+      "password" : {
+        "@metadata" : {
+          "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+          "@id" : 2,
+          "storage" : {
+            "createTimestamp" : "2026-12-10T11:37:12.506Z",
+            "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#init"
+          }
+        },
+        "value" : {
+          "encryptedData" : {
+            "encryptionMethod" : {
+              "algorithm" : "http://www.w3.org/2001/04/xmlenc#aes256-cbc"
+            },
+            "keyInfo" : {
+              "keyName" : "R3R7CU1s9NB+iKaZ1UUwDgWMo40="
+            },
+            "cipherData" : {
+              "cipherValue" : "377juYG/gH/pdKPSV12JgzQZKyDXtJn/cdQ/JQTRNtY="
+            }
+          }
+        }
+      },
+      "securityQuestions" : {
+        "@metadata" : {
+          "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+          "@id" : 3,
+          "storage" : {
+            "createTimestamp" : "2026-12-10T11:37:12.506Z",
+            "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#init"
+          }
+        },
+        "questionAnswer" : {
+          "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+          "@id" : 4,
+          "questionIdentifier" : "http://midpoint.evolveum.com/xml/ns/public/security/question-2#q001",
+          "questionAnswer" : {
+            "encryptedData" : {
+              "encryptionMethod" : {
+                "algorithm" : "http://www.w3.org/2001/04/xmlenc#aes256-cbc"
+              },
+              "keyInfo" : {
+                "keyName" : "R3R7CU1s9NB+iKaZ1UUwDgWMo40="
+              },
+              "cipherData" : {
+                "cipherValue" : "6/VXqe5Q6kWo73bdJ35hEzXqVX9Y5cjdVA6lQKkvbww="
+              }
+            }
+          }
+        }
+      }
+    },
+    "fullName" : "Hana Healthy",
+    "givenName" : "Hana",
+    "familyName" : "Healthy"
+  }
+}

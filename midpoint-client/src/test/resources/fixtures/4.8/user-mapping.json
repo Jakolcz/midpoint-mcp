@@ -1,0 +1,88 @@
+{
+  "user" : {
+    "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000109",
+    "version" : "3",
+    "name" : "ldap.mapping",
+    "metadata" : {
+      "requestTimestamp" : "2026-12-10T11:39:05.301Z",
+      "createTimestamp" : "2026-12-10T11:39:05.307Z",
+      "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#init"
+    },
+    "operationExecution" : [ {
+      "@id" : 1,
+      "recordType" : "simple",
+      "timestamp" : "2026-12-10T11:39:05.315Z",
+      "operation" : {
+        "objectDelta" : {
+          "changeType" : "add",
+          "objectType" : "c:UserType"
+        },
+        "executionResult" : {
+          "operation" : "com.evolveum.midpoint.model.impl.lens.ChangeExecutor.executeDelta",
+          "status" : "success",
+          "importance" : "normal",
+          "token" : 1000000000000000671
+        },
+        "objectName" : "ldap.mapping"
+      },
+      "status" : "success",
+      "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#init"
+    }, {
+      "@id" : 3,
+      "recordType" : "complex",
+      "timestamp" : "2026-12-10T11:39:14.642Z",
+      "status" : "fatal_error",
+      "message" : "Division by zero in (new) expression in mapping in outbound mapping for attribute {.../resource/instance-3}description in role:7d3c6e2a-4b1f-4c8e-9a10-000000000005(ldap-broken-mapping)",
+      "initiatorRef" : {
+        "oid" : "00000000-0000-0000-0000-000000000002",
+        "relation" : "org:default",
+        "type" : "c:UserType"
+      },
+      "taskRef" : {
+        "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000301",
+        "relation" : "org:default",
+        "type" : "c:TaskType"
+      },
+      "activityPath" : { }
+    } ],
+    "assignment" : {
+      "@id" : 2,
+      "targetRef" : {
+        "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000005",
+        "relation" : "org:default",
+        "type" : "c:RoleType"
+      }
+    },
+    "iteration" : 0,
+    "iterationToken" : "",
+    "activation" : {
+      "effectiveStatus" : "enabled",
+      "enableTimestamp" : "2026-12-10T11:39:05.303Z"
+    },
+    "emailAddress" : "ldap.mapping@example.com",
+    "credentials" : {
+      "password" : {
+        "metadata" : {
+          "createTimestamp" : "2026-12-10T11:39:05.303Z",
+          "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#init"
+        },
+        "value" : {
+          "encryptedData" : {
+            "encryptionMethod" : {
+              "algorithm" : "http://www.w3.org/2001/04/xmlenc#aes256-cbc"
+            },
+            "keyInfo" : {
+              "keyName" : "uiqeoiWEHRNV+D/Xjcu4klFGUWU="
+            },
+            "cipherData" : {
+              "cipherValue" : "+YZpjciVFip+AS5Xu53J1lsn709dbCQUgN959659kKw="
+            }
+          }
+        }
+      }
+    },
+    "fullName" : "Mia Mapping",
+    "givenName" : "Mia",
+    "familyName" : "Mapping"
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "resource" : {
+    "@metadata" : {
+      "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "@id" : 1,
+      "storage" : {
+        "createTimestamp" : "2026-12-10T11:37:12.359Z",
+        "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#objectImport"
+      },
+      "process" : {
+        "requestTimestamp" : "2026-12-10T11:37:12.388Z"
+      }
+    },
+    "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000201",
+    "version" : "1",
+    "name" : "ldap-main",
+    "description" : "midpoint-mcp tests: working LDAP resource.",
+    "iteration" : 0,
+    "iterationToken" : "",
+    "operationalState" : {
+      "lastAvailabilityStatus" : "up",
+      "message" : "Status set to UP because resource schema was successfully fetched",
+      "timestamp" : "2026-12-10T11:37:16.537Z",
+      "nodeId" : "DefaultNode"
+    },
+    "operationalStateHistory" : {
+      "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "@id" : 9,
+      "lastAvailabilityStatus" : "up",
+      "message" : "Status set to UP because resource schema was successfully fetched",
+      "timestamp" : "2026-12-10T11:37:16.537Z",
+      "nodeId" : "DefaultNode"
+    },
+    "connectorRef" : {
+      "oid" : "d55e4bd9-cfa6-4c07-90d1-db6b46a559a7",
+      "relation" : "org:default",
+      "type" : "c:ConnectorType",
+      "filter" : {
+        "equal" : {
+          "path" : "connectorType",
+          "value" : "com.evolveum.polygon.connector.ldap.LdapConnector"
+        }
+      }
+    },
+    "connectorConfiguration" : {
+      "@ns" : "http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/connector-schema-3",
+      "configurationProperties" : {
+        "@ns" : "http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/bundle/com.evolveum.polygon.connector-ldap/com.evolveum.polygon.connector.ldap.LdapConnector",
+        "host" : "ldap",
+        "port" : 3890,
+        "bindDn" : "cn=admin,dc=example,dc=com",
+        "bindPassword" : {
+          "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+          "encryptedData" : {
+            "encryptionMethod" : {
+              "algorithm" : "http://www.w3.org/2001/04/xmlenc#aes256-cbc"
+            },
+            "keyInfo" : {
+              "keyName" : "R3R7CU1s9NB+iKaZ1UUwDgWMo40="
+            },
+            "cipherData" : {
+              "cipherValue" : "asmR3RyE6NrGB2EtjneLAdRB0ACNa2dY6BC/ojYjTHc="
+            }
+          }
+        },
+        "baseContext" : "dc=example,dc=com",
+        "passwordHashAlgorithm" : "SSHA",
+        "pagingStrategy" : "none"
+      }
+    },
+    "cacheInvalidationTimestamp" : "2026-12-10T11:37:16.537Z"
+  }
+}

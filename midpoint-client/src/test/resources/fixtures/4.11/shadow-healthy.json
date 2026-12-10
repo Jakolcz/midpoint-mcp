@@ -1,0 +1,94 @@
+{
+  "shadow" : {
+    "@metadata" : {
+      "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "@id" : 1,
+      "storage" : {
+        "createTimestamp" : "2026-12-10T11:37:20.496Z",
+        "creatorRef" : {
+          "oid" : "00000000-0000-0000-0000-000000000002",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest",
+        "modifyTimestamp" : "2026-12-10T11:37:20.664Z"
+      },
+      "process" : {
+        "requestTimestamp" : "2026-12-10T11:37:20.335Z",
+        "requestorRef" : {
+          "oid" : "00000000-0000-0000-0000-000000000002",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        }
+      }
+    },
+    "oid" : "0e3142ed-52d8-4ed7-82ad-40cc398f11b1",
+    "version" : "1",
+    "name" : "uid=ldap.healthy,ou=users,dc=example,dc=com",
+    "effectiveOperationPolicy" : { },
+    "resourceRef" : {
+      "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000201",
+      "relation" : "org:default",
+      "type" : "c:ResourceType"
+    },
+    "shadowLifecycleState" : "live",
+    "synchronizationSituation" : "linked",
+    "synchronizationTimestamp" : "2026-12-10T11:37:20.662Z",
+    "fullSynchronizationTimestamp" : "2026-12-10T11:37:20.662Z",
+    "synchronizationSituationDescription" : {
+      "situation" : "linked",
+      "timestamp" : "2026-12-10T11:37:20.662Z",
+      "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest",
+      "full" : true
+    },
+    "objectClass" : "ri:inetOrgPerson",
+    "primaryIdentifierValue" : "b6a5eee0-0b19-46ac-a345-71cc074f1eae",
+    "kind" : "account",
+    "intent" : "default",
+    "exists" : true,
+    "iteration" : 0,
+    "iterationToken" : "",
+    "attributes" : {
+      "@ns" : "http://midpoint.evolveum.com/xml/ns/public/resource/instance-3",
+      "uid" : "ldap.healthy",
+      "dn" : "uid=ldap.healthy,ou=users,dc=example,dc=com",
+      "sn" : "Healthy",
+      "cn" : "Hana Healthy",
+      "entryUUID" : "b6a5eee0-0b19-46ac-a345-71cc074f1eae"
+    },
+    "credentials" : {
+      "password" : {
+        "@metadata" : {
+          "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+          "@id" : 2,
+          "storage" : {
+            "createTimestamp" : "2026-12-10T11:37:20.341Z",
+            "creatorRef" : {
+              "oid" : "00000000-0000-0000-0000-000000000002",
+              "relation" : "org:default",
+              "type" : "c:UserType"
+            },
+            "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+          }
+        },
+        "value" : {
+          "encryptedData" : {
+            "encryptionMethod" : {
+              "algorithm" : "http://www.w3.org/2001/04/xmlenc#aes256-cbc"
+            },
+            "keyInfo" : {
+              "keyName" : "R3R7CU1s9NB+iKaZ1UUwDgWMo40="
+            },
+            "cipherData" : {
+              "cipherValue" : "377juYG/gH/pdKPSV12JgzQZKyDXtJn/cdQ/JQTRNtY="
+            }
+          }
+        }
+      }
+    },
+    "cachingMetadata" : {
+      "retrievalTimestamp" : "2026-12-10T11:37:20.549Z"
+    },
+    "contentDescription" : "fromRepository"
+  }
+}

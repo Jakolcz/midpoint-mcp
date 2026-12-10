@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Dev and test only. Users for the seeded provisioning failures of plan 0003. They have no LDAP access until
+     dev/seed-failures.sh assigns it. The passwords and the security answer (Mkr.*) are public leak-test markers:
+     no tool output may ever contain them. Passwords stay within 4.8's default limit of 14 characters, and the
+     default policy rejects passwords that contain the user's names. -->
+<objects xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+         xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3">
+
+    <!-- Gets an account on ldap-main through the role ldap-account. Also holds a security answer marker. -->
+    <user oid="7d3c6e2a-4b1f-4c8e-9a10-000000000107">
+        <name>ldap.healthy</name>
+        <fullName>Hana Healthy</fullName>
+        <givenName>Hana</givenName>
+        <familyName>Healthy</familyName>
+        <emailAddress>ldap.healthy@example.com</emailAddress>
+        <credentials>
+            <password>
+                <value>
+                    <t:clearValue>Mkr.Pw.Ok1</t:clearValue>
+                </value>
+            </password>
+            <securityQuestions>
+                <questionAnswer>
+                    <questionIdentifier>http://midpoint.evolveum.com/xml/ns/public/security/question-2#q001</questionIdentifier>
+                    <questionAnswer>
+                        <t:clearValue>Mkr.Answer.1</t:clearValue>
+                    </questionAnswer>
+                </questionAnswer>
+            </securityQuestions>
+        </credentials>
+    </user>
+
+    <!-- ldap-main already has an entry with this uid that midPoint did not create (dev/ldap). -->
+    <user oid="7d3c6e2a-4b1f-4c8e-9a10-000000000108">
+        <name>ldap.duplicate</name>
+        <fullName>Dan Duplicate</fullName>
+        <givenName>Dan</givenName>
+        <familyName>Duplicate</familyName>
+        <emailAddress>ldap.duplicate@example.com</emailAddress>
+        <credentials>
+            <password>
+                <value>
+                    <t:clearValue>Mkr.Pw.Dup1</t:clearValue>
+                </value>
+            </password>
+        </credentials>
+    </user>
+
+    <!-- Role ldap-broken-mapping: its outbound mapping throws. -->
+    <user oid="7d3c6e2a-4b1f-4c8e-9a10-000000000109">
+        <name>ldap.mapping</name>
+        <fullName>Mia Mapping</fullName>
+        <givenName>Mia</givenName>
+        <familyName>Mapping</familyName>
+        <emailAddress>ldap.mapping@example.com</emailAddress>
+        <credentials>
+            <password>
+                <value>
+                    <t:clearValue>Mkr.Pw.Map1</t:clearValue>
+                </value>
+            </password>
+        </credentials>
+    </user>
+
+    <!-- Role ldap-badcreds-account: the resource has a wrong bind password. -->
+    <user oid="7d3c6e2a-4b1f-4c8e-9a10-000000000110">
+        <name>ldap.badcreds</name>
+        <fullName>Ben Badcreds</fullName>
+        <givenName>Ben</givenName>
+        <familyName>Badcreds</familyName>
+        <emailAddress>ldap.badcreds@example.com</emailAddress>
+        <credentials>
+            <password>
+                <value>
+                    <t:clearValue>Mkr.Pw.Bad1</t:clearValue>
+                </value>
+            </password>
+        </credentials>
+    </user>
+
+    <!-- Direct construction on ldap-down: nothing listens there. -->
+    <user oid="7d3c6e2a-4b1f-4c8e-9a10-000000000111">
+        <name>ldap.down</name>
+        <fullName>Dora Down</fullName>
+        <givenName>Dora</givenName>
+        <familyName>Down</familyName>
+        <emailAddress>ldap.down@example.com</emailAddress>
+        <credentials>
+            <password>
+                <value>
+                    <t:clearValue>Mkr.Pw.Dn1</t:clearValue>
+                </value>
+            </password>
+        </credentials>
+    </user>
+
+</objects>

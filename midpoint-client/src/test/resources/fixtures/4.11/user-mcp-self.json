@@ -1,0 +1,203 @@
+{
+  "user" : {
+    "@metadata" : {
+      "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "@id" : 2,
+      "storage" : {
+        "createTimestamp" : "2026-12-10T11:37:12.275Z",
+        "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#objectImport",
+        "modifyTimestamp" : "2026-12-10T11:37:21.010Z",
+        "modifierRef" : {
+          "oid" : "00000000-0000-0000-0000-000000000002",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "modifyChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+      },
+      "process" : {
+        "requestTimestamp" : "2026-12-10T11:37:12.276Z"
+      },
+      "provisioning" : {
+        "lastProvisioningTimestamp" : "2026-12-10T11:37:21.010Z"
+      }
+    },
+    "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000102",
+    "version" : "2",
+    "name" : "mcp.self",
+    "assignment" : [ {
+      "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "@metadata" : {
+        "@id" : 3,
+        "storage" : {
+          "createTimestamp" : "2026-12-10T11:37:12.282Z",
+          "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#init"
+        },
+        "process" : {
+          "requestTimestamp" : "2026-12-10T11:37:12.276Z"
+        },
+        "provenance" : {
+          "acquisition" : {
+            "@id" : 4,
+            "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#init",
+            "timestamp" : "2026-12-10T11:37:12.276Z"
+          }
+        }
+      },
+      "@id" : 1,
+      "targetRef" : {
+        "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000002",
+        "relation" : "org:default",
+        "type" : "c:RoleType"
+      },
+      "activation" : {
+        "effectiveStatus" : "enabled"
+      }
+    }, {
+      "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "@metadata" : {
+        "@id" : 9,
+        "storage" : {
+          "createTimestamp" : "2026-12-10T11:37:21.010Z",
+          "creatorRef" : {
+            "oid" : "00000000-0000-0000-0000-000000000002",
+            "relation" : "org:default",
+            "type" : "c:UserType"
+          },
+          "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+        },
+        "process" : {
+          "requestTimestamp" : "2026-12-10T11:37:20.980Z",
+          "requestorRef" : {
+            "oid" : "00000000-0000-0000-0000-000000000002",
+            "relation" : "org:default",
+            "type" : "c:UserType"
+          }
+        },
+        "provenance" : {
+          "acquisition" : {
+            "@id" : 10,
+            "actorRef" : {
+              "oid" : "00000000-0000-0000-0000-000000000002",
+              "relation" : "org:default",
+              "type" : "c:UserType"
+            },
+            "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest",
+            "timestamp" : "2026-12-10T11:37:20.980Z"
+          }
+        }
+      },
+      "@id" : 8,
+      "targetRef" : {
+        "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000003",
+        "relation" : "org:default",
+        "type" : "c:RoleType"
+      },
+      "activation" : {
+        "effectiveStatus" : "enabled"
+      }
+    } ],
+    "iteration" : 0,
+    "iterationToken" : "",
+    "roleMembershipRef" : [ {
+      "@metadata" : {
+        "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+        "@id" : 13,
+        "storage" : {
+          "createTimestamp" : "2026-12-10T11:37:12.280Z"
+        },
+        "provenance" : {
+          "assignmentPath" : {
+            "sourceRef" : {
+              "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000102",
+              "relation" : "org:default",
+              "type" : "c:UserType"
+            },
+            "segment" : {
+              "@id" : 14,
+              "segmentOrder" : 1,
+              "assignmentId" : 1,
+              "targetRef" : {
+                "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000002",
+                "relation" : "org:default",
+                "type" : "c:RoleType"
+              },
+              "matchingOrder" : true
+            }
+          }
+        }
+      },
+      "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000002",
+      "relation" : "org:default",
+      "type" : "c:RoleType"
+    }, {
+      "@metadata" : {
+        "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+        "@id" : 11,
+        "storage" : {
+          "createTimestamp" : "2026-12-10T11:37:20.995Z"
+        },
+        "provenance" : {
+          "assignmentPath" : {
+            "sourceRef" : {
+              "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000102",
+              "relation" : "org:default",
+              "type" : "c:UserType"
+            },
+            "segment" : {
+              "@id" : 12,
+              "segmentOrder" : 1,
+              "assignmentId" : 8,
+              "targetRef" : {
+                "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000003",
+                "relation" : "org:default",
+                "type" : "c:RoleType"
+              },
+              "matchingOrder" : true
+            }
+          }
+        }
+      },
+      "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000003",
+      "relation" : "org:default",
+      "type" : "c:RoleType"
+    } ],
+    "linkRef" : {
+      "oid" : "83cfc3be-076c-4f0f-999c-2a2f41b6ad23",
+      "relation" : "org:default",
+      "type" : "c:ShadowType"
+    },
+    "activation" : {
+      "effectiveStatus" : "enabled",
+      "enableTimestamp" : "2026-12-10T11:37:12.278Z"
+    },
+    "emailAddress" : "bob.self@example.com",
+    "credentials" : {
+      "password" : {
+        "@metadata" : {
+          "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+          "@id" : 5,
+          "storage" : {
+            "createTimestamp" : "2026-12-10T11:37:12.278Z",
+            "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#init"
+          }
+        },
+        "value" : {
+          "encryptedData" : {
+            "encryptionMethod" : {
+              "algorithm" : "http://www.w3.org/2001/04/xmlenc#aes256-cbc"
+            },
+            "keyInfo" : {
+              "keyName" : "R3R7CU1s9NB+iKaZ1UUwDgWMo40="
+            },
+            "cipherData" : {
+              "cipherValue" : "Y/i7N2+yywsBhXu1UJ4vl1PMR/K8dcr6R0D3tE9G16U="
+            }
+          }
+        }
+      }
+    },
+    "fullName" : "Bob Self",
+    "givenName" : "Bob",
+    "familyName" : "Self"
+  }
+}

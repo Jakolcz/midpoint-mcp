@@ -1,7 +1,7 @@
 # midPoint behaviour as observed
 
 What the dev midPoint (`dev/compose.yaml`, seed objects in `dev/midpoint/`) actually did, where the docs are silent or
-differ. Observed on 2026-12-10 with images `evolveum/midpoint:4.8-latest` (4.8.15, PostgreSQL 16), `4.10-latest`
+differ. Provisioning failures (plan 0003) are in the last sections. Observed on 2026-12-10 with images `evolveum/midpoint:4.8-latest` (4.8.15, PostgreSQL 16), `4.10-latest`
 (4.10.6) and `4.11-latest` (4.11.1, both PostgreSQL 17). All three behaved the same unless a section says otherwise.
 Mock fixtures recorded from these runs: `midpoint-client/src/test/resources/fixtures/<version>/`.
 
@@ -73,3 +73,90 @@ identity provider.
   `resourceServer`; 4.11 removed those, leaving only `jwt` and `opaqueToken`.
 - So a bearer-token REST login is possible on every supported version, without `Switch-To-Principal`. M3 must verify
   it with Keycloak, including which claim maps to the midPoint user.
+
+## Seeded provisioning failures (plan 0003)
+
+Observed on 2026-12-10 with 4.8.15, 4.10.6 and 4.11.1 against `osixia/openldap` 2.6.15, each from an empty database
+with `dev/seed-failures.sh`. Bundled LDAP connector: 3.7.6 (4.8), 3.9.4 (4.10), 4.0.0 (4.11). Fixtures:
+`midpoint-client/src/test/resources/fixtures/<version>/{user,shadow,resource,search}-*.json`, recorded as administrator
+without `exclude` (so they carry the encrypted values a client must drop); resources without schema, schemaHandling and
+capabilities.
+
+- **midPoint records a failure only for a change it executes.** A failure in the projector rejects the whole change and
+  stores nothing, not even the assignment that was being added: a mapping that throws (REST 400), a resource whose schema
+  was never fetched (502 for a role, 250 for a direct construction). The caller sees the error once; nothing later
+  shows it. Failures that someone asks about afterwards come from executed changes or from tasks. So "no record" does
+  not prove "no failure".
+- **What each seeded failure leaves**, the same on all three versions apart from the messages below:
+
+  | Failure | REST answer to the assignment | User | Shadow | Resource |
+  |---|---|---|---|---|
+  | Duplicate account | 409 | simple record, `fatal_error`; its `operation` names `resourceOid`, `resourceName`, `objectName` (the account DN), no `objectOid` | none linked; the existing entry got a shadow: `exists` true, `live`, no situation, not linked | unchanged (`up`) |
+  | Wrong credentials | 204 (kept for retry) | no record (4.8: only `success` records) | linked, `exists` false, `conceived`; pending operation `retry`, `executing`, result `fatal_error`, attempt 1, with the add delta; simple record `in_progress` | `down`, the message names the error |
+  | Target down | 204 (kept for retry) | as above | as above | `down`, as above |
+  | Broken mapping (recompute task) | (assignment added raw) | complex record, `fatal_error`, `taskRef` and `activityPath`, no `operation` | none | unchanged |
+
+- **Messages** (record `message`; the resource's `operationalState.message` repeats the shadow's after "Status changed
+  from UP to DOWN because adding null ended with communication problem, "):
+  - Wrong credentials: "Could not create object on the resource: Error communicating with the resource (ldap-badcreds:
+    …): Connection failed: …ConnectionFailedException(Unable to bind to LDAP server ldap:3890 as cn=admin,…:
+    invalidCredentials:  (49))…".
+  - Down: same prefix, then "ConnectionFailedException(Unable to connect to LDAP server ldap:3899:
+    ERR_04110_CANNOT_CONNECT_TO_SERVER Cannot connect to the server: Connection refused (connect failed))->…
+    ->java.net.ConnectException(Connection refused (connect failed))".
+  - Duplicate: "Object already exists on the resource (ldap-main: …): …AlreadyExistsException(Error adding LDAP entry
+    uid=ldap.duplicate,…: entryAlreadyExists:  (68))".
+  - Broken mapping: 4.8 and 4.10 (Groovy) "Division by zero in (new) expression in mapping in outbound mapping for
+    attribute {…}description in role:…(ldap-broken-mapping)"; 4.11 (MEL) "evaluation error at (new) expression in
+    mapping in outbound mapping for attribute … :2: / by zero in (new) expression in mapping …".
+  - The parenthesis after the resource name differs: 4.8 and 4.10 "ACCOUNT/default (inetOrgPerson), ConnId
+    com.evolveum.polygon.connector.ldap.LdapConnector v3.x"; 4.11 "account/default (inetOrgPerson), ConnId LDAP Connector
+    v4.0.0".
+- **Records per version:** 4.8 also keeps `success` records on users, shadows and resources; 4.10 and 4.11 kept only
+  failures in these runs. Tools must filter by status.
+- **Shapes per version:** 4.8 uses `metadata`, 4.10+ `@metadata`; a live shadow has no `exists` in 4.8 (absent means
+  true) and `exists: true` in 4.10+; 4.10+ shadows add `effectiveOperationPolicy`, `contentDescription`,
+  `cachingMetadata`. Single values are JSON objects, several values arrays (`linkRef`, `operationExecution`,
+  `pendingOperation`, `operation`).
+- **Where secrets appear in responses** (always encrypted, `encryptedData`/`cipherValue`): user
+  `credentials/password/value` and `credentials/securityQuestions/questionAnswer/questionAnswer`; shadow
+  `credentials/password/value` (cached); `pendingOperation/delta/objectToAdd/credentials/…`; resource
+  `connectorConfiguration/configurationProperties/bindPassword`. No cleartext marker appeared in any response.
+- **Seeding details:** 4.8's default password policy also rejects passwords that contain the user's names. Creating a
+  task with `POST /tasks` answers 202 (the docs say 201). Changing a connector property over REST needs a typed value
+  (`xsi:type="xsd:int"` for the port, else 500 "An attempt to modify an immutable").
+
+## Scripts in 4.11
+
+- 4.11's system configuration sets `defaultScriptLanguage` to MEL (`…/expression/language#mel`), and its expression
+  profile `configuration`, used by default for objects created by privileged principals (`expressions/defaults`),
+  allows only `mel` and `safe-velocity` scripts. A Groovy mapping in such an object fails with "Script interpreter for
+  language 'Groovy' is not considered safe; script execution prohibited" (REST 403). 4.8 and 4.10 have neither and run
+  scripts as Groovy. The seed's scripts therefore name no language and are valid in both.
+
+## Reading provisioning state over REST
+
+Checked on all three versions as administrator and with the seeded roles.
+
+- **`noFetch`:** `GET /shadows/{oid}?options=noFetch` caused no LDAP search (OpenLDAP log), while a read without it
+  searched LDAP twice per read, asking for `userPassword` among others. Without `noFetch` a shadow on the broken
+  resources answers 500; with it, 200.
+- **`exclude`** is honoured by `GET` by OID (unlike `/self`): `users?exclude=credentials`; `shadows?options=noFetch&
+  exclude=credentials&exclude=attributes&exclude=pendingOperation/delta` keeps the pending operations' other fields;
+  `resources?options=noFetch&exclude=connectorConfiguration&exclude=schema&exclude=schemaHandling&exclude=capabilities`
+  shrinks a resource from about 490 KB to 1.5–2 KB. `include` doesn't limit anything.
+- **Queries on users** work as expected: `operationExecution matches (status = "fatal_error" and timestamp > "…")`, and
+  dereferencing links, `linkRef/@ matches (operationExecution matches (status = "in_progress"))` or
+  `linkRef/@ matches (pendingOperation exists)`. Ordered by `name` they page like M1 searches.
+- **Queries on shadows** with `noFetch` need the resource and a kind (or object class) in the filter: without the
+  resource 500 "Resource not defined in a search query", with only the resource 400 "Object type or object class must
+  be specified". `resourceRef matches (oid = "…") and kind = "account" and name = "…"` works; so do `… and kind =
+  "account" and pendingOperation exists` and `… and operationExecution matches (status = "in_progress")` (these two
+  checked on 4.11 only). `options=raw` searches across resources but needs `authorization-model-3#rawOperation` (403
+  for the seeded readers).
+- **Audit:** `GET /ws/rest/audit` answers 400 "Not suitable class found for rest type: audit" on all three versions.
+- **Authorizations** (seed roles in `010-roles.xml`): `authorization-rest-3#getObject` for `GET` by OID; model `#read` on
+  `ShadowType` and `ResourceType`. A shadow read limited by `<owner><special>self</special></owner>` gives the user their
+  own shadows and 403 for others. A resource read limited to `<item>` name, operationalState and
+  administrativeOperationalState returns only those (plus `oid`, `version`): connector configuration stays unreadable.
+

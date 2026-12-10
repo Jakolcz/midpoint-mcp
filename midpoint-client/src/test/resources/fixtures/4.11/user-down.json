@@ -1,0 +1,116 @@
+{
+  "user" : {
+    "@metadata" : {
+      "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "@id" : 1,
+      "storage" : {
+        "createTimestamp" : "2026-12-10T11:37:12.568Z",
+        "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#objectImport",
+        "modifyTimestamp" : "2026-12-10T11:37:22.305Z",
+        "modifierRef" : {
+          "oid" : "00000000-0000-0000-0000-000000000002",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "modifyChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+      },
+      "process" : {
+        "requestTimestamp" : "2026-12-10T11:37:12.568Z"
+      },
+      "provisioning" : {
+        "lastProvisioningTimestamp" : "2026-12-10T11:37:22.305Z"
+      }
+    },
+    "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000111",
+    "version" : "2",
+    "name" : "ldap.down",
+    "assignment" : {
+      "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "@metadata" : {
+        "@id" : 4,
+        "storage" : {
+          "createTimestamp" : "2026-12-10T11:37:22.305Z",
+          "creatorRef" : {
+            "oid" : "00000000-0000-0000-0000-000000000002",
+            "relation" : "org:default",
+            "type" : "c:UserType"
+          },
+          "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+        },
+        "process" : {
+          "requestTimestamp" : "2026-12-10T11:37:22.284Z",
+          "requestorRef" : {
+            "oid" : "00000000-0000-0000-0000-000000000002",
+            "relation" : "org:default",
+            "type" : "c:UserType"
+          }
+        },
+        "provenance" : {
+          "acquisition" : {
+            "@id" : 5,
+            "actorRef" : {
+              "oid" : "00000000-0000-0000-0000-000000000002",
+              "relation" : "org:default",
+              "type" : "c:UserType"
+            },
+            "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest",
+            "timestamp" : "2026-12-10T11:37:22.284Z"
+          }
+        }
+      },
+      "@id" : 3,
+      "construction" : {
+        "resourceRef" : {
+          "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000203",
+          "relation" : "org:default",
+          "type" : "c:ResourceType"
+        },
+        "kind" : "account",
+        "intent" : "default"
+      },
+      "activation" : {
+        "effectiveStatus" : "enabled"
+      }
+    },
+    "iteration" : 0,
+    "iterationToken" : "",
+    "linkRef" : {
+      "oid" : "0d72f5ca-e822-4067-a7e1-268725d28d1f",
+      "relation" : "org:default",
+      "type" : "c:ShadowType"
+    },
+    "activation" : {
+      "effectiveStatus" : "enabled",
+      "enableTimestamp" : "2026-12-10T11:37:12.570Z"
+    },
+    "emailAddress" : "ldap.down@example.com",
+    "credentials" : {
+      "password" : {
+        "@metadata" : {
+          "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+          "@id" : 2,
+          "storage" : {
+            "createTimestamp" : "2026-12-10T11:37:12.570Z",
+            "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#init"
+          }
+        },
+        "value" : {
+          "encryptedData" : {
+            "encryptionMethod" : {
+              "algorithm" : "http://www.w3.org/2001/04/xmlenc#aes256-cbc"
+            },
+            "keyInfo" : {
+              "keyName" : "R3R7CU1s9NB+iKaZ1UUwDgWMo40="
+            },
+            "cipherData" : {
+              "cipherValue" : "w5J5OVYuoD4Rl6ohXk1RZ5Cgj9lcwMg5bx71epK0axA="
+            }
+          }
+        }
+      }
+    },
+    "fullName" : "Dora Down",
+    "givenName" : "Dora",
+    "familyName" : "Down"
+  }
+}

@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Dev and test only. LDAP resources for the seeded provisioning failures of plan 0003, all on the compose LDAP
+     server. The bind passwords (Mkr.Bind.*, also in dev/seed-failures.sh) are public leak-test markers: no tool output
+     may ever contain them.
+     Scripts name no language: 4.8 and 4.10 run them as Groovy, 4.11 as MEL (its default; by default 4.11 allows only
+     MEL and safe-velocity scripts in objects an administrator created). The code is valid in both. -->
+<objects xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+         xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+         xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+         xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+         xmlns:icfc="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/connector-schema-3"
+         xmlns:cfg="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/bundle/com.evolveum.polygon.connector-ldap/com.evolveum.polygon.connector.ldap.LdapConnector">
+
+    <!-- Works. Healthy accounts; the duplicate-account and broken-mapping failures happen here. -->
+    <resource oid="7d3c6e2a-4b1f-4c8e-9a10-000000000201">
+        <name>ldap-main</name>
+        <description>midpoint-mcp tests: working LDAP resource.</description>
+        <connectorRef type="ConnectorType">
+            <filter>
+                <q:equal>
+                    <q:path>connectorType</q:path>
+                    <q:value>com.evolveum.polygon.connector.ldap.LdapConnector</q:value>
+                </q:equal>
+            </filter>
+        </connectorRef>
+        <connectorConfiguration>
+            <icfc:configurationProperties>
+                <cfg:host>ldap</cfg:host>
+                <cfg:port>3890</cfg:port>
+                <cfg:bindDn>cn=admin,dc=example,dc=com</cfg:bindDn>
+                <cfg:bindPassword>
+                    <t:clearValue>Mkr.Bind.Main1</t:clearValue>
+                </cfg:bindPassword>
+                <cfg:baseContext>dc=example,dc=com</cfg:baseContext>
+                <cfg:pagingStrategy>none</cfg:pagingStrategy>
+                <cfg:passwordHashAlgorithm>SSHA</cfg:passwordHashAlgorithm>
+            </icfc:configurationProperties>
+        </connectorConfiguration>
+        <schemaHandling>
+            <objectType>
+                <kind>account</kind>
+                <intent>default</intent>
+                <default>true</default>
+                <delineation>
+                    <objectClass>ri:inetOrgPerson</objectClass>
+                </delineation>
+                <focus>
+                    <type>UserType</type>
+                </focus>
+                <attribute>
+                    <ref>ri:dn</ref>
+                    <outbound>
+                        <source>
+                            <path>name</path>
+                        </source>
+                        <expression>
+                            <script>
+                                <code>'uid=' + name + ',ou=users,dc=example,dc=com'</code>
+                            </script>
+                        </expression>
+                    </outbound>
+                </attribute>
+                <attribute>
+                    <ref>ri:uid</ref>
+                    <outbound>
+                        <source>
+                            <path>name</path>
+                        </source>
+                    </outbound>
+                </attribute>
+                <attribute>
+                    <ref>ri:cn</ref>
+                    <outbound>
+                        <source>
+                            <path>fullName</path>
+                        </source>
+                    </outbound>
+                </attribute>
+                <attribute>
+                    <ref>ri:sn</ref>
+                    <outbound>
+                        <source>
+                            <path>familyName</path>
+                        </source>
+                    </outbound>
+                </attribute>
+                <credentials>
+                    <password>
+                        <outbound/>
+                    </password>
+                </credentials>
+            </objectType>
+        </schemaHandling>
+    </resource>
+
+    <!-- Wrong credentials. Starts working; dev/seed-failures.sh then sets the bind password to Mkr.Bind.Bad1. -->
+    <resource oid="7d3c6e2a-4b1f-4c8e-9a10-000000000202">
+        <name>ldap-badcreds</name>
+        <description>midpoint-mcp tests: LDAP resource whose bind password becomes wrong.</description>
+        <connectorRef type="ConnectorType">
+            <filter>
+                <q:equal>
+                    <q:path>connectorType</q:path>
+                    <q:value>com.evolveum.polygon.connector.ldap.LdapConnector</q:value>
+                </q:equal>
+            </filter>
+        </connectorRef>
+        <connectorConfiguration>
+            <icfc:configurationProperties>
+                <cfg:host>ldap</cfg:host>
+                <cfg:port>3890</cfg:port>
+                <cfg:bindDn>cn=admin,dc=example,dc=com</cfg:bindDn>
+                <cfg:bindPassword>
+                    <t:clearValue>Mkr.Bind.Main1</t:clearValue>
+                </cfg:bindPassword>
+                <cfg:baseContext>dc=example,dc=com</cfg:baseContext>
+                <cfg:pagingStrategy>none</cfg:pagingStrategy>
+                <cfg:passwordHashAlgorithm>SSHA</cfg:passwordHashAlgorithm>
+            </icfc:configurationProperties>
+        </connectorConfiguration>
+        <schemaHandling>
+            <objectType>
+                <kind>account</kind>
+                <intent>default</intent>
+                <default>true</default>
+                <delineation>
+                    <objectClass>ri:inetOrgPerson</objectClass>
+                </delineation>
+                <focus>
+                    <type>UserType</type>
+                </focus>
+                <attribute>
+                    <ref>ri:dn</ref>
+                    <outbound>
+                        <source>
+                            <path>name</path>
+                        </source>
+                        <expression>
+                            <script>
+                                <code>'uid=' + name + ',ou=users,dc=example,dc=com'</code>
+                            </script>
+                        </expression>
+                    </outbound>
+                </attribute>
+                <attribute>
+                    <ref>ri:uid</ref>
+                    <outbound>
+                        <source>
+                            <path>name</path>
+                        </source>
+                    </outbound>
+                </attribute>
+                <attribute>
+                    <ref>ri:cn</ref>
+                    <outbound>
+                        <source>
+                            <path>fullName</path>
+                        </source>
+                    </outbound>
+                </attribute>
+                <attribute>
+                    <ref>ri:sn</ref>
+                    <outbound>
+                        <source>
+                            <path>familyName</path>
+                        </source>
+                    </outbound>
+                </attribute>
+                <credentials>
+                    <password>
+                        <outbound/>
+                    </password>
+                </credentials>
+            </objectType>
+        </schemaHandling>
+    </resource>
+
+    <!-- Target system down. Starts working; dev/seed-failures.sh then sets a port where nothing listens. -->
+    <resource oid="7d3c6e2a-4b1f-4c8e-9a10-000000000203">
+        <name>ldap-down</name>
+        <description>midpoint-mcp tests: LDAP resource whose server stops answering.</description>
+        <connectorRef type="ConnectorType">
+            <filter>
+                <q:equal>
+                    <q:path>connectorType</q:path>
+                    <q:value>com.evolveum.polygon.connector.ldap.LdapConnector</q:value>
+                </q:equal>
+            </filter>
+        </connectorRef>
+        <connectorConfiguration>
+            <icfc:configurationProperties>
+                <cfg:host>ldap</cfg:host>
+                <cfg:port>3890</cfg:port>
+                <cfg:bindDn>cn=admin,dc=example,dc=com</cfg:bindDn>
+                <cfg:bindPassword>
+                    <t:clearValue>Mkr.Bind.Main1</t:clearValue>
+                </cfg:bindPassword>
+                <cfg:baseContext>dc=example,dc=com</cfg:baseContext>
+                <cfg:pagingStrategy>none</cfg:pagingStrategy>
+                <cfg:passwordHashAlgorithm>SSHA</cfg:passwordHashAlgorithm>
+            </icfc:configurationProperties>
+        </connectorConfiguration>
+        <schemaHandling>
+            <objectType>
+                <kind>account</kind>
+                <intent>default</intent>
+                <default>true</default>
+                <delineation>
+                    <objectClass>ri:inetOrgPerson</objectClass>
+                </delineation>
+                <focus>
+                    <type>UserType</type>
+                </focus>
+                <attribute>
+                    <ref>ri:dn</ref>
+                    <outbound>
+                        <source>
+                            <path>name</path>
+                        </source>
+                        <expression>
+                            <script>
+                                <code>'uid=' + name + ',ou=users,dc=example,dc=com'</code>
+                            </script>
+                        </expression>
+                    </outbound>
+                </attribute>
+                <attribute>
+                    <ref>ri:uid</ref>
+                    <outbound>
+                        <source>
+                            <path>name</path>
+                        </source>
+                    </outbound>
+                </attribute>
+                <attribute>
+                    <ref>ri:cn</ref>
+                    <outbound>
+                        <source>
+                            <path>fullName</path>
+                        </source>
+                    </outbound>
+                </attribute>
+                <attribute>
+                    <ref>ri:sn</ref>
+                    <outbound>
+                        <source>
+                            <path>familyName</path>
+                        </source>
+                    </outbound>
+                </attribute>
+                <credentials>
+                    <password>
+                        <outbound/>
+                    </password>
+                </credentials>
+            </objectType>
+        </schemaHandling>
+    </resource>
+
+</objects>

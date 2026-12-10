@@ -1,0 +1,81 @@
+{
+  "user" : {
+    "@metadata" : {
+      "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "storage" : {
+        "createTimestamp" : "2026-12-10T11:38:12.257Z",
+        "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#objectImport"
+      },
+      "process" : {
+        "requestTimestamp" : "2026-12-10T11:38:12.258Z"
+      },
+      "@id" : 1
+    },
+    "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000109",
+    "version" : "2",
+    "name" : "ldap.mapping",
+    "operationExecution" : {
+      "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "@id" : 4,
+      "recordType" : "complex",
+      "timestamp" : "2026-12-10T11:38:24.792Z",
+      "status" : "fatal_error",
+      "message" : "Division by zero in (new) expression in mapping in outbound mapping for attribute {.../resource/instance-3}description in role:7d3c6e2a-4b1f-4c8e-9a10-000000000005(ldap-broken-mapping)",
+      "initiatorRef" : {
+        "oid" : "00000000-0000-0000-0000-000000000002",
+        "relation" : "org:default",
+        "type" : "c:UserType"
+      },
+      "taskRef" : {
+        "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000301",
+        "relation" : "org:default",
+        "type" : "c:TaskType"
+      },
+      "activityPath" : { }
+    },
+    "assignment" : {
+      "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "@id" : 3,
+      "targetRef" : {
+        "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000005",
+        "relation" : "org:default",
+        "type" : "c:RoleType"
+      }
+    },
+    "iteration" : 0,
+    "iterationToken" : "",
+    "activation" : {
+      "effectiveStatus" : "enabled",
+      "enableTimestamp" : "2026-12-10T11:38:12.260Z"
+    },
+    "emailAddress" : "ldap.mapping@example.com",
+    "credentials" : {
+      "password" : {
+        "@metadata" : {
+          "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+          "storage" : {
+            "createTimestamp" : "2026-12-10T11:38:12.260Z",
+            "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#init"
+          },
+          "@id" : 2
+        },
+        "value" : {
+          "encryptedData" : {
+            "encryptionMethod" : {
+              "algorithm" : "http://www.w3.org/2001/04/xmlenc#aes256-cbc"
+            },
+            "keyInfo" : {
+              "keyName" : "vGlOpPrfHf+X9csS4BWk5G5ToXU="
+            },
+            "cipherData" : {
+              "cipherValue" : "7VxfnDn6mSIJ3nowKGSOuj8aHwSt0nFu+jjnjCZluAM="
+            }
+          }
+        }
+      }
+    },
+    "fullName" : "Mia Mapping",
+    "givenName" : "Mia",
+    "familyName" : "Mapping"
+  }
+}

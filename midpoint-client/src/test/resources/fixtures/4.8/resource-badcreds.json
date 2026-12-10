@@ -1,0 +1,122 @@
+{
+  "resource" : {
+    "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000202",
+    "version" : "5",
+    "name" : "ldap-badcreds",
+    "description" : "midpoint-mcp tests: LDAP resource whose bind password becomes wrong.",
+    "metadata" : {
+      "requestTimestamp" : "2026-12-10T11:39:05.148Z",
+      "createTimestamp" : "2026-12-10T11:39:05.154Z",
+      "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#init",
+      "modifyTimestamp" : "2026-12-10T11:39:11.243Z",
+      "modifierRef" : {
+        "oid" : "00000000-0000-0000-0000-000000000002",
+        "relation" : "org:default",
+        "type" : "c:UserType"
+      },
+      "modifyChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+    },
+    "operationExecution" : [ {
+      "@id" : 7,
+      "recordType" : "simple",
+      "timestamp" : "2026-12-10T11:39:05.166Z",
+      "operation" : {
+        "objectDelta" : {
+          "changeType" : "add",
+          "objectType" : "c:ResourceType"
+        },
+        "executionResult" : {
+          "operation" : "com.evolveum.midpoint.model.impl.lens.ChangeExecutor.executeDelta",
+          "status" : "success",
+          "importance" : "normal",
+          "token" : 1000000000000000635
+        },
+        "objectName" : "ldap-badcreds"
+      },
+      "status" : "success",
+      "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#init"
+    }, {
+      "@id" : 10,
+      "recordType" : "simple",
+      "timestamp" : "2026-12-10T11:39:11.327Z",
+      "operation" : {
+        "objectDelta" : {
+          "changeType" : "modify",
+          "objectType" : "c:ResourceType"
+        },
+        "executionResult" : {
+          "operation" : "com.evolveum.midpoint.model.impl.lens.ChangeExecutor.executeDelta",
+          "status" : "success",
+          "importance" : "normal",
+          "token" : 1000000000000000933
+        },
+        "objectName" : "ldap-badcreds"
+      },
+      "status" : "success",
+      "initiatorRef" : {
+        "oid" : "00000000-0000-0000-0000-000000000002",
+        "relation" : "org:default",
+        "type" : "c:UserType"
+      },
+      "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+    } ],
+    "iteration" : 0,
+    "iterationToken" : "",
+    "operationalState" : {
+      "lastAvailabilityStatus" : "down",
+      "message" : "Status changed from UP to DOWN because adding null ended with communication problem, Error communicating with the resource (ldap-badcreds: ACCOUNT/default (inetOrgPerson), ConnId com.evolveum.polygon.connector.ldap.LdapConnector v3.7.6): Connection failed: org.identityconnectors.framework.common.exceptions.ConnectionFailedException(Unable to bind to LDAP server ldap:3890 as cn=admin,dc=example,dc=com: invalidCredentials:  (49))->org.identityconnectors.framework.common.exceptions.ConnectionFailedException(Unable to bind to LDAP server ldap:3890 as cn=admin,dc=example,dc=com: invalidCredentials:  (49))",
+      "timestamp" : "2026-12-10T11:39:13.374Z",
+      "nodeId" : "DefaultNode"
+    },
+    "operationalStateHistory" : [ {
+      "@id" : 9,
+      "lastAvailabilityStatus" : "up",
+      "message" : "Status set to UP because resource schema was successfully fetched",
+      "timestamp" : "2026-12-10T11:39:09.551Z",
+      "nodeId" : "DefaultNode"
+    }, {
+      "@id" : 11,
+      "lastAvailabilityStatus" : "down",
+      "message" : "Status changed from UP to DOWN because adding null ended with communication problem, Error communicating with the resource (ldap-badcreds: ACCOUNT/default (inetOrgPerson), ConnId com.evolveum.polygon.connector.ldap.LdapConnector v3.7.6): Connection failed: org.identityconnectors.framework.common.exceptions.ConnectionFailedException(Unable to bind to LDAP server ldap:3890 as cn=admin,dc=example,dc=com: invalidCredentials:  (49))->org.identityconnectors.framework.common.exceptions.ConnectionFailedException(Unable to bind to LDAP server ldap:3890 as cn=admin,dc=example,dc=com: invalidCredentials:  (49))",
+      "timestamp" : "2026-12-10T11:39:13.374Z",
+      "nodeId" : "DefaultNode"
+    } ],
+    "connectorRef" : {
+      "oid" : "831621c8-192e-438f-9ba8-359676c94dc4",
+      "relation" : "org:default",
+      "type" : "c:ConnectorType",
+      "filter" : {
+        "equal" : {
+          "path" : "connectorType",
+          "value" : "com.evolveum.polygon.connector.ldap.LdapConnector"
+        }
+      }
+    },
+    "connectorConfiguration" : {
+      "@ns" : "http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/connector-schema-3",
+      "configurationProperties" : {
+        "@ns" : "http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/bundle/com.evolveum.polygon.connector-ldap/com.evolveum.polygon.connector.ldap.LdapConnector",
+        "host" : "ldap",
+        "port" : 3890,
+        "bindDn" : "cn=admin,dc=example,dc=com",
+        "bindPassword" : {
+          "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+          "encryptedData" : {
+            "encryptionMethod" : {
+              "algorithm" : "http://www.w3.org/2001/04/xmlenc#aes256-cbc"
+            },
+            "keyInfo" : {
+              "keyName" : "uiqeoiWEHRNV+D/Xjcu4klFGUWU="
+            },
+            "cipherData" : {
+              "cipherValue" : "b3ReLIfrQO+/CUx2VWJZxW/relAHRAzKgm9os2yxioU="
+            }
+          }
+        },
+        "baseContext" : "dc=example,dc=com",
+        "passwordHashAlgorithm" : "SSHA",
+        "pagingStrategy" : "none"
+      }
+    }
+  }
+}

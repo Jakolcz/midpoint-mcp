@@ -1,7 +1,8 @@
 # 0003: Provisioning diagnosis
 
 Status: in progress
-Next step: task 1, the dev setup with the LDAP container, resources, seeded users and `dev/seed-failures.sh`.
+Next step: task 2, the `midpoint-client` reads (user detail, shadow with `noFetch`, resource state, users with failed
+operations) against the fixtures recorded in task 1.
 
 ## Goal
 
@@ -68,6 +69,8 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1â€
     - `ldap-badcreds`, the same server with a wrong bind password (wrong credentials).
     - `ldap-down`, a port where nothing listens (target system down).
     LDAP is the most common target, and its connector is bundled in every supported version.
+    Changed in task 1 (see progress log): both broken resources start with working settings and the seed script breaks
+    them once midPoint has their schema; the broken mapping happens in a recompute task.
   - B: OpenDJ (`openidentityplatform/opendj`), Evolveum's long-time test directory. About ten times bigger, slower start.
   - C: no new container: the DatabaseTable connector against a table in the existing PostgreSQL. Covers all four
     failures, but databases are a rarer target, and whether the connector sees the JDBC driver is unverified.
@@ -86,6 +89,10 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1â€
     in_progress belong here is decided by what task 1 observes), sorted by name: user OID and name, and per record
     the timestamp, status, resource OID and name, and message. The description says midPoint keeps only recent records
     per object, so older failures may be gone.
+    Settled by task 1: failures kept for retry (wrong credentials, target down) leave nothing on the user, only an
+    `in_progress` record and a pending operation on the shadow. So the tool finds users with a fatal_error or
+    partial_error record of their own, or an in_progress, fatal_error or partial_error record on a linked shadow, in
+    one user search (`linkRef/@ matches (â€¦)` works on all versions), and lists records from both.
   - `explain_provisioning_failure`: `userOid`, optional `resourceOid`. Gathers the evidence for that user (all
     resources, or one) and returns findings, each with `category`, the rule that matched, and the evidence items it
     used (source, field, value, timestamp). No recorded failure gives an empty list, not an error.
@@ -123,6 +130,10 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1â€
     `dev/seed-failures.sh` (run after `wait-for-midpoint.sh`, as administrator over REST) recomputes the failure users,
     so provisioning happens once midPoint and LDAP are both up and every version follows the same path. Local
     instructions and the nightly gain that one step.
+    As built in task 1: the script tests both broken resources while they still work (so midPoint keeps their schema),
+    then changes `ldap-down`'s port to one where nothing listens and `ldap-badcreds`'s bind password, then assigns the
+    LDAP roles. The broken-mapping role is added with `raw` (as if the role broke after it was assigned) and a recompute
+    task processes that user.
   - B: rely on provisioning during the import of post-initial objects. No script, but whether that import provisions
     is unverified, and it races the LDAP container's start.
 
@@ -144,13 +155,13 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1â€
 
 ## Open questions (not blocking)
 
-- Whether midPoint keeps a shadow (and which state) after a failed add of a duplicate account, and whether its
-  discovery links the existing entry. Task 1 answers it; the `ldap-main` correlation is set so that it doesn't link.
-- How much of `operation/executionResult` survives the reduction, and whether it names the exception. Task 1.
+- Answered in task 1 (details in `docs/midpoint-notes.md`): after a failed add of a duplicate account the existing entry
+  gets an unlinked live shadow, and the user's record names the account (`objectName`) and resource; nothing links it.
+  The record's `message` names the exception and the connector's error code; `executionResult` repeats it.
 
 ## Tasks
 
-- [ ] 1. Dev setup: LDAP container, three resources, seeded users and secrets, `dev/seed-failures.sh`. Start 4.8, 4.10
+- [x] 1. Dev setup: LDAP container, three resources, seeded users and secrets, `dev/seed-failures.sh`. Start 4.8, 4.10
   and 4.11 in turn; record per failure what midPoint stores (user and shadow `operationExecution`, pending operations,
   shadow and resource state, messages), `noFetch` behaviour, audit REST on 4.8 and 4.10, the `operationExecution`
   filters, which `exclude` options are honoured, and the authorizations needed. Record fixtures.
@@ -182,3 +193,24 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1â€
   (audit, shadow and `operationExecution` searches, bundled connectors) and LDAP images. Draft waits for the owner's
   decisions D1â€“D6.
 - 2026-12-10: Owner approved the draft with the recommended options for D1â€“D6. Plan moved out of `drafts/`.
+- 2026-12-10: Task 1, first run on 4.11 changed the approach of D1 and D6 (same decisions: one LDAP container, three
+  resources, no container stopped, a seed script). A resource that never worked has no schema, so midPoint rejected the
+  whole change before provisioning: `ldap-badcreds` and `ldap-down` answered 502 and 250 and left nothing on the user
+  (no record, no shadow; for 502 not even the assignment). A mapping that fails does the same (400, nothing stored),
+  because records are written only when changes are executed. Real "server down" and "wrong password" failures hit
+  resources that worked before, and failures nobody saw happen in tasks, which is what the assistant gets asked about.
+  So both resources now start working and are broken afterwards, and the broken mapping runs in a recompute task.
+  Also learned: 4.11 runs a script without `<language>` as MEL and by default refuses Groovy in objects an
+  administrator created (expression profile `configuration`); 4.8 and 4.10 default to Groovy. Seed scripts name no
+  language and use code valid in both.
+- 2026-12-10: Task 1 done. `dev/compose.yaml` gains `osixia/openldap:2.6` (internal only, a pre-loaded entry for the
+  duplicate); `030-ldap-resources.xml`, `040-ldap-roles.xml`, `050-ldap-users.xml` (marker secrets `Mkr.*`);
+  `010-roles.xml` gains REST `#getObject`, shadow and resource reads (`mcp-self`: own shadows, resource state items
+  only); `dev/seed-failures.sh`. On 4.8.15, 4.10.6 and 4.11.1, each from an empty database, all four failures left the
+  same kind of evidence (table and messages in `docs/midpoint-notes.md`), fixtures recorded for each, and no cleartext
+  marker appeared in any response. Verified: `noFetch` reads caused no LDAP search; `exclude` works for users, shadows
+  and resources by OID; audit REST is 400 on all versions; `raw` needs `#rawOperation`, so tools don't use it. Two
+  findings shape later tasks: 4.8 also keeps `success` records (filter by status), and retried failures leave nothing on
+  the user (D2's `list_provisioning_errors` settled above). The M1 real-midPoint paging test now expects the new
+  `ldap.*` users (it lists every seeded user); all 15 pass on all three versions, and `./mvnw verify` passes. Not done
+  here: the nightly doesn't run the seed script yet (task 6), CLAUDE.md and README don't mention it yet (task 7).
