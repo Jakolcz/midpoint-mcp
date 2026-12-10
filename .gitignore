@@ -1,0 +1,17 @@
+target/
+
+# IDEs and OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Local environment and secrets
+.env
+.env.*
+.certs/
+
+# Claude Code: plan-mode drafts and personal files
+docs/plans/drafts/
+CLAUDE.local.md
+.claude/settings.local.json
