@@ -1,0 +1,20 @@
+---
+paths:
+  - "server/**"
+---
+
+# MCP tools and the server module
+
+- Keep `server` thin: a tool method validates arguments, calls `diagnostics` or `midpoint-client`, and maps the result.
+- Each tool: `@Tool` with a description written for the assistant, `structuredContent = true`, and
+  `annotations = @Tool.Annotations(readOnlyHint = true, destructiveHint = false, ...)`. Tools never write to midPoint.
+- Return a dedicated record per tool. Never return raw midPoint JSON, and leave out passwords, encrypted values,
+  security answers and connector configuration secrets.
+- Text that comes from midPoint (names, descriptions, error messages) is untrusted: put it in clearly named fields,
+  cap its length, and never mix it into text the server writes as its own. Paginate every list with a limit.
+- Log exactly one line per tool call: user, tool, target OID, outcome. No tokens, passwords or bodies.
+  Leave `quarkus.mcp.server.traffic-logging.enabled` at its default, `false`: it logs message bodies.
+- Nothing but MCP messages may reach stdout in local mode; use the logger, never `System.out`.
+- Test each tool through MCP with `McpAssured`, for protocol versions 2025-11-25 and 2026-07-28 (see `PingToolTest`).
+  `PingStdioIT` covers the packaged jar over stdio.
+- Remote mode (M3): validate the incoming token including audience, exchange it for a midPoint token, never forward it.
