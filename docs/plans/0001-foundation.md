@@ -1,7 +1,7 @@
 # 0001: Foundation
 
 Status: in progress
-Next step: `ping` tool with MCP tests.
+Next step: ADRs 0001–0003.
 
 ## Goal
 
@@ -67,11 +67,16 @@ Decided here, recorded as ADRs during M0:
   to nexus.evolveum.com (not Maven Central), it pulls Apache CXF and JAXB, and documents no shadow operations.
   We need few endpoints (`/self`, search, get with options such as `noFetch`, shadows, later audit) and full control over
   which fields are kept and what is logged. M0 creates the empty module only; the client itself comes in M1.
-- **ADR 0003 Transports: one application.** The extension supports stdio and HTTP in one app and switches each with
-  `quarkus.mcp.server.stdio.enabled` / `quarkus.mcp.server.http.enabled`. Local mode is the default config (stdio on, HTTP
-  off, no TCP listener via `quarkus.http.host-enabled=false`); remote mode is a `remote` profile (HTTP on, stdio off).
-  The docs don't say whether those switches are runtime or build-time: M0 verifies it. If they are build-time, the fallback
-  is two thin launcher modules over a shared tools module, and I update this plan first.
+- **ADR 0003 Transports: one application.** Verified in the 3.0.0.Alpha1 sources: `quarkus.mcp.server.stdio.enabled` is
+  runtime config, `quarkus.mcp.server.http.enabled` is build-time. So the HTTP transport is always built in, and local mode
+  (the default config) turns off the network listener with the runtime `quarkus.http.host-enabled=false`; remote mode is the
+  `remote` profile (listener on, stdio off). Checked by hand: local mode opens no TCP port, writes 0 bytes to stdout outside
+  MCP and exits on stdin EOF; remote mode answers `initialize` (2025-11-25) and stateless `tools/call` (2026-07-28) on
+  `/mcp` and keeps running without stdin.
+- Structured tool results are also sent as JSON text (`quarkus.mcp.server.tools.structured-content.compatibility-mode=true`):
+  without it `content` is empty, which clients that only read text content would show as nothing.
+- Remote mode in M0 has no authentication and listens on all interfaces; the README says not to expose it. The extension
+  warns at startup that CORS must be enabled for Streamable HTTP; the spec requires `Origin` validation. Both belong to M3.
 - Formatting: Spotless with palantir-java-format, `spotless:check` bound to `verify`.
 - MCP tests: `quarkus-mcp-server-test` (McpAssured). Streamable HTTP in a `@QuarkusTest`; stdio against the packaged jar in
   a `@QuarkusIntegrationTest` (Failsafe), which also proves nothing but MCP messages reach stdout.
@@ -93,8 +98,8 @@ Open questions (not blocking M0):
 
 - [x] Plan structure: `docs/brief.md`, `docs/plans/README.md`, this plan, `docs/plans/drafts/` ignored, `plansDirectory` set
 - [x] Maven skeleton: parent POM, modules `midpoint-client`, `diagnostics`, `server`, wrapper, Java 25, Spotless
-- [ ] `ping` tool with MCP tests: HTTP with protocol 2025-11-25 and 2026-07-28, stdio against the packaged jar
-- [ ] Local and remote mode from one artifact: verify the transport switches at runtime and no TCP listener in local mode
+- [x] `ping` tool with MCP tests: HTTP with protocol 2025-11-25 and 2026-07-28, stdio against the packaged jar
+- [x] Local and remote mode from one artifact: verify the transport switches at runtime and no TCP listener in local mode
 - [ ] ADRs 0001 Quarkus, 0002 midPoint REST client, 0003 transports
 - [ ] Claude Code config: `CLAUDE.md` (under 100 lines, every command run), `.claude/rules/` (server, midpoint-client, GitHub workflows), `.claude/settings.json` permissions, `/continue-plan` skill
 - [ ] GitHub Actions: `ci.yml`, `codeql.yml`; minimal permissions, SHA-pinned, no `pull_request_target`, no secrets
