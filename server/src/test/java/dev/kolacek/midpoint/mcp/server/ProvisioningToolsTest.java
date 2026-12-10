@@ -38,15 +38,14 @@ import org.junit.jupiter.params.provider.ValueSource;
 class ProvisioningToolsTest {
 
     private static final String P = "7d3c6e2a-4b1f-4c8e-9a10-000000000";
-    private static final Map<String, String> USERS = Map.of(
+    static final Map<String, String> USERS = Map.of(
             "healthy", P + "107",
             "duplicate", P + "108",
             "mapping", P + "109",
             "badcreds", P + "110",
             "down", P + "111",
             "mcp-self", P + "102");
-    private static final Map<String, String> RESOURCES =
-            Map.of("main", P + "201", "badcreds", P + "202", "down", P + "203");
+    static final Map<String, String> RESOURCES = Map.of("main", P + "201", "badcreds", P + "202", "down", P + "203");
     private static final List<String> TOOLS = List.of(
             "get_user_access", "list_user_accounts", "list_provisioning_errors", "explain_provisioning_failure");
 
@@ -406,6 +405,11 @@ class ProvisioningToolsTest {
     }
 
     private void serve(String version) {
+        serve(midpoint, version);
+    }
+
+    /** Answers every request the provisioning tools make with the fixtures of one midPoint version. */
+    static void serve(FakeMidpoint midpoint, String version) {
         USERS.forEach((name, oid) -> {
             String fixture = "user-" + name + ".json";
             midpoint.respondWithFixture("users/" + oid, version, fixture);

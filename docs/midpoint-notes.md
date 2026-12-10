@@ -123,7 +123,8 @@ resources without schema, schemaHandling and capabilities.
   sends plain `oid`, `relation`, `type`. 4.8 sends plain keys in both.
 - **Where secrets appear in responses** (always encrypted, `encryptedData`/`cipherValue`): user
   `credentials/password/value` and `credentials/securityQuestions/questionAnswer/questionAnswer`; shadow
-  `credentials/password/value` (cached); `pendingOperation/delta/objectToAdd/credentials/…`; resource
+  `credentials/password/value` (cached by 4.10 and 4.11; 4.8 keeps only metadata there);
+  `pendingOperation/delta/objectToAdd/credentials/…`; resource
   `connectorConfiguration/configurationProperties/bindPassword`. No cleartext marker appeared in any response.
 - **Seeding details:** 4.8's default password policy also rejects passwords that contain the user's names. Creating a
   task with `POST /tasks` answers 202 (the docs say 201). Changing a connector property over REST needs a typed value

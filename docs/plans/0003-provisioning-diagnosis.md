@@ -1,8 +1,8 @@
 # 0003: Provisioning diagnosis
 
 Status: in progress
-Next step: task 5, the secret-leak test (D5): every tool, every seeded user and resource, against the mock; no marker
-and no encrypted value from the responses in any result or log line.
+Next step: task 6, real-midPoint tests (`*MidpointIT`) for the four tools on the seeded failures, including the leak
+check with the cleartext markers; the nightly gains the seed step.
 
 ## Goal
 
@@ -170,7 +170,7 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1â€
 - [x] 3. `diagnostics`: evidence gathering and the rule table; tests per failure and version, plus `unknown` cases.
 - [x] 4. `server`: the four tools, MCP tests for protocol versions 2025-11-25 and 2026-07-28 against the mock, output
   schema test, audit lines, error mapping.
-- [ ] 5. Secret-leak test (D5) against the mock; the real-midPoint variant in task 6.
+- [x] 5. Secret-leak test (D5) against the mock; the real-midPoint variant in task 6.
 - [ ] 6. Real-midPoint tests (`*MidpointIT`) for each failure, the healthy user and the self-only user, on all three
   versions; nightly updated; actionlint clean.
 - [ ] 7. ADR 0005 (classification); README (tools, authorizations, dev setup), CHANGELOG, `docs/midpoint-notes.md`,
@@ -248,3 +248,12 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1â€
   a midPoint call, 404, audit lines with the user as target, schema conformance for every tool on every fixture, the
   untrusted marking and read-only annotations), and `RemoteModeTest` now covers all five midPoint tools. `./mvnw
   verify` passes.
+- 2026-12-10: Task 5 done. `SecretLeakTest` calls every midPoint tool (whoami, find_user, list_provisioning_errors, and
+  the three per-user tools for all six seeded users, explain also per resource) through MCP on the fixtures of each
+  version, and checks every result, text content, tool error and every log record any logger wrote (with stack
+  traces) for: each encrypted value and key name from the responses (18â€“22 per version: user passwords, the security
+  answer, cached account passwords, pending deltas, bind passwords), the protected-value key names, the cleartext
+  markers and the server's own password. Proved with two temporary mutations: the client copying a shadow's
+  credentials into its name failed it on 4.10 and 4.11 (4.8 keeps no password in shadows, so nothing secret was
+  copied there; `docs/midpoint-notes.md` corrected), and logging the server's password failed it on all three. D5's
+  "LDAP userPassword if the shadow caches it" does not apply: no version caches it as an attribute.
