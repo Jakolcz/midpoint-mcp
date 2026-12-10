@@ -1,8 +1,8 @@
 # 0003: Provisioning diagnosis
 
 Status: in progress
-Next step: task 4, the four tools in `server` on top of `Diagnostics` and `MidpointClient`, tested through MCP for both
-protocol versions against the mock.
+Next step: task 5, the secret-leak test (D5): every tool, every seeded user and resource, against the mock; no marker
+and no encrypted value from the responses in any result or log line.
 
 ## Goal
 
@@ -168,7 +168,7 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1â€
 - [x] 2. `midpoint-client`: user detail, shadow (`noFetch`), resource state, users with failed operations since a time;
   records without secrets. Unit tests against the fixtures of all three versions.
 - [x] 3. `diagnostics`: evidence gathering and the rule table; tests per failure and version, plus `unknown` cases.
-- [ ] 4. `server`: the four tools, MCP tests for protocol versions 2025-11-25 and 2026-07-28 against the mock, output
+- [x] 4. `server`: the four tools, MCP tests for protocol versions 2025-11-25 and 2026-07-28 against the mock, output
   schema test, audit lines, error mapping.
 - [ ] 5. Secret-leak test (D5) against the mock; the real-midPoint variant in task 6.
 - [ ] 6. Real-midPoint tests (`*MidpointIT`) for each failure, the healthy user and the self-only user, on all three
@@ -237,3 +237,14 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1â€
   structural condition (`unknown`) and first-match order. Found on the way and fixed in `midpoint-client`: 4.10 and 4.11
   prefix reference keys in search results (`"t:oid"`, see `docs/midpoint-notes.md`), which the task 2 test had missed;
   it now checks the links and the task reference. `./mvnw verify` passes.
+- 2026-12-10: Task 4 done. `ProvisioningTools`: `get_user_access` (memberships and direct assignments merged; `direct`,
+  `effective`, assignment status and validity; resources assigned directly with kind and intent; paged with `total`),
+  `list_user_accounts` (shadows behind the links, `noFetch`, sorted by name, unreadable ones left out but counted in
+  `total`), `list_provisioning_errors` (`days` 1â€“90 on an injectable `Clock`, at most 20 records per user with
+  `moreErrors`), `explain_provisioning_failure` (at most 20 findings and 40 facts each, `truncated`). Names capped at
+  256, messages and evidence values at 1000 (`Untrusted.capMessage`). The 404 tool error now says the object may not
+  exist, since a user OID can be wrong; it still names the context path. Tests: 35 in `ProvisioningToolsTest` through
+  MCP (both protocol versions for every tool, each category on all three midPoint versions, argument rejection without
+  a midPoint call, 404, audit lines with the user as target, schema conformance for every tool on every fixture, the
+  untrusted marking and read-only annotations), and `RemoteModeTest` now covers all five midPoint tools. `./mvnw
+  verify` passes.

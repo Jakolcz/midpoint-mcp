@@ -352,7 +352,7 @@ class UserToolsTest {
     }
 
     /** The JSON Schema subset our generated output schemas use: object, array, string, integer, boolean. */
-    private static void assertConforms(JsonObject schema, Object value, String path) {
+    static void assertConforms(JsonObject schema, Object value, String path) {
         switch (schema.getString("type")) {
             case "object" -> {
                 assertTrue(value instanceof JsonObject, path + " is not an object: " + value);

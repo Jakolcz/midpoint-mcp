@@ -30,13 +30,20 @@ class RemoteModeTest {
     @Test
     void midpointToolsAreLocalOnlyUntilRemoteLoginExists() {
         FakeMidpointResource.midpoint.respondWithFixture("self", "4.11", "self.json");
+        String user = "7d3c6e2a-4b1f-4c8e-9a10-000000000107";
+        Map<String, Map<String, Object>> tools = Map.of(
+                "whoami", Map.of(),
+                "get_user_access", Map.of("userOid", user),
+                "list_user_accounts", Map.of("userOid", user),
+                "list_provisioning_errors", Map.of(),
+                "explain_provisioning_failure", Map.of("userOid", user));
         try (var client = McpAssured.newStreamableClient().build().connect()) {
-            client.when()
-                    .toolsCall("whoami", Map.of(), response -> {
-                        assertTrue(response.isError());
-                        assertTrue(response.firstContent().asText().text().contains("not available"));
-                    })
-                    .toolsCall("ping", Map.of(), response -> assertFalse(response.isError()))
+            var calls = client.when();
+            tools.forEach((tool, args) -> calls.toolsCall(tool, args, response -> {
+                assertTrue(response.isError(), tool);
+                assertTrue(response.firstContent().asText().text().contains("not available"), tool);
+            }));
+            calls.toolsCall("ping", Map.of(), response -> assertFalse(response.isError()))
                     .thenAssertResults();
         }
         assertTrue(FakeMidpointResource.midpoint.requests().isEmpty(), "midPoint must not be called");

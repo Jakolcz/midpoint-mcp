@@ -61,8 +61,8 @@ class ToolCalls {
                 "midPoint refused the request (HTTP 403): the midPoint user lacks an authorization for it,"
                         + " for example for REST access.";
             case NOT_FOUND ->
-                "midPoint answered HTTP 404. Check that MIDPOINT_URL includes midPoint's context path,"
-                        + " for example https://idm.example.com/midpoint.";
+                "midPoint answered HTTP 404: the object does not exist, or MIDPOINT_URL lacks midPoint's context"
+                        + " path (for example https://idm.example.com/midpoint).";
             case SERVER_ERROR -> "midPoint reported an internal error. Its log has the details.";
             case UNEXPECTED_RESPONSE ->
                 "midPoint's response was not what this server expects. Check that MIDPOINT_URL points to midPoint"
