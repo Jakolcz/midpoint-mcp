@@ -1,8 +1,9 @@
 # 0001: Foundation
 
 Status: in progress
-Next step: with the owner's OK, push `chore/0001-foundation` and open its PR; when CI passes and it is merged, run
-`docs/github-setup.md`, confirm Dependabot, set this plan to done, and start M1 by drafting plan 0002 (first real tools, local mode).
+Next step: once the owner has enabled the dependency graph (`docs/github-setup.md` step 0), re-run Dependency review on
+PR #1; when CI passes and it is merged, run the rest of `docs/github-setup.md`, confirm Dependabot, set this plan to done,
+and start M1 by drafting plan 0002 (first real tools, local mode).
 
 ## Goal
 
@@ -139,3 +140,8 @@ Open questions (not blocking M0):
   Code by following the README (the `claude` CLI isn't installed on this machine; the same `java -jar` command line answers
   `ping` over stdio). Observed: the extension logs a CORS warning at startup in both modes; in remote mode it listens on
   all interfaces and logs to stdout.
+- 2026-12-10: Branch pushed, PR #1 opened. Build and test, Lint workflows and CodeQL pass; Dependency review fails with
+  `403 Forbidden` from the dependency-graph compare API. Cause: the repository's dependency graph is disabled (its public
+  dependency page says so; the owner's own token gets the same 403). The plan wrongly assumed it is on for public repos.
+  Fix is a repository setting, so `docs/github-setup.md` now has it as step 0, before any PR. Blocked on the owner turning
+  it on; the workflow itself is unchanged.

@@ -1,9 +1,19 @@
 # GitHub repository setup
 
 Settings that can't live in files. Run these yourself with an authenticated `gh` (the commands work in PowerShell and
-Bash). State checked on 2026-12-10: secret scanning and push protection were already on; Dependabot alerts, Dependabot
-security updates, private vulnerability reporting and branch rules were off; CodeQL default setup was off (it must stay
-off, because `codeql.yml` is the advanced setup).
+Bash). State checked on 2026-12-10: secret scanning and push protection were already on; the dependency graph,
+Dependabot alerts, Dependabot security updates, private vulnerability reporting and branch rules were off; CodeQL default
+setup was off (it must stay off, because `codeql.yml` is the advanced setup).
+
+## 0. Dependency graph (before any pull request)
+
+The **Dependency review** check calls the dependency-graph API, which answers `403 Forbidden` while the graph is off,
+so the check fails on every pull request. GitHub documents only the UI for this:
+**Settings → Advanced Security → Dependency graph → Enable**.
+
+Check: https://github.com/Jakolcz/midpoint-mcp/network/dependencies no longer says "Dependency graph is disabled", and
+`gh api repos/Jakolcz/midpoint-mcp/dependency-graph/sbom` answers instead of `404`. Then re-run the failed check:
+`gh run rerun <run-id> --failed`.
 
 ## 1. Protect `main` and require CI
 
