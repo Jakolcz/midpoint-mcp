@@ -1,8 +1,8 @@
 # 0003: Provisioning diagnosis
 
 Status: in progress
-Next step: task 3, `diagnostics`: gather the evidence for one user through `MidpointClient` and classify it with the
-rule table (D3), tested on the fixtures of all three versions.
+Next step: task 4, the four tools in `server` on top of `Diagnostics` and `MidpointClient`, tested through MCP for both
+protocol versions against the mock.
 
 ## Goal
 
@@ -167,7 +167,7 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1â€
   filters, which `exclude` options are honoured, and the authorizations needed. Record fixtures.
 - [x] 2. `midpoint-client`: user detail, shadow (`noFetch`), resource state, users with failed operations since a time;
   records without secrets. Unit tests against the fixtures of all three versions.
-- [ ] 3. `diagnostics`: evidence gathering and the rule table; tests per failure and version, plus `unknown` cases.
+- [x] 3. `diagnostics`: evidence gathering and the rule table; tests per failure and version, plus `unknown` cases.
 - [ ] 4. `server`: the four tools, MCP tests for protocol versions 2025-11-25 and 2026-07-28 against the mock, output
   schema test, audit lines, error mapping.
 - [ ] 5. Secret-leak test (D5) against the mock; the real-midPoint variant in task 6.
@@ -224,3 +224,16 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1â€
   M2 fixture and checks that no `cipherValue` from the responses reaches a record; it failed on all versions when the
   mapping was changed to copy the connector configuration. `./mvnw verify` passes. Not built: a shadow search by name
   for the duplicate's unlinked shadow (its fixture is kept); task 3 adds it only if the classification needs it.
+- 2026-12-10: Task 3 done. `Diagnostics.explain(userOid, resourceOid)` groups a user's failed records (own and linked
+  shadows'), unfinished or failed pending operations and the state of each resource into one finding per resource (one
+  more for failures midPoint recorded without a resource; `resourceOid` narrows to that resource but keeps those).
+  `Diagnostics.recentFailures(since, offset, limit)` lists each user's failed records in the window for
+  `list_provisioning_errors`. `Rules` is D3-A's ordered table: every rule needs a structural fact (a fatal or partial
+  error record; or for the two connection rules a retry, an in-progress record or a resource marked down) and a message
+  fragment observed in task 1; first match wins, else `unknown`. Structure comes first, but alone it can't separate
+  wrong credentials from an unreachable server (task 1: identical traces), so the fragment decides. Unreadable shadows
+  and resources are left out, not errors. Tests: each failure gets its category on all three versions, healthy users
+  get no findings, plus the narrowing, unreadable objects, an unseen message (`unknown`), a fragment without its
+  structural condition (`unknown`) and first-match order. Found on the way and fixed in `midpoint-client`: 4.10 and 4.11
+  prefix reference keys in search results (`"t:oid"`, see `docs/midpoint-notes.md`), which the task 2 test had missed;
+  it now checks the links and the task reference. `./mvnw verify` passes.

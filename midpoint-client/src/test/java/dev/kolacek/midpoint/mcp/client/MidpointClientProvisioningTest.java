@@ -222,8 +222,21 @@ class MidpointClientProvisioningTest {
         assertEquals(
                 List.of("ldap.badcreds", "ldap.down", "ldap.duplicate", "ldap.mapping"),
                 users.stream().map(u -> u.user().name()).toList());
-        // Retried failures are on the shadows only; the user search found them through the links.
-        assertEquals(1, users.getFirst().links().size());
+        // Retried failures are on the shadows only; the user search found them through the links. 4.10 and 4.11 send
+        // these references with prefixed keys ("t:oid").
+        String shadowOid = JsonMapper.shared()
+                .readTree(FakeMidpoint.fixture(version, "shadow-badcreds.json"))
+                .path("shadow")
+                .path("oid")
+                .stringValue();
+        assertEquals(
+                List.of(new ObjectRef(
+                        shadowOid, "ShadowType", "default", "uid=ldap.badcreds,ou=users,dc=example,dc=com")),
+                users.getFirst().links());
+        assertTrue(users.stream()
+                .flatMap(u -> u.memberships().stream())
+                .allMatch(r -> r.oid() != null && r.type() != null));
+        assertEquals(P + "301", onlyFailed(users.getLast().operations()).taskOid());
     }
 
     @Test

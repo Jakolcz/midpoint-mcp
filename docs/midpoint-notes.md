@@ -118,6 +118,9 @@ resources without schema, schemaHandling and capabilities.
   true) and `exists: true` in 4.10+; 4.10+ shadows add `effectiveOperationPolicy`, `contentDescription`,
   `cachingMetadata`. Single values are JSON objects, several values arrays (`linkRef`, `operationExecution`,
   `pendingOperation`, `operation`).
+- **Prefixed keys in search results:** with `options=resolveNames`, 4.10 and 4.11 send the references inside
+  `POST /users/search` results as `{"t:oid": …, "t:relation": …, "t:type": …, "targetName": …}`; `GET` of one user
+  sends plain `oid`, `relation`, `type`. 4.8 sends plain keys in both.
 - **Where secrets appear in responses** (always encrypted, `encryptedData`/`cipherValue`): user
   `credentials/password/value` and `credentials/securityQuestions/questionAnswer/questionAnswer`; shadow
   `credentials/password/value` (cached); `pendingOperation/delta/objectToAdd/credentials/…`; resource

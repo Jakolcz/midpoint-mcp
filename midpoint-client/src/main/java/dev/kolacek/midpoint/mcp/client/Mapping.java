@@ -74,7 +74,7 @@ final class Mapping {
                 instant(record.path("timestamp")),
                 text(record.path("status")),
                 text(record.path("message")),
-                task.isObject() ? text(task.path("oid")) : null,
+                task.isObject() ? text(refField(task, "oid")) : null,
                 list(record.path("operation"), Mapping::change));
     }
 
@@ -107,10 +107,16 @@ final class Mapping {
         }
         object(ref, "a reference");
         return new ObjectRef(
-                text(ref.path("oid")),
-                localName(text(ref.path("type"))),
-                localName(text(ref.path("relation"))),
+                text(refField(ref, "oid")),
+                localName(text(refField(ref, "type"))),
+                localName(text(refField(ref, "relation"))),
                 text(ref.path("targetName")));
+    }
+
+    // In search results 4.10 and 4.11 prefix a resolved reference's own keys ("t:oid"); a single GET does not.
+    private static JsonNode refField(JsonNode ref, String name) {
+        JsonNode value = ref.path(name);
+        return value.isMissingNode() ? ref.path("t:" + name) : value;
     }
 
     /** midPoint sends one value as an object and several as an array. */
