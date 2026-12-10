@@ -34,7 +34,7 @@ class RemoteModeTest {
             client.when()
                     .toolsCall("whoami", Map.of(), response -> {
                         assertTrue(response.isError());
-                        assertTrue(response.firstContent().asText().text().contains("not available in remote mode"));
+                        assertTrue(response.firstContent().asText().text().contains("not available"));
                     })
                     .toolsCall("ping", Map.of(), response -> assertFalse(response.isError()))
                     .thenAssertResults();

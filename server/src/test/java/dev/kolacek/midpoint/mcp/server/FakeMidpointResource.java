@@ -23,6 +23,8 @@ public class FakeMidpointResource implements QuarkusTestResourceLifecycleManager
 
     @Override
     public void stop() {
-        midpoint.close();
+        if (midpoint != null) {
+            midpoint.close();
+        }
     }
 }

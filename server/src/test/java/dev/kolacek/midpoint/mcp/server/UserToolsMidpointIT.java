@@ -46,8 +46,13 @@ class UserToolsMidpointIT {
 
     @AfterAll
     static void stop() {
-        reader.close();
-        selfOnly.close();
+        // Null if start() failed part-way; an NPE here would hide that failure.
+        if (reader != null) {
+            reader.close();
+        }
+        if (selfOnly != null) {
+            selfOnly.close();
+        }
     }
 
     private static McpStdioTestClient connect(String username, String password) {

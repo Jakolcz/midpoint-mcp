@@ -48,6 +48,34 @@ class UserToolsStdioIT {
         }
     }
 
+    /** Turning the HTTP listener on without the remote profile must not open a way around the remote-mode guard. */
+    @Test
+    void midpointToolsRefuseWhenHttpIsOnOutsideRemoteMode() {
+        String java = Path.of(System.getProperty("java.home"), "bin", "java").toString();
+        try (var midpoint = new FakeMidpoint().respondWithFixture("self", "4.11", "self.json");
+                var client = McpAssured.newStdioClient()
+                        .setCommand(
+                                java,
+                                "-Dquarkus.http.host-enabled=true",
+                                "-Dquarkus.http.port=0",
+                                "-jar",
+                                "target/quarkus-app/quarkus-run.jar")
+                        .setEnvironment(Map.of(
+                                "MIDPOINT_URL", midpoint.baseUrl().toString(),
+                                "MIDPOINT_USERNAME", "mcp.reader",
+                                "MIDPOINT_PASSWORD", "McpDev.2026"))
+                        .build()
+                        .connect()) {
+            client.when()
+                    .toolsCall("whoami", Map.of(), response -> {
+                        assertTrue(response.isError());
+                        assertTrue(response.firstContent().asText().text().contains("not available"));
+                    })
+                    .thenAssertResults();
+            assertTrue(midpoint.requests().isEmpty(), "midPoint must not be called");
+        }
+    }
+
     // stderr is read on another thread, so the line may arrive just after the response.
     private static List<String> waitFor(Supplier<List<String>> lines, Predicate<List<String>> done)
             throws InterruptedException {

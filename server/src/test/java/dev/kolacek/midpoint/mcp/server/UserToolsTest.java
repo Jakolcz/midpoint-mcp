@@ -14,6 +14,7 @@ import io.quarkus.test.junit.QuarkusTest;
 import io.vertx.core.json.JsonArray;
 import io.vertx.core.json.JsonObject;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -230,22 +231,7 @@ class UserToolsTest {
 
     @Test
     void writesOneAuditLinePerCallWithoutSecretsOrQueries() {
-        List<String> lines = new ArrayList<>();
-        Handler capture = new Handler() {
-            @Override
-            public void publish(LogRecord record) {
-                lines.add(((ExtLogRecord) record).getFormattedMessage());
-            }
-
-            @Override
-            public void flush() {}
-
-            @Override
-            public void close() {}
-        };
-        Logger audit = Logger.getLogger(ToolCalls.AUDIT_CATEGORY);
-        audit.addHandler(capture);
-        try {
+        List<String> lines = auditLinesOf(() -> {
             midpoint.respondWithFixture("self", "4.11", "self.json");
             call("whoami", Map.of(), response -> assertFalse(response.isError()));
             midpoint.respondWithFixture("users/search", "4.11", "search-users-single.json");
@@ -253,9 +239,7 @@ class UserToolsTest {
             call("find_user", Map.of("query", "%"), response -> assertTrue(response.isError()));
             midpoint.respond("self", 401, null, new byte[0]);
             call("whoami", Map.of(), response -> assertTrue(response.isError()));
-        } finally {
-            audit.removeHandler(capture);
-        }
+        });
 
         assertEquals(4, lines.size(), lines.toString());
         assertTrue(
@@ -272,6 +256,124 @@ class UserToolsTest {
         for (String line : lines) {
             assertFalse(line.contains(FakeMidpointResource.PASSWORD), line);
             assertFalse(line.contains("pat"), line);
+        }
+    }
+
+    @Test
+    void midpointDataCannotForgeAuditFields() {
+        // Spaces, a Unicode line separator and NEL in the OID must not split the line or add key=value fields.
+        String oid = "1 outcome=ok\u2028tool=forged\u0085x";
+        midpoint.respond(
+                "self",
+                200,
+                "application/json",
+                new JsonObject()
+                        .put("user", new JsonObject().put("oid", oid))
+                        .encode()
+                        .getBytes(UTF_8));
+
+        List<String> lines = auditLinesOf(() -> call("whoami", Map.of(), response -> assertFalse(response.isError())));
+
+        assertEquals(1, lines.size(), lines.toString());
+        assertTrue(
+                lines.getFirst().matches("tool=whoami user=mcp\\.reader target=\\S+ outcome=ok durationMs=\\d+"),
+                lines.getFirst());
+    }
+
+    private static List<String> auditLinesOf(Runnable calls) {
+        List<String> lines = new ArrayList<>();
+        Handler capture = new Handler() {
+            @Override
+            public void publish(LogRecord record) {
+                lines.add(((ExtLogRecord) record).getFormattedMessage());
+            }
+
+            @Override
+            public void flush() {}
+
+            @Override
+            public void close() {}
+        };
+        Logger audit = Logger.getLogger(ToolCalls.AUDIT_CATEGORY);
+        audit.addHandler(capture);
+        try {
+            calls.run();
+        } finally {
+            audit.removeHandler(capture);
+        }
+        return lines;
+    }
+
+    @Test
+    void absentValuesAreLeftOutSoResultsMatchTheOutputSchema() {
+        var schemas = new HashMap<String, JsonObject>();
+        try (var client = McpAssured.newStreamableClient().build().connect()) {
+            client.when()
+                    .toolsList(page -> {
+                        schemas.put("whoami", page.findByName("whoami").outputSchema());
+                        schemas.put("find_user", page.findByName("find_user").outputSchema());
+                    })
+                    .thenAssertResults();
+        }
+        // A user with nothing but an OID and a name, like many service accounts.
+        JsonObject bare = new JsonObject().put("oid", "1").put("name", "svc");
+        midpoint.respond(
+                "self",
+                200,
+                "application/json",
+                new JsonObject().put("user", bare).encode().getBytes(UTF_8));
+        midpoint.respond(
+                "users/search",
+                200,
+                "application/json",
+                new JsonObject()
+                        .put("object", new JsonObject().put("object", new JsonArray().add(bare)))
+                        .encode()
+                        .getBytes(UTF_8));
+
+        call("whoami", Map.of(), response -> {
+            assertEquals(bare, structured(response));
+            assertConforms(schemas.get("whoami"), structured(response), "whoami");
+        });
+        call("find_user", Map.of("query", "svc"), response -> {
+            assertEquals(bare, structured(response).getJsonArray("users").getJsonObject(0));
+            assertConforms(schemas.get("find_user"), structured(response), "find_user");
+        });
+
+        // And with every field present, from a recorded response.
+        midpoint.respondWithFixture("users/search", "4.11", "search-users-page.json");
+        call(
+                "find_user",
+                Map.of("query", "example.com"),
+                response -> assertConforms(schemas.get("find_user"), structured(response), "find_user"));
+    }
+
+    /** The JSON Schema subset our generated output schemas use: object, array, string, integer, boolean. */
+    private static void assertConforms(JsonObject schema, Object value, String path) {
+        switch (schema.getString("type")) {
+            case "object" -> {
+                assertTrue(value instanceof JsonObject, path + " is not an object: " + value);
+                JsonObject object = (JsonObject) value;
+                JsonObject properties = schema.getJsonObject("properties", new JsonObject());
+                for (String key : object.fieldNames()) {
+                    assertTrue(properties.containsKey(key), path + "." + key + " is not in the schema");
+                    assertConforms(properties.getJsonObject(key), object.getValue(key), path + "." + key);
+                }
+                for (Object key : schema.getJsonArray("required", new JsonArray())) {
+                    assertTrue(object.containsKey((String) key), path + "." + key + " is required");
+                }
+            }
+            case "array" -> {
+                assertTrue(value instanceof JsonArray, path + " is not an array: " + value);
+                for (Object item : (JsonArray) value) {
+                    assertConforms(schema.getJsonObject("items"), item, path + "[]");
+                }
+            }
+            case "string" -> assertTrue(value instanceof String, path + " is not a string: " + value);
+            case "integer" ->
+                assertTrue(value instanceof Integer || value instanceof Long, path + " is not an integer");
+            case "boolean" -> assertTrue(value instanceof Boolean, path + " is not a boolean: " + value);
+            default -> throw new AssertionError(path + ": schema type not handled by this test: " + schema);
         }
     }
 

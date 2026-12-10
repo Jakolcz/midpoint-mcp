@@ -5,6 +5,7 @@ import dev.kolacek.midpoint.mcp.client.MidpointException;
 import io.quarkiverse.mcp.server.ToolCallException;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import java.util.Locale;
 import java.util.function.Function;
 import org.jboss.logging.Logger;
 
@@ -39,7 +40,7 @@ class ToolCalls {
             outcome = "rejected";
             throw e;
         } catch (MidpointException e) {
-            outcome = "midpoint-" + e.kind().name().toLowerCase();
+            outcome = "midpoint-" + e.kind().name().toLowerCase(Locale.ROOT);
             throw new ToolCallException(message(e));
         } finally {
             AUDIT.infof(
@@ -73,8 +74,9 @@ class ToolCalls {
         };
     }
 
-    // One audit record per line, whatever the value holds.
+    // One record per line and no forged key=value fields, whatever the value holds: controls, format characters,
+    // Unicode separators and whitespace all become '?'.
     private static String printable(String value) {
-        return value == null ? "-" : value.replaceAll("\\p{Cntrl}", "?");
+        return value == null || value.isBlank() ? "-" : value.replaceAll("[\\p{Cc}\\p{Cf}\\p{Z}\\s]", "?");
     }
 }

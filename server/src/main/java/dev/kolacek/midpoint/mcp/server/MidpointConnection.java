@@ -3,11 +3,13 @@ package dev.kolacek.midpoint.mcp.server;
 import dev.kolacek.midpoint.mcp.client.MidpointClient;
 import dev.kolacek.midpoint.mcp.client.MidpointConfig;
 import io.quarkiverse.mcp.server.ToolCallException;
+import io.quarkus.runtime.LaunchMode;
 import io.quarkus.runtime.configuration.ConfigUtils;
 import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.io.UncheckedIOException;
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -34,45 +36,65 @@ class MidpointConnection {
     @ConfigProperty(name = "midpoint.ca-file")
     Optional<String> caFile;
 
+    // Quarkus's own default is true; local mode sets it to false (ADR 0003).
+    @ConfigProperty(name = "quarkus.http.host-enabled", defaultValue = "true")
+    boolean httpListening;
+
     private MidpointClient client;
 
     /** The configured midPoint user, for the audit log; {@code -} if none. */
     String username() {
-        return username.orElse("-");
+        return set(username).orElse("-");
     }
 
     String url() {
-        return url.orElse("-");
+        return set(url).orElse("-");
+    }
+
+    // A blank setting counts as not set.
+    private static Optional<String> set(Optional<String> value) {
+        return value.filter(v -> !v.isBlank());
     }
 
     synchronized MidpointClient client() {
         // Remote mode has no per-user login yet (M3). With these settings every HTTP client would act as one midPoint
-        // user, which security rule 2 forbids, so midPoint tools stay local-only until then.
-        if (ConfigUtils.isProfileActive("remote")) {
-            throw new ToolCallException("midPoint tools are not available in remote mode yet: it has no per-user"
-                    + " login, and this server never lets several users share one midPoint account. Use local mode.");
+        // user, which security rule 2 forbids, so midPoint tools stay local-only until then: refused in the remote
+        // profile and whenever the HTTP listener is on, except in @QuarkusTest, which talks HTTP to a fake midPoint.
+        if (ConfigUtils.isProfileActive("remote") || (httpListening && LaunchMode.current() != LaunchMode.TEST)) {
+            throw new ToolCallException("midPoint tools are not available while the server accepts HTTP connections"
+                    + " (remote mode): there is no per-user login yet, and this server never lets several users share"
+                    + " one midPoint account. Use local mode.");
         }
         if (client == null) {
             List<String> missing = new ArrayList<>();
-            if (url.isEmpty()) missing.add("MIDPOINT_URL");
-            if (username.isEmpty()) missing.add("MIDPOINT_USERNAME");
-            if (password.isEmpty()) missing.add("MIDPOINT_PASSWORD");
+            if (set(url).isEmpty()) missing.add("MIDPOINT_URL");
+            if (set(username).isEmpty()) missing.add("MIDPOINT_USERNAME");
+            if (set(password).isEmpty()) missing.add("MIDPOINT_PASSWORD");
             if (!missing.isEmpty()) {
                 throw new ToolCallException(
                         "The midPoint connection is not configured: set " + String.join(", ", missing) + ".");
             }
             try {
                 client = new MidpointClient(new MidpointConfig(
-                        URI.create(url.get()),
+                        parseUrl(url.get().strip()),
                         username.get(),
                         password.get(),
-                        caFile.map(Path::of).orElse(null)));
+                        set(caFile).map(String::strip).map(Path::of).orElse(null)));
             } catch (IllegalArgumentException | UncheckedIOException e) {
                 // Messages from our own code and the JDK about the settings, never from midPoint.
                 throw new ToolCallException("The midPoint connection settings are invalid: " + e.getMessage());
             }
         }
         return client;
+    }
+
+    private static URI parseUrl(String value) {
+        try {
+            return new URI(value);
+        } catch (URISyntaxException e) {
+            // Not e.getMessage(): the JDK quotes the whole value, which may hold a password.
+            throw new IllegalArgumentException("MIDPOINT_URL is not a valid URL");
+        }
     }
 
     @PreDestroy

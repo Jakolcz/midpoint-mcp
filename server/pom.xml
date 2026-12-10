@@ -18,6 +18,11 @@
             <groupId>dev.kolacek.midpoint.mcp</groupId>
             <artifactId>diagnostics</artifactId>
         </dependency>
+        <!-- Used directly by MidpointConnection, ToolCalls and the tools, not only through diagnostics. -->
+        <dependency>
+            <groupId>dev.kolacek.midpoint.mcp</groupId>
+            <artifactId>midpoint-client</artifactId>
+        </dependency>
         <dependency>
             <groupId>io.quarkiverse.mcp</groupId>
             <artifactId>quarkus-mcp-server-stdio</artifactId>
