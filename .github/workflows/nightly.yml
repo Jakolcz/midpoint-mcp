@@ -1,0 +1,60 @@
+name: Nightly midPoint tests
+
+# Real-midPoint tests for every supported version, too slow for every pull request. Also runs on pull requests that
+# change what these tests depend on: the dev midPoint, the seed data, this workflow or the tests themselves.
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "dev/**"
+      - ".github/workflows/nightly.yml"
+      - "**/*MidpointIT.java"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  midpoint:
+    name: midPoint ${{ matrix.midpoint }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        # <minor>-latest image tags, so each new patch release is tested; PostgreSQL per midPoint's release notes.
+        include:
+          - midpoint: "4.8"
+            postgres: "16"
+          - midpoint: "4.10"
+            postgres: "17"
+          - midpoint: "4.11"
+            postgres: "17"
+    env:
+      MP_VER: ${{ matrix.midpoint }}
+      PG_VER: ${{ matrix.postgres }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+      - name: Start midPoint
+        run: docker compose -f dev/compose.yaml up -d
+      - name: Wait for midPoint
+        run: dev/wait-for-midpoint.sh http://localhost:8080/midpoint 900
+      - name: Show the midPoint version under test
+        run: docker image inspect "evolveum/midpoint:${MP_VER}-latest" --format '{{index .Config.Labels "org.opencontainers.image.version"}}'
+      - name: Run real-midPoint tests
+        run: ./mvnw -B -ntp verify -Pmidpoint-it
+      - name: midPoint logs
+        if: failure()
+        run: docker compose -f dev/compose.yaml logs --no-color --tail 500

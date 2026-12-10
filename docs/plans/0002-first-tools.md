@@ -1,8 +1,8 @@
 # 0002: First real tools, local mode
 
 Status: in progress
-Next step: task 5, `.github/workflows/nightly.yml`: matrix 4.8 (PostgreSQL 16), 4.10, 4.11; compose up, wait script,
-`./mvnw verify -Pmidpoint-it`, `docker compose logs` on failure; actionlint clean.
+Next step: task 7, ADR 0004 (query building), README (configuration, tools, dev midPoint), CHANGELOG and CLAUDE.md
+commands. Task 6 is already done.
 
 ## Goal
 
@@ -144,11 +144,11 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1â€
   for protocol versions 2025-11-25 and 2026-07-28 against the mock; secret-not-leaked test; stdio IT for the audit line.
 - [x] 4. Real-midPoint tests (`-Pmidpoint-it`) including hostile terms and the self-only user; run locally against all
   three versions.
-- [ ] 5. `nightly.yml`; actionlint clean.
+- [x] 5. `nightly.yml`; actionlint clean. Not yet run on GitHub: its first run comes with the PR (task 8).
 - [x] 6. REST authentication options per version for M3 (open question above), in `docs/midpoint-notes.md`.
   Schema check only; not yet tried with an identity provider.
 - [ ] 7. ADR 0004 (query building); README (configuration, tools, dev midPoint), CHANGELOG, CLAUDE.md commands.
-- [ ] 8. PR: CI green. After merge, run `nightly.yml` once by hand (`workflow_dispatch` needs the file on `main`).
+- [ ] 8. PR: CI green, and `nightly.yml` green for all three versions (it runs on PRs that touch `dev/**`).
 
 ## Verification
 
@@ -159,7 +159,7 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1â€
 | Real midPoint | `./mvnw verify -Pmidpoint-it` against each version | all `*MidpointIT` pass; hostile terms return no extra users; the self-only user finds only themself |
 | Local mode | `java -jar server/target/quarkus-app/quarkus-run.jar` with `MIDPOINT_*` set, `whoami` over stdio | the seeded user's record; audit line on stderr, nothing else on stdout |
 | Workflows | `actionlint` | no output, exit 0 |
-| Nightly | `gh workflow run nightly.yml` after merge | all three matrix jobs green |
+| Nightly | runs on the PR (it changes `dev/**`); later nightly or `gh workflow run nightly.yml` | all three matrix jobs green |
 | CLAUDE.md | `wc -l CLAUDE.md`, run each new command | under 100 lines, commands work |
 
 ## Progress log
@@ -204,3 +204,9 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1â€
   themself, the instruction-like full name returned as data, and a wrong password. The `midpoint-it` profile runs only
   `*MidpointIT`; a normal `verify` excludes them (checked: only the two stdio ITs ran). All 15 pass on 4.11.1, 4.10.6 and
   4.8.15, each started from an empty database.
+- 2026-12-10: Task 5 done. `nightly.yml`: daily at 02:17 UTC and by hand, matrix 4.8 with PostgreSQL 16, 4.10 and 4.11
+  with 17, on `<minor>-latest` images; starts `dev/compose.yaml`, waits, prints the image version, runs
+  `./mvnw verify -Pmidpoint-it`, prints `docker compose logs` on failure. Changed from the plan: it also runs on pull
+  requests that change `dev/**`, the workflow or a `*MidpointIT` test, so seed changes are checked on all versions before
+  merge and this PR runs it without waiting for `main`. actionlint 1.7.12 clean; the version and log commands were run
+  locally against the 4.11 dev midPoint. GitHub disables scheduled workflows after 60 days without repository activity.
