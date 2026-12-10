@@ -1,8 +1,8 @@
 # 0002: First real tools, local mode
 
 Status: in progress
-Next step: task 3, `server`: `midpoint.*` config, `whoami` and `find_user` tools over `MidpointClient`, MCP tests
-against `FakeMidpoint` (share it with the server tests through a `midpoint-client` test-jar).
+Next step: task 4, real-midPoint tests: `*MidpointIT` under a `midpoint-it` Maven profile against `MIDPOINT_IT_URL`,
+including hostile terms and the self-only user, run locally against 4.8, 4.10 and 4.11.
 
 ## Goal
 
@@ -140,7 +140,7 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1â€
   `docs/midpoint-notes.md`; record fixtures for D3.
 - [x] 2. `midpoint-client`: connection config, HTTP client with custom CA, Basic auth, `self()`, `searchUsers(...)`,
   escaping MQL builder, records, error types. Unit tests against fixtures of all three versions.
-- [ ] 3. `server`: `midpoint.*` config, `whoami` and `find_user` tools, length caps, audit line, error mapping. MCP tests
+- [x] 3. `server`: `midpoint.*` config, `whoami` and `find_user` tools, length caps, audit line, error mapping. MCP tests
   for protocol versions 2025-11-25 and 2026-07-28 against the mock; secret-not-leaked test; stdio IT for the audit line.
 - [ ] 4. Real-midPoint tests (`-Pmidpoint-it`) including hostile terms and the self-only user; run locally against all
   three versions.
@@ -188,3 +188,13 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1â€
   three versions through `FakeMidpoint` (JDK `HttpServer`), plus a keytool-generated certificate for the CA file; a
   quoted value is checked against Prism's lexer rule and unescaping. Smoke run against the live 4.11 dev midPoint
   matched the probes (paging, escaping, self-only user, 401).
+- 2026-12-10: Task 3 done. `UserTools` (`whoami`, `find_user`), `MidpointConnection` (settings checked on first use),
+  `ToolCalls` (error mapping and the audit line, outcome `ok`, `rejected`, `midpoint-<kind>` or `error`), `Untrusted.cap`.
+  `FakeMidpoint` and the fixtures reach the server tests through a `midpoint-client` test-jar (`maven-jar-plugin` 3.5.1
+  pinned). Added `jsonschema-module-jackson` (managed by the MCP server BOM, the extension's optional companion) so the
+  output schema carries the "untrusted" field descriptions. Tests: 23 MCP tests over both protocol versions (results,
+  paging, credentials absent for all three versions' fixtures, argument rejection without a midPoint call, length cap,
+  error messages, audit lines, schema descriptions), a not-configured test and `UserToolsStdioIT` for the packaged jar.
+  Also ran the jar over stdio against the live 4.11 dev midPoint: both tools answered, stdout carried only JSON, one audit
+  line per call on stderr. Learned: the server handles stdio messages concurrently, so a client must wait for the
+  `initialize` response before sending more (real clients do).
