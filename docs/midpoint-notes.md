@@ -62,8 +62,7 @@ Mock fixtures recorded from these runs: `midpoint-client/src/test/resources/fixt
 
 ## REST authentication options (for M3)
 
-Checked in each image's `common-security-3.xsd` (inside `BOOT-INF/lib/schema-<version>.jar`); not yet tried against an
-identity provider.
+Checked in each image's `common-security-3.xsd` (inside `BOOT-INF/lib/schema-<version>.jar`).
 
 - All three versions have the flexible-authentication `oidc` module with a `resourceServer` element
   (`OidcResourceServerAuthenticationModuleType`, "since 4.5"). It takes either `jwt` (`jwkSetUri`, symmetric key or
@@ -71,8 +70,49 @@ identity provider.
   `issuerUri` and `nameOfUsernameClaim`.
 - 4.8 and 4.10 also accept `realm`, `issuerUri`, `jwkSetUri`, `nameOfUsernameClaim` and the key settings directly on
   `resourceServer`; 4.11 removed those, leaving only `jwt` and `opaqueToken`.
-- So a bearer-token REST login is possible on every supported version, without `Switch-To-Principal`. M3 must verify
-  it with Keycloak, including which claim maps to the midPoint user.
+
+## OIDC bearer tokens on REST (plan 0004)
+
+Observed on 2026-12-11 with the dev Keycloak (`quay.io/keycloak/keycloak:26.8`, 26.8.2, realm `dev/keycloak/`) and
+`060-security-policy.xml`, which replaces the default security policy with one whose `rest-default` sequence has an
+`oidc` module (`resourceServer/jwt` with `jwkSetUri` and `nameOfUsernameClaim` `preferred_username`) beside `httpBasic`.
+Each on 4.8.15, 4.10.6 and 4.11.1 from an empty database, with the same results; all three accept the nested `jwt`
+form.
+
+- **Post-initial import overwrites** (`PostInitialDataImport`: `overwrite=true`, `raw=false`), so a seed object with the
+  default policy's OID (`…000120`) replaces it. 4.11's default policy adds `credentials/otp` and
+  `passwordHintConfigurability`, which 4.8 and 4.10 lack; the seed object leaves both out.
+- **Module order matters.** midPoint picks a REST module by the `Authorization` scheme (`Basic`, `Bearer`), but only
+  among the modules with the order it is at. With `httpBasic` at order 1 and `oidc` at 2, every bearer request
+  failed with 500 and "Couldn't find module with type 'Bearer' in sequence 'rest-default'" in the log. Both at order 1
+  works, and Basic keeps working.
+- **User mapping:** the `preferred_username` claim is matched against the midPoint user's `name`. A token for a user
+  midPoint doesn't have answers 401, empty body, `WWW-Authenticate: Bearer realm="midpoint"` (and the Basic one).
+- **No audience check.** midPoint accepts any token the realm signs: the user's token issued for the MCP server, the
+  exchanged one (`aud` midPoint), and a token of an unrelated client with no `aud` all logged in as the user.
+  `JwtOidcResourceServerConfiguration` builds Spring's decoder with `NimbusJwtDecoder.withJwkSetUri` (or
+  `JwtDecoders.fromIssuerLocation` with `issuerUri`) and sets no validator of its own, so Spring's defaults apply:
+  signature, `exp` and `nbf` with 60 seconds of clock skew, plus the issuer with `issuerUri` only (read from the
+  bytecode, same in 4.8.15, 4.10.6 and 4.11.1; the issuer check was not tried).
+- **Bad tokens:** a wrong signature, a malformed token or an expired one gives 401 with `WWW-Authenticate: Bearer …
+  error="invalid_token", error_description="An error occurred while attempting to decode the Jwt: …"` (`Invalid
+  signature`, `Malformed token`, `Expired JWT`). An expired token still worked for 60 seconds after its `exp`.
+- **Issuer and hostname:** Keycloak runs with `KC_HOSTNAME=http://localhost:8180`, so every token says
+  `iss` `http://localhost:8180/realms/midpoint`, whether requested from the host or a container;
+  `KC_HOSTNAME_BACKCHANNEL_DYNAMIC=true` lets midPoint fetch the keys at `keycloak:8080`. With `jwkSetUri` midPoint
+  never reads the issuer, so the two URLs don't clash. `issuerUri` would need one URL that both reach.
+
+Keycloak's standard token exchange, as observed (client `midpoint-mcp`, confidential, "standard token exchange" on):
+
+- The subject token's `aud` must contain the requesting client: an unrelated client's token gives
+  `access_denied` "Client is not within the token audience".
+- `audience=midpoint` gives a token with `aud` `midpoint`, `azp` `midpoint-mcp`, the same `sub` and
+  `preferred_username`, and the subject token's `exp`. Without `audience` the result is the same (it is the only
+  audience the client's mappers give). An audience the client has no mapper for gives `invalid_request` "Requested
+  audience not available".
+- `scope` of the exchanged token drops `openid` (`email profile`).
+- The RFC 8707 `resource` parameter in a token request is ignored without an error (no `resource-indicators` feature);
+  the audience mappers still set `aud`.
 
 ## Seeded provisioning failures (plan 0003)
 

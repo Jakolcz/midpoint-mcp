@@ -1,8 +1,7 @@
 # 0004: Remote mode
 
-Status: approved
-Next step: task 1, dev stack with Keycloak; observe midPoint's OIDC REST module and Keycloak's token exchange on 4.8,
-4.10 and 4.11.
+Status: in progress
+Next step: task 2, bearer authentication per call in `midpoint-client`.
 
 ## Goal
 
@@ -149,7 +148,7 @@ Approved by the owner on 2026-12-11 with the recommended option for each of D1â€
 
 ## Tasks
 
-- [ ] 1. Dev stack: Keycloak container and realm, midPoint OIDC REST module in the seed objects. On 4.8, 4.10 and 4.11
+- [x] 1. Dev stack: Keycloak container and realm, midPoint OIDC REST module in the seed objects. On 4.8, 4.10 and 4.11
   record: the module config each version accepts, which user property the claim matches, whether midPoint checks
   `aud`, `iss` and expiry, its 401 for a bad token, Basic still working beside it; Keycloak exchange (required `aud`,
   `sub` and `preferred_username` kept, expiry); the issuer URL seen from the host and from containers.
@@ -188,3 +187,19 @@ Approved by the owner on 2026-12-11 with the recommended option for each of D1â€
   guide, resource indicators and CIMD. Nothing observed on a running midPoint or Keycloak yet. Draft waits for the
   owner's decisions D1â€“D5.
 - 2026-12-11: Owner approved the draft with the recommended options for D1â€“D5. Plan moved out of `drafts/`.
+- 2026-12-11: Task 1 done. `dev/compose.yaml` gains Keycloak 26.8 (26.8.2) on `localhost:8180` with realm
+  `dev/keycloak/midpoint-realm.json`: `midpoint-mcp` (confidential, standard token exchange, secret is the leak marker
+  `Mkr.Kc.Client1`), `midpoint` (audience of exchanged tokens), `mcp-test` (password grant, stands in for an MCP
+  client; its tokens carry `aud` `midpoint-mcp` and `http://localhost:8081/mcp`), `other-app` (an unrelated client),
+  users `mcp.reader`, `mcp.self` and `kc.only` (not in midPoint); "full scope allowed" off. `060-security-policy.xml`
+  replaces midPoint's default security policy (post-initial import overwrites) with one whose REST sequence has an
+  `oidc` module (`jwt`, `jwkSetUri` at `keycloak:8080`, `preferred_username`) beside Basic. `wait-for-midpoint.sh`
+  also waits for the realm. On 4.8.15, 4.10.6 and 4.11.1, each from an empty database: midPoint maps
+  `preferred_username` to the user's `name`, checks signature and expiry (60 seconds of skew) but no audience and, with
+  `jwkSetUri`, no issuer, so it accepts any token the realm signs, also the user's token meant for the MCP server; 401
+  with RFC 6750 `invalid_token` for bad, malformed and expired tokens, plain 401 for users it doesn't have. The `oidc`
+  module must share Basic's order, else every bearer request is 500. Keycloak's exchange needs the server's client ID in the subject token's
+  `aud` (so D2's tokens carry both the URL and `midpoint-mcp`), keeps `sub` and `preferred_username`, and caps the
+  expiry at the subject token's. Details in `docs/midpoint-notes.md`. All 24 real-midPoint tests from M1 and M2 pass
+  on every version with the new policy; `./mvnw verify` and actionlint pass. Remote-mode ITs will listen on 8081
+  (midPoint has 8080). For the README (task 7): midPoint REST trusts every token of its issuer.

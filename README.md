@@ -98,12 +98,14 @@ listens on all interfaces: run it only on a machine you trust, and don't expose 
 ### Development midPoint
 
 [`dev/compose.yaml`](dev/compose.yaml) starts midPoint with PostgreSQL, an OpenLDAP server as a target system and a
-few test users, for trying the tools and for the real-midPoint tests. midPoint listens on `localhost:8080` only, LDAP
-only inside the compose network; their passwords are public, so never expose them.
+few test users, for trying the tools and for the real-midPoint tests. It also starts Keycloak on `localhost:8180` with
+the same test users, for the remote mode in progress (plan 0004); midPoint's REST already accepts its tokens.
+midPoint listens on `localhost:8080` only, LDAP only inside the compose network; their passwords are public, so never
+expose them.
 
 ```shell
 docker compose -f dev/compose.yaml up -d     # midPoint 4.11; MP_VER=4.10, or MP_VER=4.8 PG_VER=16, for the others
-dev/wait-for-midpoint.sh                     # waits until the test users can log in
+dev/wait-for-midpoint.sh                     # waits until the test users can log in, and for Keycloak
 dev/seed-failures.sh                         # once: makes provisioning fail for the ldap.* users
 docker compose -f dev/compose.yaml down -v   # stop and delete the data, also before switching versions
 ```
