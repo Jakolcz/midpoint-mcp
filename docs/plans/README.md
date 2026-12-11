@@ -8,7 +8,7 @@ Plan mode saves drafts to `drafts/` (ignored in git); an approved draft becomes 
 | [0001 Foundation](0001-foundation.md) | done | M0: repository, Maven skeleton, `ping` tool over stdio and HTTP, CI, Claude Code config |
 | [0002 First real tools, local mode](0002-first-tools.md) | done | `whoami` and `find_user` against a real midPoint, dev midPoint in Docker Compose, mocked-API tests on PRs, nightly real-midPoint tests per version |
 | [0003 Provisioning diagnosis](0003-provisioning-diagnosis.md) | done | User's access and accounts, recent provisioning errors, explain one failure; seeded failures; secret-leak test |
-| M3 Remote mode | draft | HTTP with OIDC login and token exchange, tested with Keycloak and both MCP protocol versions |
+| [0004 Remote mode](0004-remote-mode.md) | approved | HTTP with OIDC login and token exchange, tested with Keycloak and both MCP protocol versions |
 | M4 Distribution | upcoming | Container image, Helm chart, local install, release workflow with SBOM and provenance, admin guide |
 
 ## Working with plans

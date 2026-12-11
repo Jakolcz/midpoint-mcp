@@ -1,0 +1,190 @@
+# 0004: Remote mode
+
+Status: approved
+Next step: task 1, dev stack with Keycloak; observe midPoint's OIDC REST module and Keycloak's token exchange on 4.8,
+4.10 and 4.11.
+
+## Goal
+
+Milestone M3 from [docs/brief.md](../brief.md): a company hosts the server over Streamable HTTP for many users. Each
+user logs in through the company's OIDC provider; the server validates the token (signature, issuer, expiry, audience),
+exchanges it for a token meant for midPoint, and calls midPoint as that user. The midPoint tools from M1 and M2 work in
+remote mode with no change to their names or results. Tested against Keycloak and the dev midPoint on 4.8, 4.10 and
+4.11, with two users who see different data, over MCP protocol versions 2025-11-25 and 2026-07-28. Local mode (stdio)
+stays as it is.
+
+## Out of scope
+
+- Container image, Helm chart, TLS termination, admin guide (M4). In M3 the server listens on plain HTTP and is expected
+  behind a TLS-terminating proxy; the README says so.
+- Several midPoints or several identity providers per server.
+- Browser-based MCP clients (CORS), rate limiting, and refresh tokens (the MCP client handles those with the IdP).
+- Identity providers whose exchange is not RFC 8693, such as Entra ID's on-behalf-of flow (see open questions).
+- Anything that writes to midPoint. The read-only rules and the M2 authorizations are unchanged.
+
+## Evidence gathered (2026-12-11)
+
+- **MCP authorization** (spec pages for 2025-11-25 and 2026-07-28, read in full; same rules in both unless noted):
+  - Authorization applies to HTTP only; stdio "SHOULD NOT follow this specification" and takes credentials from the
+    environment. So local mode stays as it is.
+  - The server MUST serve OAuth Protected Resource Metadata (RFC 9728) naming at least one authorization server, and
+    advertise it through `WWW-Authenticate: Bearer resource_metadata="…"` on 401 or at
+    `/.well-known/oauth-protected-resource[/<path>]`. Invalid or expired tokens MUST get 401; missing scopes SHOULD get
+    403 `insufficient_scope`.
+  - The server MUST validate that tokens were issued for it (audience, RFC 8707), MUST NOT accept other tokens, and MUST
+    NOT pass the client's token through to upstream APIs; for those it acts as an OAuth client with its own token.
+  - Clients MUST send `resource` (the server's canonical URI, e.g. `https://mcp.example.com/mcp`) in authorization and
+    token requests, whether or not the authorization server supports it.
+  - Client registration, in the clients' order of preference: pre-registration, Client ID Metadata Documents (CIMD),
+    Dynamic Client Registration. 2026-07-28 deprecates DCR.
+  - Sessions: 2025-11-25 has `Mcp-Session-Id`; servers MUST verify every request, MUST NOT use sessions for
+    authentication, SHOULD bind session IDs to the user (`<user_id>:<session_id>`). 2026-07-28 removes protocol
+    sessions (stateless); the same advice applies to state handles.
+  - 2026-07-28 also adds: RFC 9207 `iss` checks and per-issuer credentials (client side), `offline_access` not to be
+    advertised by servers, scope hierarchies.
+- **Quarkus** (MCP server 3.0.0.Alpha1 and quarkus-oidc 4.0.x, docs plus sources in the local Maven repository):
+  - `quarkus-mcp-server-oidc` is in the platform BOM (4.0.2). Its guide protects `/mcp/*` with
+    `quarkus.http.auth.permission.*`, requires an audience with `quarkus.oidc.token.audience`, and turns on the metadata
+    endpoint with `quarkus.oidc.resource-metadata.enabled=true` (also `.resource`, `.scopes`, `.authorization-server`,
+    `.force-https-scheme`). quarkus-oidc puts `resource_metadata` into its `WWW-Authenticate` header itself.
+  - The guide does no token exchange. `quarkus-oidc-client` has the RFC 8693 grant (`grant.type=exchange`,
+    `grant-options.exchange.audience`); the subject token is passed per request (`getTokens(Map)`); how the direct API
+    caches exchanged tokens is not documented.
+  - The extension does **not** bind a 2025-11-25 session to its user: `StreamableHttpMcpMessageHandler` looks sessions up
+    by ID only, for POST, GET (server-sent stream) and DELETE. Each request runs with its own caller's identity, and
+    session IDs are random UUIDs (`ConnectionManager.connectionId()`). So another logged-in user who learns a session ID
+    could end that session or read its server-sent messages, but not call tools as its owner.
+  - `McpAssured` has `setBearerToken`. `quarkus-test-oidc-server` (WireMock-based OIDC server for tests) is in the
+    Quarkus BOM.
+- **midPoint** (docs for 4.8, 4.10 and master; not yet observed):
+  - REST accepts OIDC bearer tokens through the flexible-authentication `oidc` module with `resourceServer/jwt`
+    (or `opaqueToken`) in a REST sequence. Key sources: `issuerUri`, `jwkSetUri`, a certificate or a key store.
+    `nameOfUsernameClaim` (default `sub`) names the claim that identifies the user; which user property it is matched
+    against is not stated. The 4.8 and 4.10 pages show the same structure (plus deprecated flat fields).
+  - The docs say nothing about checking `aud` or `iss`.
+  - `Switch-To-Principal: <user OID>` lets a user with `authorization-rest-3#proxy` act as another user over REST.
+  - The REST docs call OAuth2 the recommended approach and impersonation the fallback.
+- **Keycloak** (26.8.2 is current; image `quay.io/keycloak/keycloak`):
+  - Standard token exchange (RFC 8693, V2) is supported and on by default since 26.2. The requesting client must be
+    confidential, have the "Standard token exchange" switch on, and appear in the subject token's `aud`. `audience`
+    narrows the audiences the client scopes give; it can't add one. No new session, no refresh token by default, the
+    expiry is capped at the subject token's. Not supported: the `resource` parameter in exchange, impersonation.
+  - RFC 8707 `resource` is ignored unless the experimental `resource-indicators` feature is on; with it, `aud` becomes
+    only the `resource` value. Keycloak's MCP guide therefore puts the MCP URL into `aud` with an Audience mapper
+    ("Included Custom Audience") in a client scope.
+  - CIMD is experimental (`--features=cimd`, 26.6+); DCR is supported. Keycloak rates its MCP conformance as
+    experimental for 2025-11-25 and 2026-07-28.
+  - Realm import at start: files in `/opt/keycloak/data/import` plus `start-dev --import-realm`.
+
+## Decisions
+
+Approved by the owner on 2026-12-11 with the recommended option for each of D1–D5.
+
+- **D1. How the user's identity reaches midPoint.**
+  - **A (recommended): token exchange only.** The server exchanges the user's token at the IdP (RFC 8693) for one whose
+    audience is midPoint and sends it as `Authorization: Bearer` to midPoint, whose OIDC REST module validates it and
+    maps it to the midPoint user. Every supported midPoint has the module (docs; task 1 verifies). No account in
+    midPoint can act for others, so a server compromise exposes only tokens of users active at that time.
+  - B: A plus the brief's opt-in fallback: a service account with `#proxy` and `Switch-To-Principal`, for companies whose
+    midPoint REST has no OIDC. The server would have to find the user's OID as the service account first, and a second
+    security path doubles the tests. Could be its own plan after M3 if a company needs it.
+- **D2. Token audience and resource identifier.**
+  - **A (recommended): the public MCP URL.** One setting (e.g. `MCP_PUBLIC_URL=https://mcp.example.com/mcp`) is the
+    resource in the metadata and the audience every token must carry, as the spec's canonical URI. With Keycloak that's
+    an Audience mapper with a custom audience; since Keycloak's exchange also requires the server's client ID in `aud`,
+    the dev realm puts both there and task 1 checks the exact setup.
+  - B: the server's client ID at the IdP (`midpoint-mcp`) as the audience. Simpler with Keycloak (one "Included Client
+    Audience" mapper serves both checks), but not the URL that MCP clients send as `resource`, so IdPs that honour
+    `resource` would issue tokens this server rejects.
+- **D3. Binding 2025-11-25 sessions to their user.**
+  - **A (recommended): a small route filter in `server`.** It remembers the token's issuer and subject when a session
+    starts, and answers 404 (as for an unknown session) when another user sends that session ID, for POST, GET and
+    DELETE. Entries leave with the session. Meets the spec's SHOULD; also report the gap upstream.
+  - B: rely on unguessable session IDs and per-request identity (evidence above). Nothing to build, but a leaked session
+    ID would let another user end the session or read its server-sent messages.
+- **D4. Pull-request tests without Docker.**
+  - **A (recommended): `quarkus-test-oidc-server` (test scope; brings WireMock).** It signs tokens with any issuer,
+    audience and expiry and answers the exchange request, so PR tests cover: no token, expired, wrong issuer, wrong
+    audience, exchange refused, and that `FakeMidpoint` only ever receives the exchanged token. Real Keycloak runs in
+    the nightly.
+  - B: Keycloak Dev Services (Testcontainers) in `./mvnw verify`. A real IdP on every PR, but Docker becomes a
+    requirement of the build, and each run waits for Keycloak.
+- **D5. Which IdPs M3 claims to support.**
+  - **A (recommended): any OIDC provider with RFC 8693 token exchange and JWT access tokens, tested with Keycloak
+    26.8.** The README lists the IdP requirements (JWKS, audience, exchange) with a Keycloak example.
+  - B: also Entra ID's on-behalf-of flow (`jwt-bearer` grant, which `quarkus-oidc-client` has). Untestable without an
+    Entra tenant, so it would ship unverified.
+
+## Decided here (no owner decision needed)
+
+- One artifact, as in ADR 0003. OIDC is off in local mode (`quarkus.oidc.tenant-enabled=false`) and on in the remote
+  profile; stdio still opens no port and needs no OIDC setting. Keycloak Dev Services stay off.
+- Remote mode refuses to start when the OIDC settings are missing or when `MIDPOINT_USERNAME` or `MIDPOINT_PASSWORD` is
+  set: there is no fallback account (security rule 2). Local mode ignores the OIDC settings.
+- The whole `/mcp` path needs a valid token, `ping` included; the metadata endpoint is public. Tokens are JWTs checked
+  against the IdP's JWKS (signature, issuer, expiry, audience); opaque tokens and introspection are left to quarkus-oidc
+  configuration and untested.
+- The server exchanges the token once per tool call and keeps neither token after the call. If latency matters later,
+  a cache keyed by the incoming token comes in its own change.
+- `midpoint-client` stays plain Java: it gains bearer authentication per call over the one shared `HttpClient`;
+  `MidpointConfig` keeps its https rule (bearer tokens are credentials too).
+- The audit line's user is the token's `preferred_username`, else `sub`. Tokens, the client secret and IdP response
+  bodies are never logged; IdP and midPoint errors become server-written tool errors that name the failing step
+  (exchange refused, midPoint rejected the exchanged token) and the setting to check.
+- The metadata advertises the scopes set in configuration (none by default) and never `offline_access`.
+- Dev setup: Keycloak in `dev/compose.yaml` with an imported realm `midpoint`: confidential client `midpoint-mcp`
+  (standard token exchange on), client `midpoint` as the exchange audience, users `mcp.reader` and `mcp.self` named as
+  in midPoint, and a test-only client with direct access grants so ITs can log users in (dev realm only). midPoint's
+  security policy gains an OIDC REST module beside Basic, so the local-mode ITs keep working.
+- What midPoint and Keycloak actually do (claim mapping, `aud`/`iss` checks, issuer hostname inside and outside Docker)
+  goes to `docs/midpoint-notes.md`. If midPoint accepts tokens not meant for it, the README says so; the server still
+  never forwards the user's token, and a test proves it.
+
+## Open questions (not blocking)
+
+- Entra ID (on-behalf-of) and other non-RFC-8693 IdPs: a later plan if a company asks.
+- `Switch-To-Principal` fallback (if D1 stays A): a later plan if a company asks.
+- Which MCP clients can complete the login against Keycloak (pre-registration, CIMD, DCR). Task 7 tries MCP Inspector
+  and Claude Code if available; the outcome goes to the README, not into tests.
+
+## Tasks
+
+- [ ] 1. Dev stack: Keycloak container and realm, midPoint OIDC REST module in the seed objects. On 4.8, 4.10 and 4.11
+  record: the module config each version accepts, which user property the claim matches, whether midPoint checks
+  `aud`, `iss` and expiry, its 401 for a bad token, Basic still working beside it; Keycloak exchange (required `aud`,
+  `sub` and `preferred_username` kept, expiry); the issuer URL seen from the host and from containers.
+- [ ] 2. `midpoint-client`: bearer authentication per call over the shared `HttpClient`; unit tests.
+- [ ] 3. `server`: remote login (quarkus-oidc, `quarkus-mcp-server-oidc`, metadata, audience), token exchange per tool
+  call, per-user midPoint calls, startup refusals, audit user, error messages per mode. MCP tests for both protocol
+  versions with D4's test server: 401 with `resource_metadata` for no, expired, wrong-issuer and wrong-audience tokens;
+  tools run with the exchanged token; `FakeMidpoint` never sees the incoming token; local mode unchanged.
+  `RemoteModeTest` becomes the test of these rules.
+- [ ] 4. Session binding (D3) with tests: a second user reusing a session ID gets 404 on POST, GET and DELETE.
+- [ ] 5. `SecretLeakTest` covers remote mode: incoming and exchanged tokens and the client secret never appear in any
+  result or log line.
+- [ ] 6. Real-IdP tests (`*RemoteMidpointIT`): the packaged jar in remote mode, Keycloak and the seeded midPoint on all
+  three versions; `mcp.reader` and `mcp.self` log in, call every tool over both protocol versions and see different
+  data; a token for another audience is refused. Nightly starts Keycloak; actionlint clean.
+- [ ] 7. ADR 0006 (remote login and token exchange); README (remote setup, IdP requirements with the Keycloak example,
+  midPoint OIDC module, security model), CHANGELOG, CLAUDE.md (rule 2, commands), `docs/midpoint-notes.md`. Try a
+  real MCP client against the dev stack.
+- [ ] 8. PR: CI green, and the nightly green for all three versions.
+
+## Verification
+
+| Check | Command | Expected |
+|---|---|---|
+| Build and PR tests | `./mvnw verify` | `BUILD SUCCESS`; remote-mode, session and leak tests pass for both protocol versions; no Docker needed |
+| Dev stack | `docker compose -f dev/compose.yaml up -d`, `dev/wait-for-midpoint.sh`, `dev/seed-failures.sh` with `MP_VER` 4.8, 4.10, 4.11 | Keycloak issues tokens for both users; midPoint accepts an exchanged token as that user |
+| Real midPoint | `./mvnw verify -Pmidpoint-it` against each version | all `*MidpointIT` pass, local and remote; the two users see different data |
+| Workflows | `actionlint` | no output, exit 0 |
+| Nightly | runs on the PR (it changes `dev/**`) | all three matrix jobs green |
+
+## Progress log
+
+- 2026-12-11: Plan 0003 closed. Researched for this draft: the MCP authorization spec (2025-11-25 and 2026-07-28),
+  Quarkus MCP OIDC and OIDC client docs, the MCP extension's HTTP transport source (no session-to-user binding),
+  midPoint's OIDC REST module and impersonation docs for 4.8, 4.10 and master, and Keycloak 26.8's token exchange, MCP
+  guide, resource indicators and CIMD. Nothing observed on a running midPoint or Keycloak yet. Draft waits for the
+  owner's decisions D1–D5.
+- 2026-12-11: Owner approved the draft with the recommended options for D1–D5. Plan moved out of `drafts/`.
