@@ -109,7 +109,7 @@ class RemoteModeTest {
     }
 
     /** The identity provider exchanges {@code callerToken} for {@code midpointToken}, for midPoint's audience. */
-    private void exchanges(String callerToken, String midpointToken) {
+    static void exchanges(WireMockServer idp, String callerToken, String midpointToken) {
         idp.stubFor(post(urlEqualTo("/auth/realms/quarkus/token"))
                 .withHeader(
                         "Authorization",
@@ -208,7 +208,7 @@ class RemoteModeTest {
     @ValueSource(strings = {"2025-11-25", "2026-07-28"})
     void everyMidpointToolActsAsTheCallerWithAnExchangedToken(String protocolVersion) {
         String callerToken = token("mcp.reader");
-        exchanges(callerToken, "midpoint-token-for-reader");
+        exchanges(idp, callerToken, "midpoint-token-for-reader");
         midpoint.respondWithFixture("self", "4.11", "self.json");
         String user = P + "107";
         Map<String, Map<String, Object>> tools = Map.of(
@@ -260,8 +260,8 @@ class RemoteModeTest {
     void eachUserActsAsThemselfAndTheAuditLineNamesThem() {
         String reader = token("mcp.reader");
         String self = token("mcp.self");
-        exchanges(reader, "midpoint-token-for-reader");
-        exchanges(self, "midpoint-token-for-self");
+        exchanges(idp, reader, "midpoint-token-for-reader");
+        exchanges(idp, self, "midpoint-token-for-self");
         midpoint.respondWithFixture("self", "4.11", "self.json");
         List<String> lines = new ArrayList<>();
         Handler capture = new Handler() {
@@ -330,7 +330,7 @@ class RemoteModeTest {
     @Test
     void midpointRejectingTheExchangedTokenPointsAtItsOidcModule() {
         String token = token("mcp.reader");
-        exchanges(token, "midpoint-token-for-reader");
+        exchanges(idp, token, "midpoint-token-for-reader");
         midpoint.respond("self", 401, null, new byte[0]);
         try (var client =
                 McpAssured.newStreamableClient().setBearerToken(token).build().connect()) {

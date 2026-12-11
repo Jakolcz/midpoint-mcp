@@ -1,7 +1,7 @@
 # 0004: Remote mode
 
 Status: in progress
-Next step: task 5, extend `SecretLeakTest` to remote mode (tokens and the client secret).
+Next step: task 6, real-IdP tests (`*RemoteMidpointIT`) against Keycloak and the seeded midPoint, and the nightly.
 
 ## Goal
 
@@ -160,7 +160,7 @@ Approved by the owner on 2026-12-11 with the recommended option for each of D1â€
   tools run with the exchanged token; `FakeMidpoint` never sees the incoming token; local mode unchanged.
   `RemoteModeTest` becomes the test of these rules.
 - [x] 4. Session binding (D3) with tests: a second user reusing a session ID gets 404 on POST, GET and DELETE.
-- [ ] 5. `SecretLeakTest` covers remote mode: incoming and exchanged tokens and the client secret never appear in any
+- [x] 5. `SecretLeakTest` covers remote mode: incoming and exchanged tokens and the client secret never appear in any
   result or log line.
 - [ ] 6. Real-IdP tests (`*RemoteMidpointIT`): the packaged jar in remote mode, Keycloak and the seeded midPoint on all
   three versions; `mcp.reader` and `mcp.self` log in, call every tool over both protocol versions and see different
@@ -241,3 +241,12 @@ Approved by the owner on 2026-12-11 with the recommended option for each of D1â€
   and leave the session alive, the owner with a fresh token keeps it, the owner's DELETE ends it, unknown IDs and the
   legacy SSE paths are 404; dropping the owner comparison fails the first. `./mvnw verify` passes. Not done: reporting
   the gap upstream (D3) is a public GitHub issue and waits for the owner's go-ahead.
+- 2026-12-11: Task 5 done. `RemoteSecretLeakTest` runs `SecretLeakTest`'s calls of every tool for every seeded user in
+  remote mode (the shared parts moved into static helpers), plus the ways that fail: an exchange the identity provider
+  refuses with an error that echoes the subject token, midPoint's 401, and expired and foreign-audience tokens at the
+  HTTP door. Nothing in any result, tool error, 401 response or log line (all loggers, stack traces included) may
+  contain the caller's, the refused, the expired or the foreign token, a token's signature alone, the exchanged token,
+  the client secret or its Basic header, nor any of midPoint's secrets from the fixtures. Proved with two mutations,
+  each failing it: `TokenExchange` logging the provider's error (quarkus-oidc-client puts the response body into the
+  exception) and the audit logger writing the exchanged token. For the README (task 7): quarkus-oidc-client logs that
+  body at DEBUG, so `io.quarkus.oidc` must not run at DEBUG in production. `./mvnw verify` passes.
