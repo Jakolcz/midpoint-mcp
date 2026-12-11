@@ -19,7 +19,8 @@ JDK 25 must be `JAVA_HOME` and the `java` on `PATH`. On Windows use `mvnw.cmd` i
 | Run remote mode (HTTP on :8080/mcp, no auth yet) | `java -Dquarkus.profile=remote -jar server/target/quarkus-app/quarkus-run.jar` |
 | Lint workflows | `actionlint` |
 | Start the dev midPoint (4.11; `MP_VER=4.10`, or `MP_VER=4.8 PG_VER=16`) | `docker compose -f dev/compose.yaml up -d`, then `dev/wait-for-midpoint.sh` |
-| Real-midPoint tests (need the dev midPoint) | `./mvnw verify -Pmidpoint-it` |
+| Seed the provisioning failures (once per fresh dev midPoint) | `dev/seed-failures.sh` |
+| Real-midPoint tests (need the seeded dev midPoint) | `./mvnw verify -Pmidpoint-it` |
 | Stop the dev midPoint and delete its data | `docker compose -f dev/compose.yaml down -v` |
 
 Build one module with `-pl <module> -am`: without `-am` Maven looks for the other modules in remote repositories.

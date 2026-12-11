@@ -51,6 +51,8 @@ jobs:
         run: docker compose -f dev/compose.yaml up -d
       - name: Wait for midPoint
         run: dev/wait-for-midpoint.sh http://localhost:8080/midpoint 900
+      - name: Seed the provisioning failures
+        run: dev/seed-failures.sh http://localhost:8080/midpoint 300
       - name: Show the midPoint version under test
         run: docker image inspect "evolveum/midpoint:${MP_VER}-latest" --format '{{index .Config.Labels "org.opencontainers.image.version"}}'
       - name: Run real-midPoint tests

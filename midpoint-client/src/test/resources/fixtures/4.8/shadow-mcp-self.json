@@ -1,0 +1,96 @@
+{
+  "shadow" : {
+    "oid" : "2a90d963-7886-4bdb-a8ca-82c0c9258f84",
+    "version" : "2",
+    "name" : "uid=mcp.self,ou=users,dc=example,dc=com",
+    "metadata" : {
+      "requestTimestamp" : "2026-12-10T12:11:13.739Z",
+      "requestorRef" : {
+        "oid" : "00000000-0000-0000-0000-000000000002",
+        "relation" : "org:default",
+        "type" : "c:UserType",
+        "targetName" : "administrator"
+      },
+      "createTimestamp" : "2026-12-10T12:11:13.765Z",
+      "creatorRef" : {
+        "oid" : "00000000-0000-0000-0000-000000000002",
+        "relation" : "org:default",
+        "type" : "c:UserType",
+        "targetName" : "administrator"
+      },
+      "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest",
+      "modifyTimestamp" : "2026-12-10T12:11:13.788Z"
+    },
+    "operationExecution" : {
+      "@id" : 1,
+      "recordType" : "simple",
+      "timestamp" : "2026-12-10T12:11:13.803Z",
+      "operation" : {
+        "objectDelta" : {
+          "changeType" : "add",
+          "objectType" : "c:ShadowType"
+        },
+        "executionResult" : {
+          "operation" : "com.evolveum.midpoint.model.impl.lens.ChangeExecutor.executeDelta",
+          "status" : "success",
+          "importance" : "normal",
+          "token" : 1000000000000001006
+        },
+        "objectName" : "uid=mcp.self,ou=users,dc=example,dc=com",
+        "resourceOid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000201",
+        "resourceName" : "ldap-main",
+        "shadowKind" : "account",
+        "shadowIntent" : "default"
+      },
+      "status" : "success",
+      "initiatorRef" : {
+        "oid" : "00000000-0000-0000-0000-000000000002",
+        "relation" : "org:default",
+        "type" : "c:UserType",
+        "targetName" : "administrator"
+      },
+      "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+    },
+    "resourceRef" : {
+      "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000201",
+      "relation" : "org:default",
+      "type" : "c:ResourceType",
+      "targetName" : "ldap-main"
+    },
+    "shadowLifecycleState" : "live",
+    "synchronizationSituation" : "linked",
+    "synchronizationTimestamp" : "2026-12-10T12:11:13.788Z",
+    "fullSynchronizationTimestamp" : "2026-12-10T12:11:13.788Z",
+    "synchronizationSituationDescription" : {
+      "situation" : "linked",
+      "timestamp" : "2026-12-10T12:11:13.788Z",
+      "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest",
+      "full" : true
+    },
+    "objectClass" : "ri:inetOrgPerson",
+    "primaryIdentifierValue" : "fb4cac2c-f112-4e27-af7e-001d3d768a2c",
+    "kind" : "account",
+    "intent" : "default",
+    "iteration" : 0,
+    "iterationToken" : "",
+    "attributes" : {
+      "@ns" : "http://midpoint.evolveum.com/xml/ns/public/resource/instance-3",
+      "dn" : "uid=mcp.self,ou=users,dc=example,dc=com",
+      "entryUUID" : "fb4cac2c-f112-4e27-af7e-001d3d768a2c"
+    },
+    "credentials" : {
+      "password" : {
+        "metadata" : {
+          "createTimestamp" : "2026-12-10T12:11:13.744Z",
+          "creatorRef" : {
+            "oid" : "00000000-0000-0000-0000-000000000002",
+            "relation" : "org:default",
+            "type" : "c:UserType",
+            "targetName" : "administrator"
+          },
+          "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+        }
+      }
+    }
+  }
+}

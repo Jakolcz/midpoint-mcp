@@ -19,3 +19,15 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - One audit log line per tool call (midPoint user, tool, target OID, outcome, duration).
 - Development midPoint in Docker Compose (`dev/compose.yaml`) with test users, and nightly tests against midPoint 4.8,
   4.10 and 4.11.
+- `get_user_access` tool: a user's roles, orgs, services, archetypes and directly assigned resources, with whether each
+  is assigned directly and applied.
+- `list_user_accounts` tool: a user's accounts as midPoint stores them, read without contacting the target systems.
+- `list_provisioning_errors` tool: users with failed provisioning operations in the last 1 to 90 days.
+- `explain_provisioning_failure` tool: the facts midPoint stored about a user's failures and a category set by fixed
+  rules (`target_unreachable`, `credentials_rejected`, `account_already_exists`, `mapping_error`, `unknown`).
+- Development midPoint gains an OpenLDAP target system and `dev/seed-failures.sh`, which seeds four provisioning
+  failures.
+
+### Changed
+
+- midPoint's HTTP 404 is reported as "the object does not exist, or MIDPOINT_URL lacks the context path".

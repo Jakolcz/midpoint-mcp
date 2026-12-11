@@ -1,14 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Dev and test only. Roles for the midpoint-mcp tests: REST self and search, with two different read scopes. -->
+<!-- Dev and test only. Roles for the midpoint-mcp tests: REST self, search and get, with two different read scopes. -->
 <objects xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3">
 
     <role oid="7d3c6e2a-4b1f-4c8e-9a10-000000000001">
         <name>mcp-reader</name>
-        <description>midpoint-mcp tests: REST self and search, may read all users.</description>
+        <description>midpoint-mcp tests: REST self, search, get; reads all users, shadows, resources.</description>
         <authorization>
-            <name>rest-self-and-search</name>
+            <name>rest-self-search-get</name>
             <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-rest-3#getSelf</action>
             <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-rest-3#searchObjects</action>
+            <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-rest-3#getObject</action>
         </authorization>
         <authorization>
             <name>read-all-users</name>
@@ -17,21 +18,79 @@
                 <type>UserType</type>
             </object>
         </authorization>
+        <authorization>
+            <name>read-all-shadows-and-resources</name>
+            <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#read</action>
+            <object>
+                <type>ShadowType</type>
+            </object>
+            <object>
+                <type>ResourceType</type>
+            </object>
+        </authorization>
+        <!-- midPoint 4.8 needs #search, not only #read, to dereference links in a search (linkRef/@): without it a
+             user search that does so returns nobody. 4.10 and 4.11 don't. -->
+        <authorization>
+            <name>search-users-and-shadows</name>
+            <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#search</action>
+            <object>
+                <type>UserType</type>
+            </object>
+            <object>
+                <type>ShadowType</type>
+            </object>
+        </authorization>
     </role>
 
     <role oid="7d3c6e2a-4b1f-4c8e-9a10-000000000002">
         <name>mcp-self</name>
-        <description>midpoint-mcp tests: REST self and search, may read only their own user.</description>
+        <description>midpoint-mcp tests: REST self, search, get; reads own user and shadows, resource state.</description>
         <authorization>
-            <name>rest-self-and-search</name>
+            <name>rest-self-search-get</name>
             <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-rest-3#getSelf</action>
             <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-rest-3#searchObjects</action>
+            <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-rest-3#getObject</action>
         </authorization>
         <authorization>
             <name>read-self</name>
             <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#read</action>
             <object>
                 <special>self</special>
+            </object>
+        </authorization>
+        <authorization>
+            <name>read-own-shadows</name>
+            <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#read</action>
+            <object>
+                <type>ShadowType</type>
+                <owner>
+                    <special>self</special>
+                </owner>
+            </object>
+        </authorization>
+        <!-- Only the items the tools use; connector configuration stays unreadable. -->
+        <authorization>
+            <name>read-resource-state</name>
+            <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#read</action>
+            <object>
+                <type>ResourceType</type>
+            </object>
+            <item>name</item>
+            <item>operationalState</item>
+            <item>administrativeOperationalState</item>
+        </authorization>
+        <!-- See mcp-reader: midPoint 4.8 needs #search to dereference links in a search. -->
+        <authorization>
+            <name>search-self-and-own-shadows</name>
+            <action>http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#search</action>
+            <object>
+                <special>self</special>
+            </object>
+            <object>
+                <type>ShadowType</type>
+                <owner>
+                    <special>self</special>
+                </owner>
             </object>
         </authorization>
     </role>

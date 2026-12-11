@@ -1,0 +1,86 @@
+{
+  "resource" : {
+    "@metadata" : {
+      "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "storage" : {
+        "createTimestamp" : "2026-12-10T12:10:26.472Z",
+        "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#objectImport",
+        "modifyTimestamp" : "2026-12-10T12:10:34.917Z",
+        "modifierRef" : {
+          "oid" : "00000000-0000-0000-0000-000000000002",
+          "relation" : "org:default",
+          "type" : "c:UserType"
+        },
+        "modifyChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+      },
+      "process" : {
+        "requestTimestamp" : "2026-12-10T12:10:26.472Z"
+      },
+      "@id" : 1
+    },
+    "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000202",
+    "version" : "3",
+    "name" : "ldap-badcreds",
+    "description" : "midpoint-mcp tests: LDAP resource whose bind password becomes wrong.",
+    "iteration" : 0,
+    "iterationToken" : "",
+    "operationalState" : {
+      "lastAvailabilityStatus" : "down",
+      "message" : "Status changed from UP to DOWN because adding null ended with communication problem, Error communicating with the resource (ldap-badcreds: ACCOUNT/default (inetOrgPerson), ConnId com.evolveum.polygon.connector.ldap.LdapConnector v3.9.4): Connection failed: org.identityconnectors.framework.common.exceptions.ConnectionFailedException(Unable to bind to LDAP server ldap:3890 as cn=admin,dc=example,dc=com: invalidCredentials:  (49))->org.identityconnectors.framework.common.exceptions.ConnectionFailedException(Unable to bind to LDAP server ldap:3890 as cn=admin,dc=example,dc=com: invalidCredentials:  (49))",
+      "timestamp" : "2026-12-10T12:10:37.133Z",
+      "nodeId" : "DefaultNode"
+    },
+    "operationalStateHistory" : [ {
+      "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "@id" : 9,
+      "lastAvailabilityStatus" : "up",
+      "message" : "Status set to UP because resource schema was successfully fetched",
+      "timestamp" : "2026-12-10T12:10:33.288Z",
+      "nodeId" : "DefaultNode"
+    }, {
+      "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "@id" : 10,
+      "lastAvailabilityStatus" : "down",
+      "message" : "Status changed from UP to DOWN because adding null ended with communication problem, Error communicating with the resource (ldap-badcreds: ACCOUNT/default (inetOrgPerson), ConnId com.evolveum.polygon.connector.ldap.LdapConnector v3.9.4): Connection failed: org.identityconnectors.framework.common.exceptions.ConnectionFailedException(Unable to bind to LDAP server ldap:3890 as cn=admin,dc=example,dc=com: invalidCredentials:  (49))->org.identityconnectors.framework.common.exceptions.ConnectionFailedException(Unable to bind to LDAP server ldap:3890 as cn=admin,dc=example,dc=com: invalidCredentials:  (49))",
+      "timestamp" : "2026-12-10T12:10:37.133Z",
+      "nodeId" : "DefaultNode"
+    } ],
+    "connectorRef" : {
+      "oid" : "fd4947c3-ef4f-4f1e-848e-57affb659846",
+      "relation" : "org:default",
+      "type" : "c:ConnectorType",
+      "filter" : {
+        "equal" : {
+          "path" : "connectorType",
+          "value" : "com.evolveum.polygon.connector.ldap.LdapConnector"
+        }
+      }
+    },
+    "connectorConfiguration" : {
+      "@ns" : "http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/connector-schema-3",
+      "configurationProperties" : {
+        "@ns" : "http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/bundle/com.evolveum.polygon.connector-ldap/com.evolveum.polygon.connector.ldap.LdapConnector",
+        "host" : "ldap",
+        "port" : 3890,
+        "bindDn" : "cn=admin,dc=example,dc=com",
+        "bindPassword" : {
+          "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+          "encryptedData" : {
+            "encryptionMethod" : {
+              "algorithm" : "http://www.w3.org/2001/04/xmlenc#aes256-cbc"
+            },
+            "keyInfo" : {
+              "keyName" : "aTdWZnLBonFD4S3bwnKAowILGWI="
+            },
+            "cipherData" : {
+              "cipherValue" : "suf9UGI3olhVqoQ7fso99SsuUcI1WoBznFbIkx3rwBs="
+            }
+          }
+        },
+        "baseContext" : "dc=example,dc=com",
+        "passwordHashAlgorithm" : "SSHA",
+        "pagingStrategy" : "none"
+      }
+    }
+  }
+}

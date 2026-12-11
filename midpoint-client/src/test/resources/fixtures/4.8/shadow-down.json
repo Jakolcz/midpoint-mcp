@@ -1,0 +1,168 @@
+{
+  "shadow" : {
+    "oid" : "14deaac1-572d-4b62-9982-1149091f3bf4",
+    "version" : "2",
+    "name" : "uid=ldap.down,ou=users,dc=example,dc=com",
+    "metadata" : {
+      "requestTimestamp" : "2026-12-10T12:11:14.996Z",
+      "requestorRef" : {
+        "oid" : "00000000-0000-0000-0000-000000000002",
+        "relation" : "org:default",
+        "type" : "c:UserType",
+        "targetName" : "administrator"
+      },
+      "createTimestamp" : "2026-12-10T12:11:15.058Z",
+      "creatorRef" : {
+        "oid" : "00000000-0000-0000-0000-000000000002",
+        "relation" : "org:default",
+        "type" : "c:UserType",
+        "targetName" : "administrator"
+      },
+      "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest",
+      "modifyTimestamp" : "2026-12-10T12:11:15.139Z"
+    },
+    "operationExecution" : {
+      "@id" : 2,
+      "recordType" : "simple",
+      "timestamp" : "2026-12-10T12:11:15.153Z",
+      "operation" : {
+        "objectDelta" : {
+          "changeType" : "add",
+          "objectType" : "c:ShadowType"
+        },
+        "executionResult" : {
+          "operation" : "com.evolveum.midpoint.model.impl.lens.ChangeExecutor.executeDelta",
+          "status" : "in_progress",
+          "importance" : "normal",
+          "token" : 1000000000000001226,
+          "message" : "Could not create object on the resource: Error communicating with the resource (ldap-down: ACCOUNT/default (inetOrgPerson), ConnId com.evolveum.polygon.connector.ldap.LdapConnector v3.7.6): Connection failed: org.identityconnectors.framework.common.exceptions.ConnectionFailedException(Unable to connect to LDAP server ldap:3899: ERR_04110_CANNOT_CONNECT_TO_SERVER Cannot connect to the server: Connection refused (connect failed))->org.apache.directory.ldap.client.api.exception.InvalidConnectionException(ERR_04110_CANNOT_CONNECT_TO_SERVER Cannot connect to the server: Connection refused (connect failed))->java.net.ConnectException(Connection refused (connect failed))"
+        },
+        "objectName" : "uid=ldap.down,ou=users,dc=example,dc=com",
+        "resourceOid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000203",
+        "resourceName" : "ldap-down",
+        "shadowKind" : "account",
+        "shadowIntent" : "default"
+      },
+      "status" : "in_progress",
+      "message" : "Could not create object on the resource: Error communicating with the resource (ldap-down: ACCOUNT/default (inetOrgPerson), ConnId com.evolveum.polygon.connector.ldap.LdapConnector v3.7.6): Connection failed: org.identityconnectors.framework.common.exceptions.ConnectionFailedException(Unable to connect to LDAP server ldap:3899: ERR_04110_CANNOT_CONNECT_TO_SERVER Cannot connect to the server: Connection refused (connect failed))->org.apache.directory.ldap.client.api.exception.InvalidConnectionException(ERR_04110_CANNOT_CONNECT_TO_SERVER Cannot connect to the server: Connection refused (connect failed))->java.net.ConnectException(Connection refused (connect failed))",
+      "initiatorRef" : {
+        "oid" : "00000000-0000-0000-0000-000000000002",
+        "relation" : "org:default",
+        "type" : "c:UserType",
+        "targetName" : "administrator"
+      },
+      "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+    },
+    "resourceRef" : {
+      "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000203",
+      "relation" : "org:default",
+      "type" : "c:ResourceType",
+      "targetName" : "ldap-down"
+    },
+    "shadowLifecycleState" : "conceived",
+    "pendingOperation" : {
+      "@id" : 1,
+      "type" : "retry",
+      "delta" : {
+        "changeType" : "add",
+        "objectType" : "c:ShadowType",
+        "objectToAdd" : {
+          "@type" : "c:ShadowType",
+          "metadata" : {
+            "requestTimestamp" : "2026-12-10T12:11:14.996Z",
+            "requestorRef" : {
+              "oid" : "00000000-0000-0000-0000-000000000002",
+              "type" : "c:UserType"
+            },
+            "createTimestamp" : "2026-12-10T12:11:15.058Z",
+            "creatorRef" : {
+              "oid" : "00000000-0000-0000-0000-000000000002",
+              "type" : "c:UserType"
+            },
+            "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+          },
+          "resourceRef" : {
+            "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000203",
+            "type" : "c:ResourceType"
+          },
+          "objectClass" : "ri:inetOrgPerson",
+          "kind" : "account",
+          "intent" : "default",
+          "iteration" : 0,
+          "iterationToken" : "",
+          "attributes" : {
+            "@ns" : "http://midpoint.evolveum.com/xml/ns/public/resource/instance-3",
+            "uid" : "ldap.down",
+            "dn" : "uid=ldap.down,ou=users,dc=example,dc=com",
+            "sn" : "Down",
+            "cn" : "Dora Down"
+          },
+          "credentials" : {
+            "password" : {
+              "metadata" : {
+                "createTimestamp" : "2026-12-10T12:11:15.005Z",
+                "creatorRef" : {
+                  "oid" : "00000000-0000-0000-0000-000000000002",
+                  "type" : "c:UserType"
+                },
+                "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+              },
+              "value" : {
+                "encryptedData" : {
+                  "encryptionMethod" : {
+                    "algorithm" : "http://www.w3.org/2001/04/xmlenc#aes256-cbc"
+                  },
+                  "keyInfo" : {
+                    "keyName" : "kHKK9dePWqiP+aelqlNkYHjcF2A="
+                  },
+                  "cipherData" : {
+                    "cipherValue" : "YTJc3tH/8Vy0HhuQfkBr6xv/SShMsvsnNHrqW3BVblY="
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "requestTimestamp" : "2026-12-10T12:11:15.085Z",
+      "operationStartTimestamp" : "2026-12-10T12:11:15.085Z",
+      "lastAttemptTimestamp" : "2026-12-10T12:11:15.085Z",
+      "executionStatus" : "executing",
+      "resultStatus" : "fatal_error",
+      "attemptNumber" : 1
+    },
+    "synchronizationSituation" : "linked",
+    "synchronizationTimestamp" : "2026-12-10T12:11:15.138Z",
+    "fullSynchronizationTimestamp" : "2026-12-10T12:11:15.138Z",
+    "synchronizationSituationDescription" : {
+      "situation" : "linked",
+      "timestamp" : "2026-12-10T12:11:15.138Z",
+      "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest",
+      "full" : true
+    },
+    "objectClass" : "ri:inetOrgPerson",
+    "kind" : "account",
+    "intent" : "default",
+    "exists" : false,
+    "iteration" : 0,
+    "iterationToken" : "",
+    "attributes" : {
+      "@ns" : "http://midpoint.evolveum.com/xml/ns/public/resource/instance-3",
+      "dn" : "uid=ldap.down,ou=users,dc=example,dc=com"
+    },
+    "credentials" : {
+      "password" : {
+        "metadata" : {
+          "createTimestamp" : "2026-12-10T12:11:15.005Z",
+          "creatorRef" : {
+            "oid" : "00000000-0000-0000-0000-000000000002",
+            "relation" : "org:default",
+            "type" : "c:UserType",
+            "targetName" : "administrator"
+          },
+          "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+        }
+      }
+    }
+  }
+}

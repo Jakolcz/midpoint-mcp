@@ -8,14 +8,24 @@ This project is not affiliated with or endorsed by Evolveum. midPoint is a trade
 
 ## Status
 
-Early development (milestone M1). In local mode the assistant can ask midPoint who you are and find users; provisioning
-diagnosis comes next, see [Roadmap](#roadmap).
+Early development (milestone M2). In local mode the assistant can find users, show what access and accounts they
+have, list recent provisioning errors and explain why provisioning failed for a user. Remote mode comes next, see
+[Roadmap](#roadmap).
 
 | Tool | What it does |
 |---|---|
 | `whoami` | The midPoint user the server acts as: OID, username, full name, e-mail. |
 | `find_user` | Users whose username, full name or e-mail contains a text, ignoring case and accents; paged, sorted by username. |
+| `get_user_access` | A user's roles, orgs, services and archetypes (direct or inherited, applied or not) and directly assigned resources; paged. |
+| `list_user_accounts` | A user's accounts as midPoint stores them: resource, whether the account exists there, lifecycle state, operations waiting for a retry, latest status; paged. |
+| `list_provisioning_errors` | Users with failed provisioning operations in the last 1 to 90 days, with each failed record (resource, time, status, midPoint's message); paged. |
+| `explain_provisioning_failure` | For one user, per resource: the facts midPoint stored about the failure and a category set by fixed rules: `target_unreachable`, `credentials_rejected`, `account_already_exists`, `mapping_error`, or `unknown`. |
 | `ping` | Checks that the server is running; does not contact midPoint. |
+
+The categories come from an ordered rule table that needs both a structural fact and an error message fragment seen
+on real midPoint versions ([ADR 0005](docs/adr/0005-failure-classification.md)). Anything else is `unknown`, with the
+evidence attached: the server never guesses a cause. The fragments come from the LDAP connector so far, so failures on
+other target systems are `unknown` until their messages are added.
 
 midPoint tools work in local mode only. Remote mode has no per-user login yet, so there they answer with an error.
 
@@ -33,7 +43,7 @@ midPoint tools work in local mode only. Remote mode has no per-user login yet, s
 This checks formatting, runs the tests (the tools over MCP via HTTP and via stdio, against recorded midPoint responses)
 and builds `server/target/quarkus-app/`. Run `./mvnw spotless:apply` to fix formatting.
 
-Tests against a real midPoint need the [development midPoint](#development-midpoint) running, then:
+Tests against a real midPoint need the [development midPoint](#development-midpoint) running and seeded, then:
 
 ```shell
 ./mvnw verify -Pmidpoint-it
@@ -87,14 +97,21 @@ listens on all interfaces: run it only on a machine you trust, and don't expose 
 
 ### Development midPoint
 
-[`dev/compose.yaml`](dev/compose.yaml) starts midPoint with PostgreSQL and a few test users, for trying the tools and
-for the real-midPoint tests. It listens on `localhost:8080` only; its passwords are public, so never expose it.
+[`dev/compose.yaml`](dev/compose.yaml) starts midPoint with PostgreSQL, an OpenLDAP server as a target system and a
+few test users, for trying the tools and for the real-midPoint tests. midPoint listens on `localhost:8080` only, LDAP
+only inside the compose network; their passwords are public, so never expose them.
 
 ```shell
 docker compose -f dev/compose.yaml up -d     # midPoint 4.11; MP_VER=4.10, or MP_VER=4.8 PG_VER=16, for the others
 dev/wait-for-midpoint.sh                     # waits until the test users can log in
+dev/seed-failures.sh                         # once: makes provisioning fail for the ldap.* users
 docker compose -f dev/compose.yaml down -v   # stop and delete the data, also before switching versions
 ```
+
+`dev/seed-failures.sh` gives `ldap.healthy` (and `mcp.self`) a working LDAP account, and makes provisioning fail in four
+ways: `ldap.duplicate` (the account already exists in LDAP), `ldap.badcreds` (the resource's bind password became
+wrong), `ldap.down` (the LDAP server stopped answering) and `ldap.mapping` (a role's outbound mapping fails, hit by a
+recompute task).
 
 Then use `MIDPOINT_URL=http://localhost:8080/midpoint`, `MIDPOINT_USERNAME=mcp.reader`, `MIDPOINT_PASSWORD=McpDev.2026`
 (`mcp.self` with the same password may read only its own user). The midPoint GUI is at the same URL, as `administrator`
@@ -113,10 +130,17 @@ with password `McpAdmin.2026`. What we observed each midPoint version do is in
 | `quarkus.http.port` | `8080` | HTTP port in remote mode |
 
 The midPoint settings can also be given as `midpoint.url`, `midpoint.username`, `midpoint.password` and
-`midpoint.ca-file`. Missing settings don't stop the server; midPoint tools then answer with an error naming them. The
-midPoint user needs REST access in midPoint (the `authorization-rest-3#getSelf` and `#searchObjects` actions) and read
-access to the users it should find. Any Quarkus setting can be passed as `-D<name>=<value>` or as an environment
-variable.
+`midpoint.ca-file`. Missing settings don't stop the server; midPoint tools then answer with an error naming them. Any
+Quarkus setting can be passed as `-D<name>=<value>` or as an environment variable.
+
+The midPoint user needs these midPoint authorizations; [`010-roles.xml`](dev/midpoint/post-initial-objects/010-roles.xml)
+has two example roles:
+
+- REST: `authorization-rest-3#getSelf`, `#searchObjects` and `#getObject`.
+- Model `#read` on the users it should see, on their shadows (accounts) and on resources. For resources, the items
+  `name`, `operationalState` and `administrativeOperationalState` are enough; the server uses nothing else.
+- On midPoint 4.8 only: model `authorization-model-3#search` on `UserType` and `ShadowType`. Without it 4.8 answers
+  `list_provisioning_errors`' search with nobody; the tool then reports the missing authorization when it can tell.
 
 Each tool call writes one log line with the midPoint user, the tool, the target OID, the outcome and the duration;
 never passwords or search terms. In local mode logs go to stderr; the MCP client decides where they end up.
@@ -148,13 +172,14 @@ midPoint controls who has access to what, so these rules apply to every tool:
    In local mode nothing but MCP messages reaches stdout.
 7. **TLS verification stays on**, with support for a custom CA.
 
-Today's tools read users only, no shadows, so rule 1's `noFetch` has nothing to act on yet. midPoint text comes back in
-named fields, cut to 256 characters, and the tool descriptions tell the assistant it is data, not instructions. To
-report a vulnerability, see [SECURITY.md](SECURITY.md).
+Accounts (shadows) and resources are always read with `noFetch`, so midPoint never contacts a target system for this
+server. midPoint text comes back in named fields, names cut to 256 characters and error messages to 1000, and the tool
+descriptions tell the assistant it is data, not instructions. A test calls every tool on every seeded user and checks
+that no password, security answer, encrypted value or bind password reaches a result or a log line. To report a
+vulnerability, see [SECURITY.md](SECURITY.md).
 
 ## Roadmap
 
-- **M2:** provisioning diagnosis: a user's access and accounts, recent provisioning errors, explaining one failure.
 - **M3:** remote mode with OIDC login and token exchange, tested with Keycloak.
 - **M4:** container image, Helm chart, simple local install, signed releases, admin guide.
 

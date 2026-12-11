@@ -1,0 +1,98 @@
+{
+  "shadow" : {
+    "@metadata" : {
+      "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "@id" : 1,
+      "storage" : {
+        "createTimestamp" : "2026-12-10T12:10:36.342Z",
+        "creatorRef" : {
+          "oid" : "00000000-0000-0000-0000-000000000002",
+          "relation" : "org:default",
+          "type" : "c:UserType",
+          "targetName" : "administrator"
+        },
+        "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest",
+        "modifyTimestamp" : "2026-12-10T12:10:36.363Z"
+      },
+      "process" : {
+        "requestTimestamp" : "2026-12-10T12:10:36.309Z",
+        "requestorRef" : {
+          "oid" : "00000000-0000-0000-0000-000000000002",
+          "relation" : "org:default",
+          "type" : "c:UserType",
+          "targetName" : "administrator"
+        }
+      }
+    },
+    "oid" : "bce8e0bc-a555-4afb-8bfd-bbf8b7a85153",
+    "version" : "1",
+    "name" : "uid=mcp.self,ou=users,dc=example,dc=com",
+    "effectiveOperationPolicy" : { },
+    "resourceRef" : {
+      "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000201",
+      "relation" : "org:default",
+      "type" : "c:ResourceType",
+      "targetName" : "ldap-main"
+    },
+    "shadowLifecycleState" : "live",
+    "synchronizationSituation" : "linked",
+    "synchronizationTimestamp" : "2026-12-10T12:10:36.362Z",
+    "fullSynchronizationTimestamp" : "2026-12-10T12:10:36.362Z",
+    "synchronizationSituationDescription" : {
+      "situation" : "linked",
+      "timestamp" : "2026-12-10T12:10:36.362Z",
+      "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest",
+      "full" : true
+    },
+    "objectClass" : "ri:inetOrgPerson",
+    "primaryIdentifierValue" : "23fe1518-5ae2-4fe3-af9c-ce65f8348924",
+    "kind" : "account",
+    "intent" : "default",
+    "exists" : true,
+    "iteration" : 0,
+    "iterationToken" : "",
+    "attributes" : {
+      "@ns" : "http://midpoint.evolveum.com/xml/ns/public/resource/instance-3",
+      "uid" : "mcp.self",
+      "dn" : "uid=mcp.self,ou=users,dc=example,dc=com",
+      "sn" : "Self",
+      "cn" : "Bob Self",
+      "entryUUID" : "23fe1518-5ae2-4fe3-af9c-ce65f8348924"
+    },
+    "credentials" : {
+      "password" : {
+        "@metadata" : {
+          "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+          "@id" : 2,
+          "storage" : {
+            "createTimestamp" : "2026-12-10T12:10:36.314Z",
+            "creatorRef" : {
+              "oid" : "00000000-0000-0000-0000-000000000002",
+              "relation" : "org:default",
+              "type" : "c:UserType",
+              "targetName" : "administrator"
+            },
+            "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+          }
+        },
+        "value" : {
+          "encryptedData" : {
+            "encryptionMethod" : {
+              "algorithm" : "http://www.w3.org/2001/04/xmlenc#aes256-cbc"
+            },
+            "keyInfo" : {
+              "keyName" : "aTdWZnLBonFD4S3bwnKAowILGWI="
+            },
+            "cipherData" : {
+              "cipherValue" : "Ma5H43lHcYmsaezq/t2lk4PM3z0hZ9kppl6L4+5iICg="
+            }
+          }
+        }
+      }
+    },
+    "cachingMetadata" : {
+      "retrievalTimestamp" : "2026-12-10T12:10:36.352Z"
+    },
+    "contentDescription" : "fromRepository"
+  }
+}

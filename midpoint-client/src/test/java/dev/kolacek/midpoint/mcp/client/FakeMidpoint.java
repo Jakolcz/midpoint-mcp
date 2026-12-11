@@ -10,6 +10,7 @@ import java.io.UncheckedIOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -28,6 +29,7 @@ public final class FakeMidpoint implements AutoCloseable {
 
     private final HttpServer server;
     private final Map<String, Response> responses = new ConcurrentHashMap<>();
+    private final Map<String, Map.Entry<String, Response>> bodyResponses = new ConcurrentHashMap<>();
     private final List<Request> requests = new CopyOnWriteArrayList<>();
 
     /** Plain HTTP. */
@@ -51,13 +53,18 @@ public final class FakeMidpoint implements AutoCloseable {
         }
         server.createContext("/", exchange -> {
             try (exchange) {
-                requests.add(new Request(
+                var request = new Request(
                         exchange.getRequestMethod(),
                         exchange.getRequestURI(),
                         exchange.getRequestHeaders(),
-                        exchange.getRequestBody().readAllBytes()));
-                Response response = responses.getOrDefault(
-                        exchange.getRequestURI().getPath(), new Response(404, null, new byte[0]));
+                        exchange.getRequestBody().readAllBytes());
+                requests.add(request);
+                String path = exchange.getRequestURI().getPath();
+                var byBody = bodyResponses.get(path);
+                Response response =
+                        byBody != null && new String(request.body(), StandardCharsets.UTF_8).contains(byBody.getKey())
+                                ? byBody.getValue()
+                                : responses.getOrDefault(path, new Response(404, null, new byte[0]));
                 if (response.contentType() != null) {
                     exchange.getResponseHeaders().add("Content-Type", response.contentType());
                 }
@@ -84,6 +91,20 @@ public final class FakeMidpoint implements AutoCloseable {
     public FakeMidpoint respond(String restPath, int status, String contentType, byte[] body) {
         responses.put("/midpoint/ws/rest/" + restPath, new Response(status, contentType, body));
         return this;
+    }
+
+    /**
+     * Answers {@code restPath} with {@code body} instead when the request body contains {@code bodyPart}, until {@link
+     * #forgetBodyResponses()}.
+     */
+    public FakeMidpoint respondWhenBodyContains(String restPath, String bodyPart, int status, byte[] body) {
+        bodyResponses.put(
+                "/midpoint/ws/rest/" + restPath, Map.entry(bodyPart, new Response(status, "application/json", body)));
+        return this;
+    }
+
+    public void forgetBodyResponses() {
+        bodyResponses.clear();
     }
 
     public List<Request> requests() {

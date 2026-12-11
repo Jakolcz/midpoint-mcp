@@ -1,8 +1,7 @@
 # 0002: First real tools, local mode
 
-Status: in progress
-Next step: the owner merges PR #4; then set this plan to done and start M2 by drafting plan 0003 (provisioning
-diagnosis).
+Status: done
+Next step: none; M2 continues in plan 0003 (provisioning diagnosis).
 
 ## Goal
 
@@ -242,3 +241,4 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1â€
   without `(?U)` would also accept U+2028 and NEL; checked by running it against a `printable()` that only replaces
   ASCII whitespace, which now fails. That last change is test-only and was verified with `./mvnw verify`; its CI runs
   after the push (`nightly.yml` doesn't, by its path filter). All tasks of this plan are done; it closes on merge.
+- 2026-12-10: PR #4 merged into `main` (CI and CodeQL green on the merge commit). Plan closed.

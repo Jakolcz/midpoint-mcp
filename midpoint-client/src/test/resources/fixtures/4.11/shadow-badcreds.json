@@ -1,0 +1,208 @@
+{
+  "shadow" : {
+    "@metadata" : {
+      "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "@id" : 1,
+      "storage" : {
+        "createTimestamp" : "2026-12-10T11:46:11.454Z",
+        "creatorRef" : {
+          "oid" : "00000000-0000-0000-0000-000000000002",
+          "relation" : "org:default",
+          "type" : "c:UserType",
+          "targetName" : "administrator"
+        },
+        "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest",
+        "modifyTimestamp" : "2026-12-10T11:46:11.596Z"
+      },
+      "process" : {
+        "requestTimestamp" : "2026-12-10T11:46:11.428Z",
+        "requestorRef" : {
+          "oid" : "00000000-0000-0000-0000-000000000002",
+          "relation" : "org:default",
+          "type" : "c:UserType",
+          "targetName" : "administrator"
+        }
+      }
+    },
+    "oid" : "9b69ecaa-4371-4fe9-b7ec-343a2f14bc9b",
+    "version" : "2",
+    "name" : "uid=ldap.badcreds,ou=users,dc=example,dc=com",
+    "operationExecution" : {
+      "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "@id" : 4,
+      "recordType" : "simple",
+      "timestamp" : "2026-12-10T11:46:11.615Z",
+      "operation" : {
+        "objectDelta" : {
+          "changeType" : "add",
+          "objectType" : "c:ShadowType"
+        },
+        "executionResult" : {
+          "operation" : "com.evolveum.midpoint.model.impl.lens.ChangeExecutor.executeDelta",
+          "status" : "in_progress",
+          "importance" : "normal",
+          "token" : 1000000000000001682,
+          "message" : "Could not create object on the resource: Error communicating with the resource (ldap-badcreds: account/default (inetOrgPerson), ConnId LDAP Connector v4.0.0): Connection failed: org.identityconnectors.framework.common.exceptions.ConnectionFailedException(Unable to bind to LDAP server ldap:3890 as cn=admin,dc=example,dc=com: invalidCredentials:  (49))->org.identityconnectors.framework.common.exceptions.ConnectionFailedException(Unable to bind to LDAP server ldap:3890 as cn=admin,dc=example,dc=com: invalidCredentials:  (49))"
+        },
+        "objectName" : "uid=ldap.badcreds,ou=users,dc=example,dc=com",
+        "resourceOid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000202",
+        "resourceName" : "ldap-badcreds",
+        "shadowKind" : "account",
+        "shadowIntent" : "default"
+      },
+      "status" : "in_progress",
+      "message" : "Could not create object on the resource: Error communicating with the resource (ldap-badcreds: account/default (inetOrgPerson), ConnId LDAP Connector v4.0.0): Connection failed: org.identityconnectors.framework.common.exceptions.ConnectionFailedException(Unable to bind to LDAP server ldap:3890 as cn=admin,dc=example,dc=com: invalidCredentials:  (49))->org.identityconnectors.framework.common.exceptions.ConnectionFailedException(Unable to bind to LDAP server ldap:3890 as cn=admin,dc=example,dc=com: invalidCredentials:  (49))",
+      "initiatorRef" : {
+        "oid" : "00000000-0000-0000-0000-000000000002",
+        "relation" : "org:default",
+        "type" : "c:UserType",
+        "targetName" : "administrator"
+      },
+      "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+    },
+    "effectiveOperationPolicy" : { },
+    "resourceRef" : {
+      "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000202",
+      "relation" : "org:default",
+      "type" : "c:ResourceType",
+      "targetName" : "ldap-badcreds"
+    },
+    "shadowLifecycleState" : "conceived",
+    "pendingOperation" : {
+      "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "@id" : 3,
+      "type" : "retry",
+      "delta" : {
+        "changeType" : "add",
+        "objectType" : "c:ShadowType",
+        "objectToAdd" : {
+          "@type" : "c:ShadowType",
+          "@metadata" : {
+            "storage" : {
+              "createTimestamp" : "2026-12-10T11:46:11.454Z",
+              "creatorRef" : {
+                "oid" : "00000000-0000-0000-0000-000000000002",
+                "type" : "c:UserType"
+              },
+              "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+            },
+            "process" : {
+              "requestTimestamp" : "2026-12-10T11:46:11.428Z",
+              "requestorRef" : {
+                "oid" : "00000000-0000-0000-0000-000000000002",
+                "type" : "c:UserType"
+              }
+            }
+          },
+          "resourceRef" : {
+            "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000202",
+            "type" : "c:ResourceType"
+          },
+          "objectClass" : "ri:inetOrgPerson",
+          "kind" : "account",
+          "intent" : "default",
+          "exists" : false,
+          "iteration" : 0,
+          "iterationToken" : "",
+          "attributes" : {
+            "@ns" : "http://midpoint.evolveum.com/xml/ns/public/resource/instance-3",
+            "uid" : "ldap.badcreds",
+            "dn" : "uid=ldap.badcreds,ou=users,dc=example,dc=com",
+            "sn" : "Badcreds",
+            "cn" : "Ben Badcreds"
+          },
+          "credentials" : {
+            "password" : {
+              "@metadata" : {
+                "storage" : {
+                  "createTimestamp" : "2026-12-10T11:46:11.433Z",
+                  "creatorRef" : {
+                    "oid" : "00000000-0000-0000-0000-000000000002",
+                    "type" : "c:UserType"
+                  },
+                  "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+                }
+              },
+              "value" : {
+                "encryptedData" : {
+                  "encryptionMethod" : {
+                    "algorithm" : "http://www.w3.org/2001/04/xmlenc#aes256-cbc"
+                  },
+                  "keyInfo" : {
+                    "keyName" : "cE2bR+dr/V5gmA+Gz4C7k0mU0rI="
+                  },
+                  "cipherData" : {
+                    "cipherValue" : "bgnqNm6dhTlbzfV7M12was0I4mDqxH353EFHt3w7DXU="
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "requestTimestamp" : "2026-12-10T11:46:11.485Z",
+      "operationStartTimestamp" : "2026-12-10T11:46:11.485Z",
+      "lastAttemptTimestamp" : "2026-12-10T11:46:11.484Z",
+      "executionStatus" : "executing",
+      "resultStatus" : "fatal_error",
+      "attemptNumber" : 1
+    },
+    "synchronizationSituation" : "linked",
+    "synchronizationTimestamp" : "2026-12-10T11:46:11.596Z",
+    "fullSynchronizationTimestamp" : "2026-12-10T11:46:11.596Z",
+    "synchronizationSituationDescription" : {
+      "situation" : "linked",
+      "timestamp" : "2026-12-10T11:46:11.596Z",
+      "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest",
+      "full" : true
+    },
+    "objectClass" : "ri:inetOrgPerson",
+    "kind" : "account",
+    "intent" : "default",
+    "exists" : false,
+    "iteration" : 0,
+    "iterationToken" : "",
+    "attributes" : {
+      "@ns" : "http://midpoint.evolveum.com/xml/ns/public/resource/instance-3",
+      "uid" : "ldap.badcreds",
+      "dn" : "uid=ldap.badcreds,ou=users,dc=example,dc=com",
+      "sn" : "Badcreds",
+      "cn" : "Ben Badcreds"
+    },
+    "credentials" : {
+      "password" : {
+        "@metadata" : {
+          "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+          "@id" : 2,
+          "storage" : {
+            "createTimestamp" : "2026-12-10T11:46:11.433Z",
+            "creatorRef" : {
+              "oid" : "00000000-0000-0000-0000-000000000002",
+              "relation" : "org:default",
+              "type" : "c:UserType",
+              "targetName" : "administrator"
+            },
+            "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+          }
+        },
+        "value" : {
+          "encryptedData" : {
+            "encryptionMethod" : {
+              "algorithm" : "http://www.w3.org/2001/04/xmlenc#aes256-cbc"
+            },
+            "keyInfo" : {
+              "keyName" : "cE2bR+dr/V5gmA+Gz4C7k0mU0rI="
+            },
+            "cipherData" : {
+              "cipherValue" : "bgnqNm6dhTlbzfV7M12was0I4mDqxH353EFHt3w7DXU="
+            }
+          }
+        }
+      }
+    },
+    "cachingMetadata" : {
+      "retrievalTimestamp" : "2026-12-10T11:46:11.485Z"
+    },
+    "contentDescription" : "fromRepository"
+  }
+}

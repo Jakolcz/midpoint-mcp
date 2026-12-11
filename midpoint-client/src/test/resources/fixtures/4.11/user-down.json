@@ -1,0 +1,122 @@
+{
+  "user" : {
+    "@metadata" : {
+      "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "@id" : 1,
+      "storage" : {
+        "createTimestamp" : "2026-12-10T11:46:02.702Z",
+        "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#objectImport",
+        "modifyTimestamp" : "2026-12-10T11:46:11.948Z",
+        "modifierRef" : {
+          "oid" : "00000000-0000-0000-0000-000000000002",
+          "relation" : "org:default",
+          "type" : "c:UserType",
+          "targetName" : "administrator"
+        },
+        "modifyChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+      },
+      "process" : {
+        "requestTimestamp" : "2026-12-10T11:46:02.703Z"
+      },
+      "provisioning" : {
+        "lastProvisioningTimestamp" : "2026-12-10T11:46:11.948Z"
+      }
+    },
+    "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000111",
+    "version" : "2",
+    "name" : "ldap.down",
+    "assignment" : {
+      "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+      "@metadata" : {
+        "@id" : 4,
+        "storage" : {
+          "createTimestamp" : "2026-12-10T11:46:11.948Z",
+          "creatorRef" : {
+            "oid" : "00000000-0000-0000-0000-000000000002",
+            "relation" : "org:default",
+            "type" : "c:UserType",
+            "targetName" : "administrator"
+          },
+          "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+        },
+        "process" : {
+          "requestTimestamp" : "2026-12-10T11:46:11.926Z",
+          "requestorRef" : {
+            "oid" : "00000000-0000-0000-0000-000000000002",
+            "relation" : "org:default",
+            "type" : "c:UserType",
+            "targetName" : "administrator"
+          }
+        },
+        "provenance" : {
+          "acquisition" : {
+            "@id" : 5,
+            "actorRef" : {
+              "oid" : "00000000-0000-0000-0000-000000000002",
+              "relation" : "org:default",
+              "type" : "c:UserType",
+              "targetName" : "administrator"
+            },
+            "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest",
+            "timestamp" : "2026-12-10T11:46:11.926Z"
+          }
+        }
+      },
+      "@id" : 3,
+      "construction" : {
+        "resourceRef" : {
+          "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000203",
+          "relation" : "org:default",
+          "type" : "c:ResourceType",
+          "targetName" : "ldap-down"
+        },
+        "kind" : "account",
+        "intent" : "default"
+      },
+      "activation" : {
+        "effectiveStatus" : "enabled"
+      }
+    },
+    "iteration" : 0,
+    "iterationToken" : "",
+    "linkRef" : {
+      "oid" : "595b94f6-4e5d-49ab-8ac1-270950410a7e",
+      "relation" : "org:default",
+      "type" : "c:ShadowType",
+      "targetName" : "uid=ldap.down,ou=users,dc=example,dc=com"
+    },
+    "activation" : {
+      "effectiveStatus" : "enabled",
+      "enableTimestamp" : "2026-12-10T11:46:02.705Z"
+    },
+    "emailAddress" : "ldap.down@example.com",
+    "credentials" : {
+      "password" : {
+        "@metadata" : {
+          "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+          "@id" : 2,
+          "storage" : {
+            "createTimestamp" : "2026-12-10T11:46:02.705Z",
+            "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#init"
+          }
+        },
+        "value" : {
+          "encryptedData" : {
+            "encryptionMethod" : {
+              "algorithm" : "http://www.w3.org/2001/04/xmlenc#aes256-cbc"
+            },
+            "keyInfo" : {
+              "keyName" : "cE2bR+dr/V5gmA+Gz4C7k0mU0rI="
+            },
+            "cipherData" : {
+              "cipherValue" : "ro7afYOmCfBqvsDVUocDIXcQFAb8xzJUujhFn+3yJlc="
+            }
+          }
+        }
+      }
+    },
+    "fullName" : "Dora Down",
+    "givenName" : "Dora",
+    "familyName" : "Down"
+  }
+}

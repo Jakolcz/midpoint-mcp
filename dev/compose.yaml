@@ -1,6 +1,8 @@
-# Development and test midPoint with seeded users. Never expose it: the passwords below are public.
+# Development and test midPoint with seeded users, and an LDAP server as the target system for seeded provisioning
+# failures. Never expose it: the passwords below are public.
 #
 #   docker compose -f dev/compose.yaml up -d            # midPoint 4.11, PostgreSQL 17
+#   dev/wait-for-midpoint.sh && dev/seed-failures.sh    # then trigger the seeded provisioning failures
 #   MP_VER=4.10 docker compose -f dev/compose.yaml up -d
 #   MP_VER=4.8 PG_VER=16 docker compose -f dev/compose.yaml up -d
 #   docker compose -f dev/compose.yaml down -v          # stop and delete all data (needed before switching versions)
@@ -78,6 +80,23 @@ services:
     volumes:
       - midpoint_home:/opt/midpoint/var
       - ./midpoint:/opt/midpoint-dirs-docker-entrypoint:ro
+
+  # Target system for the seeded provisioning failures; reachable only inside the compose network (ldap:3890).
+  ldap:
+    image: osixia/openldap:2.6
+    environment:
+      - OPENLDAP_BOOTSTRAP_SUFFIX=dc=example,dc=com
+      - OPENLDAP_BOOTSTRAP_ORGANIZATION=Example
+      - OPENLDAP_BOOTSTRAP_DATA_TREE=true
+      # {SSHA} of Mkr.Bind.Main1, the bind password of the ldap-main resource (a leak-test marker).
+      - OPENLDAP_BOOTSTRAP_DATA_ROOT_PASSWORD_HASHED={SSHA}JtjDK2HBx3AjarZHCoz34IFxY/ptY3BkZXYwMQ==
+    volumes:
+      - ./ldap:/container/services/openldap-bootstrap/assets/ldif/data/custom:ro
+    healthcheck:
+      test: ["CMD", "ldapsearch", "-x", "-H", "ldap://127.0.0.1:3890", "-b", "", "-s", "base"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
 
 volumes:
   midpoint_data:

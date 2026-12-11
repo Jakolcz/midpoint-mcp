@@ -1,0 +1,122 @@
+{
+  "resource" : {
+    "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000203",
+    "version" : "5",
+    "name" : "ldap-down",
+    "description" : "midpoint-mcp tests: LDAP resource whose server stops answering.",
+    "metadata" : {
+      "requestTimestamp" : "2026-12-10T12:11:07.070Z",
+      "createTimestamp" : "2026-12-10T12:11:07.074Z",
+      "createChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#init",
+      "modifyTimestamp" : "2026-12-10T12:11:12.858Z",
+      "modifierRef" : {
+        "oid" : "00000000-0000-0000-0000-000000000002",
+        "relation" : "org:default",
+        "type" : "c:UserType"
+      },
+      "modifyChannel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+    },
+    "operationExecution" : [ {
+      "@id" : 7,
+      "recordType" : "simple",
+      "timestamp" : "2026-12-10T12:11:07.084Z",
+      "operation" : {
+        "objectDelta" : {
+          "changeType" : "add",
+          "objectType" : "c:ResourceType"
+        },
+        "executionResult" : {
+          "operation" : "com.evolveum.midpoint.model.impl.lens.ChangeExecutor.executeDelta",
+          "status" : "success",
+          "importance" : "normal",
+          "token" : 1000000000000000641
+        },
+        "objectName" : "ldap-down"
+      },
+      "status" : "success",
+      "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#init"
+    }, {
+      "@id" : 10,
+      "recordType" : "simple",
+      "timestamp" : "2026-12-10T12:11:12.921Z",
+      "operation" : {
+        "objectDelta" : {
+          "changeType" : "modify",
+          "objectType" : "c:ResourceType"
+        },
+        "executionResult" : {
+          "operation" : "com.evolveum.midpoint.model.impl.lens.ChangeExecutor.executeDelta",
+          "status" : "success",
+          "importance" : "normal",
+          "token" : 1000000000000000944
+        },
+        "objectName" : "ldap-down"
+      },
+      "status" : "success",
+      "initiatorRef" : {
+        "oid" : "00000000-0000-0000-0000-000000000002",
+        "relation" : "org:default",
+        "type" : "c:UserType"
+      },
+      "channel" : "http://midpoint.evolveum.com/xml/ns/public/common/channels-3#rest"
+    } ],
+    "iteration" : 0,
+    "iterationToken" : "",
+    "operationalState" : {
+      "lastAvailabilityStatus" : "down",
+      "message" : "Status changed from UP to DOWN because adding null ended with communication problem, Error communicating with the resource (ldap-down: ACCOUNT/default (inetOrgPerson), ConnId com.evolveum.polygon.connector.ldap.LdapConnector v3.7.6): Connection failed: org.identityconnectors.framework.common.exceptions.ConnectionFailedException(Unable to connect to LDAP server ldap:3899: ERR_04110_CANNOT_CONNECT_TO_SERVER Cannot connect to the server: Connection refused (connect failed))->org.apache.directory.ldap.client.api.exception.InvalidConnectionException(ERR_04110_CANNOT_CONNECT_TO_SERVER Cannot connect to the server: Connection refused (connect failed))->java.net.ConnectException(Connection refused (connect failed))",
+      "timestamp" : "2026-12-10T12:11:15.068Z",
+      "nodeId" : "DefaultNode"
+    },
+    "operationalStateHistory" : [ {
+      "@id" : 9,
+      "lastAvailabilityStatus" : "up",
+      "message" : "Status set to UP because resource schema was successfully fetched",
+      "timestamp" : "2026-12-10T12:11:11.811Z",
+      "nodeId" : "DefaultNode"
+    }, {
+      "@id" : 11,
+      "lastAvailabilityStatus" : "down",
+      "message" : "Status changed from UP to DOWN because adding null ended with communication problem, Error communicating with the resource (ldap-down: ACCOUNT/default (inetOrgPerson), ConnId com.evolveum.polygon.connector.ldap.LdapConnector v3.7.6): Connection failed: org.identityconnectors.framework.common.exceptions.ConnectionFailedException(Unable to connect to LDAP server ldap:3899: ERR_04110_CANNOT_CONNECT_TO_SERVER Cannot connect to the server: Connection refused (connect failed))->org.apache.directory.ldap.client.api.exception.InvalidConnectionException(ERR_04110_CANNOT_CONNECT_TO_SERVER Cannot connect to the server: Connection refused (connect failed))->java.net.ConnectException(Connection refused (connect failed))",
+      "timestamp" : "2026-12-10T12:11:15.068Z",
+      "nodeId" : "DefaultNode"
+    } ],
+    "connectorRef" : {
+      "oid" : "84d5cb3a-2c45-41b9-9502-359b329c0524",
+      "relation" : "org:default",
+      "type" : "c:ConnectorType",
+      "filter" : {
+        "equal" : {
+          "path" : "connectorType",
+          "value" : "com.evolveum.polygon.connector.ldap.LdapConnector"
+        }
+      }
+    },
+    "connectorConfiguration" : {
+      "@ns" : "http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/connector-schema-3",
+      "configurationProperties" : {
+        "@ns" : "http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/bundle/com.evolveum.polygon.connector-ldap/com.evolveum.polygon.connector.ldap.LdapConnector",
+        "host" : "ldap",
+        "port" : 3899,
+        "bindDn" : "cn=admin,dc=example,dc=com",
+        "bindPassword" : {
+          "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+          "encryptedData" : {
+            "encryptionMethod" : {
+              "algorithm" : "http://www.w3.org/2001/04/xmlenc#aes256-cbc"
+            },
+            "keyInfo" : {
+              "keyName" : "kHKK9dePWqiP+aelqlNkYHjcF2A="
+            },
+            "cipherData" : {
+              "cipherValue" : "o6a64YFePTsXgfAaO94JaCVKjLaWUD1UFHhfkwtzwJk="
+            }
+          }
+        },
+        "baseContext" : "dc=example,dc=com",
+        "passwordHashAlgorithm" : "SSHA",
+        "pagingStrategy" : "none"
+      }
+    }
+  }
+}

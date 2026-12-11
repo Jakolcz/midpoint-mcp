@@ -1,0 +1,49 @@
+{
+  "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+  "object" : {
+    "@ns" : "http://midpoint.evolveum.com/xml/ns/public/common/api-types-3",
+    "@type" : "http://midpoint.evolveum.com/xml/ns/public/common/api-types-3#ObjectListType",
+    "object" : [ {
+      "@ns" : "http://midpoint.evolveum.com/xml/ns/public/common/common-3",
+      "@type" : "c:ShadowType",
+      "@metadata" : {
+        "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+        "@id" : 1,
+        "storage" : {
+          "createTimestamp" : "2026-12-10T12:10:36.716Z",
+          "modifyTimestamp" : "2026-12-10T12:10:36.771Z"
+        }
+      },
+      "oid" : "6ec5c6b9-d4e3-4d00-8f4d-2ceef182e0fe",
+      "version" : "4",
+      "name" : "uid=ldap.duplicate,ou=users,dc=example,dc=com",
+      "effectiveOperationPolicy" : { },
+      "resourceRef" : {
+        "@ns" : "http://prism.evolveum.com/xml/ns/public/types-3",
+        "oid" : "7d3c6e2a-4b1f-4c8e-9a10-000000000201",
+        "relation" : "org:default",
+        "type" : "c:ResourceType"
+      },
+      "shadowLifecycleState" : "live",
+      "synchronizationTimestamp" : "2026-12-10T12:10:36.745Z",
+      "fullSynchronizationTimestamp" : "2026-12-10T12:10:36.745Z",
+      "objectClass" : "ri:inetOrgPerson",
+      "primaryIdentifierValue" : "960fc937-ee93-4e8f-96ce-644aa22f9a15",
+      "kind" : "account",
+      "intent" : "default",
+      "exists" : true,
+      "attributes" : {
+        "@ns" : "http://midpoint.evolveum.com/xml/ns/public/resource/instance-3",
+        "uid" : "ldap.duplicate",
+        "dn" : "uid=ldap.duplicate,ou=users,dc=example,dc=com",
+        "sn" : "Else",
+        "cn" : "Someone Else",
+        "entryUUID" : "960fc937-ee93-4e8f-96ce-644aa22f9a15"
+      },
+      "cachingMetadata" : {
+        "retrievalTimestamp" : "2026-12-10T12:10:36.771Z"
+      },
+      "contentDescription" : "fromRepository"
+    } ]
+  }
+}
