@@ -1,7 +1,7 @@
 # 0004: Remote mode
 
 Status: in progress
-Next step: task 3, remote login and token exchange in `server`.
+Next step: task 4, bind 2025-11-25 sessions to their user (D3).
 
 ## Goal
 
@@ -127,7 +127,8 @@ Approved by the owner on 2026-12-11 with the recommended option for each of D1â€
   a cache keyed by the incoming token comes in its own change.
 - `midpoint-client` stays plain Java: it gains bearer authentication per call over the one shared `HttpClient`;
   `MidpointConfig` keeps its https rule (bearer tokens are credentials too).
-- The audit line's user is the token's `preferred_username`, else `sub`. Tokens, the client secret and IdP response
+- The audit line's user is the token's principal name: `upn`, else `preferred_username`, else `sub` (quarkus-oidc's
+  order; task 3 took it instead of `preferred_username` alone, which missed Entra's `upn`). Tokens, the client secret and IdP response
   bodies are never logged; IdP and midPoint errors become server-written tool errors that name the failing step
   (exchange refused, midPoint rejected the exchanged token) and the setting to check.
 - The metadata advertises the scopes set in configuration (none by default) and never `offline_access`.
@@ -153,7 +154,7 @@ Approved by the owner on 2026-12-11 with the recommended option for each of D1â€
   `aud`, `iss` and expiry, its 401 for a bad token, Basic still working beside it; Keycloak exchange (required `aud`,
   `sub` and `preferred_username` kept, expiry); the issuer URL seen from the host and from containers.
 - [x] 2. `midpoint-client`: bearer authentication per call over the shared `HttpClient`; unit tests.
-- [ ] 3. `server`: remote login (quarkus-oidc, `quarkus-mcp-server-oidc`, metadata, audience), token exchange per tool
+- [x] 3. `server`: remote login (quarkus-oidc, `quarkus-mcp-server-oidc`, metadata, audience), token exchange per tool
   call, per-user midPoint calls, startup refusals, audit user, error messages per mode. MCP tests for both protocol
   versions with D4's test server: 401 with `resource_metadata` for no, expired, wrong-issuer and wrong-audience tokens;
   tools run with the exchanged token; `FakeMidpoint` never sees the incoming token; local mode unchanged.
@@ -209,3 +210,22 @@ Approved by the owner on 2026-12-11 with the recommended option for each of D1â€
   null) for remote mode, whose client then refuses calls until it has a token. Tests: the bearer header alone is sent,
   the connections survive closing a bearer client (a mutation that closes them fails it), calls without a user or token
   never reach midPoint, malformed tokens are rejected. `./mvnw verify` passes.
+- 2026-12-11: Task 3 done. `server` gains `quarkus-mcp-server-oidc` (brings quarkus-oidc), `quarkus-oidc-client`, and
+  for tests `quarkus-test-oidc-server` (WireMock, D4). Local mode turns OIDC and the OIDC client off; the `remote`
+  profile requires a token on `/mcp` (ping too) for audience `MCP_PUBLIC_URL` from `OIDC_ISSUER_URL`, serves the
+  protected-resource metadata at `/.well-known/oauth-protected-resource/mcp` (named in the 401's `WWW-Authenticate`,
+  https by default), and exchanges the caller's token once per tool call as `OIDC_CLIENT_ID` (`TokenExchange`;
+  optional `MIDPOINT_TOKEN_AUDIENCE`). `ToolCalls` hands tools the no-user client with the exchanged token; the audit
+  line names the caller; a refused exchange and midPoint's 401 get remote-mode messages; the identity provider's answer
+  never reaches a message. `RemoteSettings` stops remote mode at startup on a fixed midPoint account, a missing
+  `MCP_PUBLIC_URL`, `OIDC_CLIENT_ID` or `OIDC_CLIENT_SECRET`, or a public URL that is no absolute URL; a missing
+  `OIDC_ISSUER_URL` is refused by quarkus-oidc first, in its words (`quarkus.oidc.auth-server-url`). The audience
+  falls back to a placeholder no token carries: an unset one would make quarkus-oidc skip the check, and the HTTP
+  listener starts before the startup check runs. HTTP without the remote profile still refuses midPoint tools.
+  Tests: `RemoteModeTest` (12, both protocol versions) covers 401 with the metadata URL, the metadata, expired,
+  foreign-issuer, foreign-audience and malformed tokens, every tool acting with the exchanged token (one exchange per
+  call; midPoint never sees the caller's token), two users with their own tokens and audit lines, a refused exchange
+  (midPoint not called, provider text not shown), midPoint's 401, and ping needing a token. Mutations: forwarding the
+  caller's token fails 4 tests, dropping the audience check fails the foreign-audience case. `RemoteStartupIT` runs the
+  packaged jar for the four refusals. `./mvnw verify` passes; local mode logs no OIDC warnings and stdout stays clean.
+  For task 6: over plain-HTTP localhost the metadata URL needs `quarkus.oidc.resource-metadata.force-https-scheme=false`.

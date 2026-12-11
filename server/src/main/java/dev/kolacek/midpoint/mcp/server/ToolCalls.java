@@ -3,6 +3,8 @@ package dev.kolacek.midpoint.mcp.server;
 import dev.kolacek.midpoint.mcp.client.MidpointClient;
 import dev.kolacek.midpoint.mcp.client.MidpointException;
 import io.quarkiverse.mcp.server.ToolCallException;
+import io.quarkus.oidc.AccessTokenCredential;
+import io.quarkus.security.identity.SecurityIdentity;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.util.Locale;
@@ -13,7 +15,8 @@ import org.jboss.logging.Logger;
 
 /**
  * Runs one midPoint tool call: turns failures into tool errors with server-written messages and writes the audit line
- * (security rule 6). In local mode the log goes to stderr, keeping stdout for MCP messages.
+ * (security rule 6). In local mode the log goes to stderr, keeping stdout for MCP messages. In remote mode the call acts
+ * as the logged-in user, through their token exchanged for a midPoint one.
  */
 @ApplicationScoped
 class ToolCalls {
@@ -24,6 +27,12 @@ class ToolCalls {
     @Inject
     MidpointConnection midpoint;
 
+    @Inject
+    TokenExchange exchange;
+
+    @Inject
+    SecurityIdentity identity;
+
     /**
      * @param tool the tool name, for the audit line
      * @param call the work; may throw {@link ToolCallException} for arguments it rejects
@@ -31,7 +40,7 @@ class ToolCalls {
      */
     <T> T run(String tool, Function<MidpointClient, T> call, Function<T, String> target) {
         return audited(tool, audit -> {
-            T result = call.apply(midpoint.client());
+            T result = call.apply(client());
             audit.target = target.apply(result);
             return result;
         });
@@ -43,11 +52,39 @@ class ToolCalls {
      */
     <T> T runFor(String tool, Supplier<String> target, BiFunction<MidpointClient, String, T> call) {
         return audited(tool, audit -> {
-            MidpointClient client = midpoint.client();
+            MidpointClient client = client();
             String oid = target.get();
             audit.target = oid;
             return call.apply(client, oid);
         });
+    }
+
+    /** The local user's client, or in remote mode one that acts as the caller. */
+    private MidpointClient client() {
+        MidpointClient client = midpoint.client();
+        if (!MidpointConnection.remote()) {
+            return client;
+        }
+        // Unreachable while /mcp requires a token, but a call must never go out without one.
+        AccessTokenCredential token =
+                identity.isAnonymous() ? null : identity.getCredential(AccessTokenCredential.class);
+        if (token == null) {
+            throw new ToolCallException("Not logged in: remote mode needs an access token.");
+        }
+        String midpointToken = exchange.forMidpoint(token.getToken());
+        try {
+            return client.withBearerToken(midpointToken);
+        } catch (IllegalArgumentException e) {
+            throw new TokenExchange.Failed(); // the provider answered with something that is no bearer token
+        }
+    }
+
+    /** Who the call is for, for the audit line: the local midPoint user, or the token's principal name in remote mode. */
+    private String user() {
+        if (!MidpointConnection.remote()) {
+            return midpoint.username();
+        }
+        return identity.isAnonymous() ? "-" : identity.getPrincipal().getName();
     }
 
     private static final class Audit {
@@ -68,21 +105,26 @@ class ToolCalls {
         } catch (MidpointException e) {
             outcome = "midpoint-" + e.kind().name().toLowerCase(Locale.ROOT);
             throw new ToolCallException(message(e));
+        } catch (TokenExchange.Failed e) {
+            outcome = "exchange-failed";
+            throw new ToolCallException("The identity provider did not exchange the user's token for a midPoint token,"
+                    + " so midPoint was not called. Check the token exchange settings (OIDC_CLIENT_ID,"
+                    + " OIDC_CLIENT_SECRET, MIDPOINT_TOKEN_AUDIENCE) and the identity provider's log.");
         } finally {
             AUDIT.infof(
                     "tool=%s user=%s target=%s outcome=%s durationMs=%d",
-                    tool,
-                    printable(midpoint.username()),
-                    printable(audit.target),
-                    outcome,
-                    (System.nanoTime() - start) / 1_000_000);
+                    tool, printable(user()), printable(audit.target), outcome, (System.nanoTime() - start) / 1_000_000);
         }
     }
 
     private String message(MidpointException e) {
         return switch (e.kind()) {
             case UNAUTHORIZED ->
-                "midPoint rejected the credentials (HTTP 401). Check MIDPOINT_USERNAME and MIDPOINT_PASSWORD.";
+                MidpointConnection.remote()
+                        ? "midPoint rejected the exchanged token (HTTP 401). midPoint's REST needs an OIDC module that"
+                                + " trusts the identity provider, and the user needs a midPoint account whose name"
+                                + " matches the token's username claim."
+                        : "midPoint rejected the credentials (HTTP 401). Check MIDPOINT_USERNAME and MIDPOINT_PASSWORD.";
             case FORBIDDEN ->
                 "midPoint refused the request (HTTP 403): the midPoint user lacks an authorization for it,"
                         + " for example for REST access.";

@@ -4,7 +4,10 @@ import dev.kolacek.midpoint.mcp.client.FakeMidpoint;
 import io.quarkus.test.common.QuarkusTestResourceLifecycleManager;
 import java.util.Map;
 
-/** Starts a {@link FakeMidpoint} and points the server at it as the seeded user {@code mcp.reader}. */
+/**
+ * Starts a {@link FakeMidpoint} and points the server at it as the seeded user {@code mcp.reader}, or with the init arg
+ * {@code remote=true} without a user, as remote mode needs.
+ */
 public class FakeMidpointResource implements QuarkusTestResourceLifecycleManager {
 
     static final String USERNAME = "mcp.reader";
@@ -12,13 +15,20 @@ public class FakeMidpointResource implements QuarkusTestResourceLifecycleManager
 
     static FakeMidpoint midpoint;
 
+    private boolean remote;
+
+    @Override
+    public void init(Map<String, String> initArgs) {
+        remote = Boolean.parseBoolean(initArgs.get("remote"));
+    }
+
     @Override
     public Map<String, String> start() {
         midpoint = new FakeMidpoint();
-        return Map.of(
-                "midpoint.url", midpoint.baseUrl().toString(),
-                "midpoint.username", USERNAME,
-                "midpoint.password", PASSWORD);
+        String url = midpoint.baseUrl().toString();
+        return remote
+                ? Map.of("midpoint.url", url)
+                : Map.of("midpoint.url", url, "midpoint.username", USERNAME, "midpoint.password", PASSWORD);
     }
 
     @Override
