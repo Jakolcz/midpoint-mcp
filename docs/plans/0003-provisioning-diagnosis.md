@@ -1,8 +1,7 @@
 # 0003: Provisioning diagnosis
 
-Status: in progress
-Next step: task 8, the owner decides whether to push the branch and open the PR; then CI and the nightly (it runs on
-the PR, which changes `dev/**`) must be green for all three versions.
+Status: done
+Next step: none; M3 (remote mode) continues in plan 0004.
 
 ## Goal
 
@@ -179,7 +178,7 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1â€
   versions; nightly updated; actionlint clean.
 - [x] 7. ADR 0005 (classification); README (tools, authorizations, dev setup), CHANGELOG, `docs/midpoint-notes.md`,
   CLAUDE.md commands.
-- [ ] 8. PR: CI green, and the nightly green for all three versions.
+- [x] 8. PR: CI green, and the nightly green for all three versions.
 
 ## Verification
 
@@ -304,4 +303,5 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1â€
   can't pair with another one in `get_user_access`. The 4.8 guard in `list_provisioning_errors` also requires that
   there is no further page, since an empty first page can now mean its users' failures were unreadable. Tests for
   each except the shutdown (timing); mutations of the guard and of the null-safe lookup each fail their test.
-
+- 2026-12-11: Second-round fixes pushed (`8db487c`): all 9 checks green, including the nightly on 4.8, 4.10 and 4.11.
+  PR #7 merged into `main` (`d3bb6d2`; CI and CodeQL green on the merge commit). Plan closed.
