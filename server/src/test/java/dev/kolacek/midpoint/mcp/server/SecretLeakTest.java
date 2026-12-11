@@ -80,39 +80,45 @@ class SecretLeakTest {
         midpoint.respondWithFixture("self", midpointVersion, "self.json");
 
         List<String> output = new ArrayList<>();
-        List<String> logs = logLinesOf(() -> {
-            try (var client = McpAssured.newStreamableClient().build().connect()) {
-                var calls = client.when();
-                Consumer<ToolResponse> collect = response -> {
-                    // A tool that fails exercises none of its output.
-                    assertFalse(
-                            response.isError(),
-                            () -> response.firstContent().asText().text());
-                    output.add(String.valueOf(response.structuredContent()));
-                    response.content()
-                            .forEach(content -> output.add(content.asText().text()));
-                };
-                calls.toolsCall("whoami", Map.of(), collect);
-                // users/search answers with the failure users, full records included.
-                calls.toolsCall("find_user", Map.of("query", "ldap"), collect);
-                calls.toolsCall("list_provisioning_errors", Map.of("days", 90), collect);
-                for (String user : ProvisioningToolsTest.USERS.values()) {
-                    for (String tool :
-                            List.of("get_user_access", "list_user_accounts", "explain_provisioning_failure")) {
-                        calls.toolsCall(tool, Map.of("userOid", user), collect);
-                    }
-                }
-                for (String resource : ProvisioningToolsTest.RESOURCES.values()) {
-                    calls.toolsCall(
-                            "explain_provisioning_failure",
-                            Map.of("userOid", ProvisioningToolsTest.USERS.get("badcreds"), "resourceOid", resource),
-                            collect);
-                }
-                calls.thenAssertResults();
-            }
-        });
+        List<String> logs = logLinesOf(() -> callEveryTool(McpAssured.newStreamableClient(), output));
 
-        String everything = String.join("\n", output) + "\n" + String.join("\n", logs);
+        assertNoMidpointSecret(String.join("\n", output) + "\n" + String.join("\n", logs), logs, midpointVersion);
+    }
+
+    /** Calls every midPoint tool for every seeded user and resource; each call must succeed. Collects all output. */
+    static void callEveryTool(McpAssured.McpStreamableTestClient.Builder builder, List<String> output) {
+        try (var client = builder.build().connect()) {
+            var calls = client.when();
+            Consumer<ToolResponse> collect = response -> {
+                // A tool that fails exercises none of its output.
+                assertFalse(
+                        response.isError(),
+                        () -> response.firstContent().asText().text());
+                output.add(String.valueOf(response.structuredContent()));
+                response.content()
+                        .forEach(content -> output.add(content.asText().text()));
+            };
+            calls.toolsCall("whoami", Map.of(), collect);
+            // users/search answers with the failure users, full records included.
+            calls.toolsCall("find_user", Map.of("query", "ldap"), collect);
+            calls.toolsCall("list_provisioning_errors", Map.of("days", 90), collect);
+            for (String user : ProvisioningToolsTest.USERS.values()) {
+                for (String tool : List.of("get_user_access", "list_user_accounts", "explain_provisioning_failure")) {
+                    calls.toolsCall(tool, Map.of("userOid", user), collect);
+                }
+            }
+            for (String resource : ProvisioningToolsTest.RESOURCES.values()) {
+                calls.toolsCall(
+                        "explain_provisioning_failure",
+                        Map.of("userOid", ProvisioningToolsTest.USERS.get("badcreds"), "resourceOid", resource),
+                        collect);
+            }
+            calls.thenAssertResults();
+        }
+    }
+
+    /** Checks that none of midPoint's secrets in the fixtures of {@code midpointVersion} is in {@code everything}. */
+    static void assertNoMidpointSecret(String everything, List<String> logs, String midpointVersion) {
         // The calls worked and reached the data the secrets sit next to.
         assertTrue(everything.contains("ldap.badcreds") && everything.contains("invalidCredentials"), everything);
         assertTrue(logs.stream().anyMatch(line -> line.contains("tool=explain_provisioning_failure")), "audit lines");
@@ -152,7 +158,7 @@ class SecretLeakTest {
     }
 
     /** Every log record any logger writes while {@code calls} runs, with stack traces. */
-    private static List<String> logLinesOf(Runnable calls) {
+    static List<String> logLinesOf(Runnable calls) {
         List<String> lines = new ArrayList<>();
         Handler capture = new Handler() {
             @Override

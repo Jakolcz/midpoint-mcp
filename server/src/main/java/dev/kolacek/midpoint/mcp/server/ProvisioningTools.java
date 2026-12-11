@@ -318,9 +318,9 @@ public class ProvisioningTools {
                     int limit,
             @ToolArg(description = "How many items to skip, for paging.", required = false, defaultValue = "0")
                     int offset) {
-        return calls.runFor("get_user_access", () -> requireOid(userOid, "userOid"), (client, oid) -> {
+        return calls.runFor("get_user_access", () -> requireOid(userOid, "userOid"), (clients, oid) -> {
             checkPage(limit, 100, offset);
-            UserDetail user = client.user(oid);
+            UserDetail user = clients.get().user(oid);
             List<AccessItem> items = access(user);
             return new UserAccess(
                     UserTools.found(user.user()),
@@ -351,8 +351,9 @@ public class ProvisioningTools {
                     int limit,
             @ToolArg(description = "How many accounts to skip, for paging.", required = false, defaultValue = "0")
                     int offset) {
-        return calls.runFor("list_user_accounts", () -> requireOid(userOid, "userOid"), (client, oid) -> {
+        return calls.runFor("list_user_accounts", () -> requireOid(userOid, "userOid"), (clients, oid) -> {
             checkPage(limit, 50, offset);
+            MidpointClient client = clients.get();
             UserDetail user = client.user(oid);
             List<ObjectRef> links = user.links().stream()
                     .sorted(Comparator.comparing(ObjectRef::name, Comparator.nullsLast(String::compareTo))
@@ -398,11 +399,12 @@ public class ProvisioningTools {
                     int offset) {
         return calls.run(
                 "list_provisioning_errors",
-                client -> {
+                clients -> {
                     if (days < 1 || days > 90) {
                         throw new ToolCallException("days must be between 1 and 90.");
                     }
                     checkPage(limit, 50, offset);
+                    MidpointClient client = clients.get();
                     Instant since = clock.instant().minus(Duration.ofDays(days));
                     FailurePage page = new Diagnostics(client).recentFailures(since, offset, limit);
                     // midPoint 4.8 silently returns nobody for this search without #search (docs/midpoint-notes.md):
@@ -454,10 +456,10 @@ public class ProvisioningTools {
                                     + " still included. Omit for all resources.",
                             required = false)
                     String resourceOid) {
-        return calls.runFor("explain_provisioning_failure", () -> requireOid(userOid, "userOid"), (client, oid) -> {
+        return calls.runFor("explain_provisioning_failure", () -> requireOid(userOid, "userOid"), (clients, oid) -> {
             String resource =
                     resourceOid == null || resourceOid.isBlank() ? null : requireOid(resourceOid, "resourceOid");
-            Explanation explanation = new Diagnostics(client).explain(oid, resource);
+            Explanation explanation = new Diagnostics(clients.get()).explain(oid, resource);
             List<Explanation.Finding> findings = explanation.findings();
             boolean truncated = findings.size() > MAX_FINDINGS
                     || findings.stream().anyMatch(f -> f.evidence().size() > MAX_EVIDENCE);

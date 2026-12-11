@@ -20,6 +20,7 @@ paths:
 - Nothing but MCP messages may reach stdout in local mode; use the logger, never `System.out`.
 - Test each tool through MCP with `McpAssured`, for protocol versions 2025-11-25 and 2026-07-28, against `FakeMidpoint`
   and the recorded fixtures (see `UserToolsTest`). Add every new midPoint tool to `SecretLeakTest` (no secret in any
-  result or log line) and `RemoteModeTest` (refused in remote mode). Add real-midPoint cases to a `*MidpointIT` (see
-  `UserToolsMidpointIT`); `*StdioIT` tests cover the packaged jar over stdio.
-- Remote mode (M3): validate the incoming token including audience, exchange it for a midPoint token, never forward it.
+  result or log line) and `RemoteModeTest` (acts with the exchanged token in remote mode). Add real-midPoint cases to
+  a `*MidpointIT` (see `UserToolsMidpointIT`); `*StdioIT` tests cover the packaged jar over stdio.
+- `ToolCalls` hands a tool a `Supplier<MidpointClient>`: check every argument first, then call `get()`. In remote mode
+  `get()` exchanges the caller's token at the identity provider (once per call); never forward the caller's token.

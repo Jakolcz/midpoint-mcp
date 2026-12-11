@@ -1,0 +1,123 @@
+{
+  "realm": "midpoint",
+  "displayName": "midpoint-mcp dev (public dummy secrets, never expose)",
+  "enabled": true,
+  "sslRequired": "none",
+  "accessTokenLifespan": 300,
+  "clients": [
+    {
+      "clientId": "midpoint-mcp",
+      "name": "midpoint-mcp server: validates user tokens, exchanges them for midPoint tokens",
+      "enabled": true,
+      "fullScopeAllowed": false,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "Mkr.Kc.Client1",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "attributes": {
+        "standard.token.exchange.enabled": "true"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience midpoint",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "midpoint",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "midpoint",
+      "name": "midPoint REST: audience of exchanged tokens; logs nobody in",
+      "enabled": true,
+      "fullScopeAllowed": false,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false
+    },
+    {
+      "clientId": "mcp-test",
+      "name": "Stands in for an MCP client in tests: password grant, tokens for the MCP server",
+      "enabled": true,
+      "fullScopeAllowed": false,
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "protocolMappers": [
+        {
+          "name": "audience midpoint-mcp",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "midpoint-mcp",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        },
+        {
+          "name": "audience MCP URL",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "http://localhost:8081/mcp",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "other-app",
+      "name": "Another application in the same realm: its tokens must not work with the MCP server",
+      "enabled": true,
+      "fullScopeAllowed": false,
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true
+    }
+  ],
+  "users": [
+    {
+      "username": "mcp.reader",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Alice",
+      "lastName": "Reader",
+      "email": "alice.reader@example.com",
+      "credentials": [{ "type": "password", "value": "McpDev.2026", "temporary": false }]
+    },
+    {
+      "username": "mcp.self",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Bob",
+      "lastName": "Self",
+      "email": "bob.self@example.com",
+      "credentials": [{ "type": "password", "value": "McpDev.2026", "temporary": false }]
+    },
+    {
+      "username": "kc.only",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Kim",
+      "lastName": "Only",
+      "email": "kc.only@example.com",
+      "credentials": [{ "type": "password", "value": "McpDev.2026", "temporary": false }]
+    }
+  ]
+}

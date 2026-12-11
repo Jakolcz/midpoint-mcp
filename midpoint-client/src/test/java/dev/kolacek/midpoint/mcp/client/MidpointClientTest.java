@@ -172,6 +172,43 @@ class MidpointClientTest {
     }
 
     @Test
+    void aBearerClientSendsOnlyItsTokenAndSharesTheConnections() {
+        midpoint.respondWithFixture("self", "4.11", "self.json");
+        String token = "eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJ4In0.c2ln-_~+/==";
+
+        try (var asUser = client.withBearerToken(token)) {
+            assertEquals("mcp.reader", asUser.self().name());
+        }
+        // Closing a bearer client must leave the shared connections open, for the next one and the original.
+        assertEquals("mcp.reader", client.withBearerToken(token).self().name());
+        assertEquals("mcp.reader", client.self().name());
+
+        var requests = midpoint.requests();
+        assertEquals(List.of("Bearer " + token), requests.get(0).headers().get("Authorization"));
+        assertEquals(List.of("Bearer " + token), requests.get(1).headers().get("Authorization"));
+        assertTrue(requests.get(2).headers().getFirst("Authorization").startsWith("Basic "));
+    }
+
+    @Test
+    void aClientWithoutAUserCallsMidpointOnlyWithAToken() {
+        try (var noUser = new MidpointClient(new MidpointConfig(midpoint.baseUrl(), null, null, null))) {
+            assertThrows(IllegalStateException.class, noUser::self);
+            assertTrue(midpoint.requests().isEmpty());
+
+            midpoint.respondWithFixture("self", "4.11", "self.json");
+            assertEquals("mcp.reader", noUser.withBearerToken("abc").self().name());
+            assertEquals("Bearer abc", midpoint.requests().getFirst().headers().getFirst("Authorization"));
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "secret token", "secret\r\nX-Injected: 1", "secret,more", "=secret", "sec=ret"})
+    void withBearerTokenRejectsWhatIsNotABearerTokenWithoutEchoingIt(String token) {
+        var e = assertThrows(IllegalArgumentException.class, () -> client.withBearerToken(token));
+        assertFalse(e.getMessage().contains("secret"), e.getMessage());
+    }
+
+    @Test
     void anUnreachableMidpointIsReportedAsSuch() {
         var gone = new FakeMidpoint();
         gone.close();
