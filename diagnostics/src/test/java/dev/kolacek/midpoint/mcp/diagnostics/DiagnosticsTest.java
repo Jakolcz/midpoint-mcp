@@ -300,6 +300,27 @@ class DiagnosticsTest {
     }
 
     @Test
+    void missingStatusesAreNotFailuresAndBreakNothing() {
+        // A record without a status, a failed record whose change has no result, a finished pending operation without
+        // a result: midPoint may leave any of these out.
+        json("users/u1", """
+                {"user": {"oid": "u1", "name": "x", "linkRef": {"oid": "s1"}, "operationExecution": [
+                  {"timestamp": "2026-12-01T10:00:00Z", "message": "no status"},
+                  {"timestamp": "2026-12-02T10:00:00Z", "status": "fatal_error", "message": "Something unseen",
+                   "operation": [{"resourceOid": "r1", "objectName": "uid=x"},
+                     {"resourceOid": "r2", "executionResult": {"status": "success"}}]}]}}""");
+        json("shadows/s1", """
+                {"shadow": {"oid": "s1", "resourceRef": {"oid": "r2"},
+                  "pendingOperation": {"type": "retry", "executionStatus": "completed"},
+                  "operationExecution": {"timestamp": "2026-12-03T10:00:00Z", "message": "no status either"}}}""");
+
+        Finding finding = only(diagnostics.explain("u1", null).findings());
+
+        assertEquals("r1", finding.resource().oid());
+        assertEquals(Category.UNKNOWN, finding.category());
+    }
+
+    @Test
     void recentFailuresLeavesOutUsersWhoseFailuresAreUnreadable() {
         serve("4.11");
         midpoint.respond("shadows/" + linkOf("4.11", "user-badcreds.json"), 403, "text/html", new byte[0]);

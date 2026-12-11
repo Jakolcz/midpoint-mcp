@@ -200,6 +200,19 @@ class ProvisioningToolsTest {
         }
     }
 
+    @Test
+    void anEmptyFirstPageWithMorePagesIsNotTakenForTheMissing48Authorization() {
+        serve("4.11");
+        // ldap.badcreds, first by name, failed only on a shadow this user may not read: page 1 of 1 user is empty.
+        midpoint.respond("shadows/" + linkOf("4.11", "user-badcreds.json"), 403, "text/html", new byte[0]);
+
+        call("list_provisioning_errors", Map.of("limit", 1), response -> {
+            JsonObject result = ok(response);
+            assertEquals(new JsonArray(), result.getJsonArray("users"));
+            assertTrue(result.getBoolean("hasMore"));
+        });
+    }
+
     @ParameterizedTest
     @CsvSource({
         "4.8, duplicate, account_already_exists",
@@ -376,6 +389,27 @@ class ProvisioningToolsTest {
         for (String tool : List.of("get_user_access", "list_user_accounts", "explain_provisioning_failure")) {
             call(tool, Map.of("userOid", "u1"), response -> ok(response));
         }
+        // Neither reference names a target, so the assignment can't count as applied.
+        call("get_user_access", Map.of("userOid", "u1"), response -> {
+            JsonObject item = ok(response).getJsonArray("access").getJsonObject(0);
+            assertTrue(item.getBoolean("direct"));
+            assertFalse(item.getBoolean("effective"));
+        });
+    }
+
+    @Test
+    void aFinishedPendingOperationWithoutAResultBreaksNothing() {
+        json("users/u1", """
+                {"user": {"oid": "u1", "name": "x", "linkRef": {"oid": "s1"}}}""");
+        json("shadows/s1", """
+                {"shadow": {"oid": "s1", "pendingOperation": {"type": "retry", "executionStatus": "completed"}}}""");
+
+        call(
+                "list_user_accounts",
+                Map.of("userOid", "u1"),
+                response -> assertEquals(
+                        new JsonArray(),
+                        ok(response).getJsonArray("accounts").getJsonObject(0).getJsonArray("pendingOperations")));
     }
 
     @Test
@@ -544,6 +578,13 @@ class ProvisioningToolsTest {
 
     private void json(String path, String body) {
         midpoint.respond(path, 200, "application/json", body.getBytes(UTF_8));
+    }
+
+    private static String linkOf(String version, String userFixture) {
+        return new JsonObject(new String(FakeMidpoint.fixture(version, userFixture), UTF_8))
+                .getJsonObject("user")
+                .getJsonObject("linkRef")
+                .getString("oid");
     }
 
     /** Answers every request the provisioning tools make with the fixtures of one midPoint version. */

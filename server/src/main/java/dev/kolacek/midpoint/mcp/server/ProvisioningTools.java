@@ -407,7 +407,11 @@ public class ProvisioningTools {
                     FailurePage page = new Diagnostics(client).recentFailures(since, offset, limit);
                     // midPoint 4.8 silently returns nobody for this search without #search (docs/midpoint-notes.md):
                     // say so rather than report no errors.
-                    if (offset == 0 && page.users().isEmpty() && client.anyUserWithOwnFailures(since)) {
+                    // With more pages, an empty first page can also mean its users' failures were all unreadable.
+                    if (offset == 0
+                            && page.users().isEmpty()
+                            && !page.hasMore()
+                            && client.anyUserWithOwnFailures(since)) {
                         throw new ToolCallException("midPoint returned no users, yet some have failed operations: on"
                                 + " midPoint 4.8 the midPoint user also needs the authorization"
                                 + " http://midpoint.evolveum.com/xml/ns/public/security/authorization-model-3#search"
@@ -472,7 +476,10 @@ public class ProvisioningTools {
         // with several relations (member and manager of an org), so they pair by OID and relation.
         record Key(String oid, String relation) {}
         Set<Key> members = new HashSet<>();
-        user.memberships().forEach(m -> members.add(new Key(m.oid(), relation(m))));
+        // A reference without an OID names no target, so it pairs with nothing.
+        user.memberships().stream()
+                .filter(m -> m.oid() != null)
+                .forEach(m -> members.add(new Key(m.oid(), relation(m))));
         Set<Key> direct = new HashSet<>();
         List<AccessItem> items = new ArrayList<>();
         for (Assignment assignment : user.assignments()) {
@@ -551,8 +558,8 @@ public class ProvisioningTools {
                 Untrusted.cap(shadow.lifecycleState()),
                 Untrusted.cap(shadow.situation()),
                 shadow.pendingOperations().stream()
-                        .filter(p ->
-                                !"completed".equals(p.executionStatus()) || FAILED_RESULTS.contains(p.resultStatus()))
+                        .filter(p -> !"completed".equals(p.executionStatus())
+                                || (p.resultStatus() != null && FAILED_RESULTS.contains(p.resultStatus())))
                         .limit(MAX_EVIDENCE)
                         .map(p -> new PendingOperation(
                                 Untrusted.cap(p.type()),

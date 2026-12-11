@@ -297,4 +297,11 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1â€
   responses in bash instead of piping into `head`/`grep -q` (SIGPIPE under pipefail). New tests for each fix; a
   mutation (classifying from all facts) fails the newest-failure test. `./mvnw verify` passes; the real-midPoint tests
   run on the PR's nightly (Docker Desktop is stopped on the dev machine).
+- 2026-12-11: Review fixes pushed (`93100da`): all 9 checks green again, including the nightly with the changed seed
+  script on 4.8, 4.10 and 4.11. Second review round: 4 comments, all valid and handled. Shadow reads shut the pool down
+  with `shutdownNow()` so a failed read doesn't wait for the queued ones, and an `Error` from a read is rethrown as is.
+  Status lookups are null-safe (`Diagnostics.in`; `Set.of(...).contains(null)` throws). A reference without an OID
+  can't pair with another one in `get_user_access`. The 4.8 guard in `list_provisioning_errors` also requires that
+  there is no further page, since an empty first page can now mean its users' failures were unreadable. Tests for
+  each except the shutdown (timing); mutations of the guard and of the null-safe lookup each fail their test.
 

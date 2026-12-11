@@ -77,6 +77,6 @@ final class Rules {
 
     private static Predicate<Evidence> is(String field, String... values) {
         Set<String> accepted = Set.of(values);
-        return e -> e.field().equals(field) && accepted.contains(e.value());
+        return e -> e.field().equals(field) && Diagnostics.in(accepted, e.value());
     }
 }

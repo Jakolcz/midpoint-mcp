@@ -73,7 +73,7 @@ public final class Diagnostics {
         for (Shadow shadow : readableShadows(user.links()).values()) {
             List<OperationRecord> records = failed(shadow.operations(), SHADOW_FAILED, null);
             List<Shadow.PendingOperation> pending = shadow.pendingOperations().stream()
-                    .filter(p -> !"completed".equals(p.executionStatus()) || FAILED.contains(p.resultStatus()))
+                    .filter(p -> !"completed".equals(p.executionStatus()) || in(FAILED, p.resultStatus()))
                     .toList();
             if (records.isEmpty() && pending.isEmpty()) {
                 continue;
@@ -146,8 +146,9 @@ public final class Diagnostics {
         if (oids.isEmpty()) {
             return shadows;
         }
-        try (var reads =
-                Executors.newFixedThreadPool(PARALLEL_READS, Thread.ofVirtual().factory())) {
+        var reads =
+                Executors.newFixedThreadPool(PARALLEL_READS, Thread.ofVirtual().factory());
+        try {
             List<Future<Shadow>> pending = oids.stream()
                     .map(oid -> reads.submit(() -> readableShadow(oid)))
                     .toList();
@@ -157,6 +158,10 @@ public final class Diagnostics {
                     shadows.put(oids.get(i), shadow);
                 }
             }
+        } finally {
+            // All reads are done unless one failed: then drop the queued ones rather than wait for them (close()
+            // would).
+            reads.shutdownNow();
         }
         return shadows;
     }
@@ -177,10 +182,11 @@ public final class Diagnostics {
         try {
             return future.get();
         } catch (ExecutionException e) {
-            if (e.getCause() instanceof RuntimeException failure) {
-                throw failure;
+            switch (e.getCause()) {
+                case RuntimeException failure -> throw failure;
+                case Error error -> throw error;
+                default -> throw new IllegalStateException(e.getCause());
             }
-            throw new IllegalStateException(e.getCause());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new IllegalStateException("Interrupted reading shadows", e);
@@ -200,7 +206,7 @@ public final class Diagnostics {
 
     private static List<OperationRecord> failed(List<OperationRecord> records, Set<String> statuses, Instant since) {
         return records.stream()
-                .filter(r -> statuses.contains(r.status()))
+                .filter(r -> in(statuses, r.status()))
                 .filter(r ->
                         since == null || (r.timestamp() != null && r.timestamp().isAfter(since)))
                 .toList();
@@ -210,9 +216,14 @@ public final class Diagnostics {
     private static ObjectRef resourceOf(OperationRecord record) {
         return record.changes().stream()
                 .filter(c -> c.resourceOid() != null)
-                .min(Comparator.comparing(c -> !SHADOW_FAILED.contains(c.status())))
+                .min(Comparator.comparing(c -> !in(SHADOW_FAILED, c.status())))
                 .map(c -> new ObjectRef(c.resourceOid(), "ResourceType", null, c.resourceName()))
                 .orElse(null);
+    }
+
+    /** midPoint may leave a status out; {@code Set.of(...).contains(null)} would throw. */
+    static boolean in(Set<String> statuses, String status) {
+        return status != null && statuses.contains(status);
     }
 
     /** {@code ref}, or {@code null} if it names no object. */
