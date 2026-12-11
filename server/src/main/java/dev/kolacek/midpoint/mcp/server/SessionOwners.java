@@ -25,9 +25,9 @@ class SessionOwners {
 
     static final String SESSION_HEADER = "Mcp-Session-Id";
 
-    private record Owner(String user, long lastSeenNanos) {}
+    record Owner(String user, long lastSeenNanos) {}
 
-    private final Map<String, Owner> owners = new ConcurrentHashMap<>();
+    final Map<String, Owner> owners = new ConcurrentHashMap<>();
 
     // The extension closes idle sessions after this; owners of older sessions are forgotten after it too.
     @ConfigProperty(name = "quarkus.mcp.server.connection-idle-timeout", defaultValue = "30m")
@@ -54,8 +54,8 @@ class SessionOwners {
     }
 
     private void check(RoutingContext ctx) {
-        String user = user(ctx);
-        if (user == null) { // unreachable while /mcp requires a token
+        String user = owner(ctx.user() instanceof QuarkusHttpUser http ? http.getSecurityIdentity() : null);
+        if (user == null) { // unreachable while /mcp requires a token with a subject
             ctx.response().setStatusCode(401).end();
             return;
         }
@@ -72,19 +72,22 @@ class SessionOwners {
             ctx.next();
             return;
         }
-        Owner owner = owners.get(session);
+        // Refresh only a session that is still there: a plain put could bring back one a concurrent DELETE just
+        // removed.
+        long now = System.nanoTime();
+        Owner owner = owners.computeIfPresent(
+                session, (id, current) -> current.user().equals(user) ? new Owner(user, now) : current);
         if (owner == null || !owner.user().equals(user)) {
             ctx.response().setStatusCode(404).end();
             return;
         }
-        owners.put(session, new Owner(user, System.nanoTime()));
-        if (ctx.request().method() == HttpMethod.DELETE) {
-            ctx.addEndHandler(ignored -> {
-                if (ctx.response().getStatusCode() / 100 == 2) {
-                    owners.remove(session);
-                }
-            });
-        }
+        // Forget the session before the client hears that it ended (DELETE) or that the extension no longer knows it.
+        ctx.addHeadersEndHandler(ignored -> {
+            int status = ctx.response().getStatusCode();
+            if (status == 404 || (ctx.request().method() == HttpMethod.DELETE && status / 100 == 2)) {
+                owners.remove(session);
+            }
+        });
         ctx.next();
     }
 
@@ -95,14 +98,22 @@ class SessionOwners {
         }
     }
 
-    /** The token's issuer and subject, or the principal name for a token that is no JWT; {@code null} if anonymous. */
-    private static String user(RoutingContext ctx) {
-        SecurityIdentity identity = ctx.user() instanceof QuarkusHttpUser user ? user.getSecurityIdentity() : null;
+    /**
+     * Who owns what this identity opens: a JWT's issuer and subject, or the principal name of a token that is no JWT.
+     * {@code null}, so the request fails, when that is missing or blank: an empty key would be shared by everyone.
+     */
+    static String owner(SecurityIdentity identity) {
         if (identity == null || identity.isAnonymous()) {
             return null;
         }
-        return identity.getPrincipal() instanceof JsonWebToken jwt && jwt.getSubject() != null
-                ? jwt.getIssuer() + "\n" + jwt.getSubject()
-                : identity.getPrincipal().getName();
+        if (identity.getPrincipal() instanceof JsonWebToken jwt) {
+            return blank(jwt.getIssuer()) || blank(jwt.getSubject()) ? null : jwt.getIssuer() + "\n" + jwt.getSubject();
+        }
+        String name = identity.getPrincipal().getName();
+        return blank(name) ? null : name;
+    }
+
+    private static boolean blank(String value) {
+        return value == null || value.isBlank();
     }
 }

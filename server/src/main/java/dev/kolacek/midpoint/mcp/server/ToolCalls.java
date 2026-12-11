@@ -35,10 +35,11 @@ class ToolCalls {
 
     /**
      * @param tool the tool name, for the audit line
-     * @param call the work; may throw {@link ToolCallException} for arguments it rejects
+     * @param call the work; checks its arguments (throwing {@link ToolCallException} for those it rejects) before it
+     *     takes the midPoint client from the supplier, because in remote mode that calls the identity provider
      * @param target the OID the call was about, for the audit line, or {@code -}
      */
-    <T> T run(String tool, Function<MidpointClient, T> call, Function<T, String> target) {
+    <T> T run(String tool, Function<Supplier<MidpointClient>, T> call, Function<T, String> target) {
         return audited(tool, audit -> {
             T result = call.apply(client());
             audit.target = target.apply(result);
@@ -48,22 +49,26 @@ class ToolCalls {
 
     /**
      * Runs a call about one object: {@code target} checks and returns its OID (or throws {@link ToolCallException}),
-     * and the audit line names it from then on, also when midPoint refuses the call.
+     * and the audit line names it from then on, also when midPoint or the identity provider refuses the call. Like
+     * {@link #run}, {@code call} checks its other arguments before it takes the client.
      */
-    <T> T runFor(String tool, Supplier<String> target, BiFunction<MidpointClient, String, T> call) {
+    <T> T runFor(String tool, Supplier<String> target, BiFunction<Supplier<MidpointClient>, String, T> call) {
         return audited(tool, audit -> {
-            MidpointClient client = client();
+            Supplier<MidpointClient> client = client();
             String oid = target.get();
             audit.target = oid;
             return call.apply(client, oid);
         });
     }
 
-    /** The local user's client, or in remote mode one that acts as the caller. */
-    private MidpointClient client() {
+    /**
+     * The local user's client, or in remote mode one that acts as the caller. Settings and the caller's token are
+     * checked now; the token exchange waits for the first {@code get()}, and happens once per call.
+     */
+    private Supplier<MidpointClient> client() {
         MidpointClient client = midpoint.client();
         if (!MidpointConnection.remote()) {
-            return client;
+            return () -> client;
         }
         // Unreachable while /mcp requires a token, but a call must never go out without one.
         AccessTokenCredential token =
@@ -71,12 +76,23 @@ class ToolCalls {
         if (token == null) {
             throw new ToolCallException("Not logged in: remote mode needs an access token.");
         }
-        String midpointToken = exchange.forMidpoint(token.getToken());
-        try {
-            return client.withBearerToken(midpointToken);
-        } catch (IllegalArgumentException e) {
-            throw new TokenExchange.Failed(); // the provider answered with something that is no bearer token
-        }
+        String callerToken = token.getToken();
+        return new Supplier<>() {
+            private MidpointClient asCaller;
+
+            @Override
+            public synchronized MidpointClient get() {
+                if (asCaller == null) {
+                    String midpointToken = exchange.forMidpoint(callerToken);
+                    try {
+                        asCaller = client.withBearerToken(midpointToken);
+                    } catch (IllegalArgumentException e) {
+                        throw new TokenExchange.Failed(); // the provider answered with something that is no token
+                    }
+                }
+                return asCaller;
+            }
+        };
     }
 
     /** Who the call is for, for the audit line: the local midPoint user, or the token's principal name in remote mode. */

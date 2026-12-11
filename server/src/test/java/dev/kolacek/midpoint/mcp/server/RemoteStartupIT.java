@@ -69,10 +69,12 @@ class RemoteStartupIT {
 
     @Test
     void namesTheMissingSettings() throws Exception {
-        var result = start(settings("MCP_PUBLIC_URL", "OIDC_CLIENT_SECRET"));
+        var result = start(settings("MCP_PUBLIC_URL", "OIDC_CLIENT_SECRET", "MIDPOINT_URL"));
 
         assertNotEquals(0, result.exitCode(), result.output());
-        assertTrue(result.output().contains("Remote mode needs MCP_PUBLIC_URL, OIDC_CLIENT_SECRET."), result.output());
+        assertTrue(
+                result.output().contains("Remote mode needs MCP_PUBLIC_URL, MIDPOINT_URL, OIDC_CLIENT_SECRET."),
+                result.output());
     }
 
     @Test
@@ -92,5 +94,25 @@ class RemoteStartupIT {
         // quarkus-oidc's own check, which runs first and names its property.
         assertNotEquals(0, result.exitCode(), result.output());
         assertTrue(result.output().contains("auth-server-url"), result.output());
+    }
+
+    @Test
+    void refusesAMidpointUrlTheClientWouldRefuse() throws Exception {
+        var env = settings();
+        env.put("MIDPOINT_URL", "http://idm.example.com/midpoint");
+        var result = start(env);
+
+        assertNotEquals(0, result.exitCode(), result.output());
+        assertTrue(result.output().contains("midPoint URL must use https"), result.output());
+    }
+
+    @Test
+    void refusesAnIdentityProviderReachedInCleartext() throws Exception {
+        var env = settings();
+        env.put("OIDC_ISSUER_URL", "http://idp.invalid/realms/none");
+        var result = start(env);
+
+        assertNotEquals(0, result.exitCode(), result.output());
+        assertTrue(result.output().contains("OIDC_ISSUER_URL must use https"), result.output());
     }
 }

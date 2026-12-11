@@ -359,4 +359,71 @@ class RemoteModeTest {
         assertTrue(idp.findAll(postRequestedFor(urlEqualTo("/auth/realms/quarkus/token")))
                 .isEmpty());
     }
+
+    @Test
+    void aTokenWithoutASubjectIs401() throws Exception {
+        String noSubject = Jwt.preferredUserName("mcp.reader")
+                .issuer(ISSUER)
+                .audience(PUBLIC_URL)
+                .expiresAt(Instant.now().plusSeconds(300))
+                .jws()
+                .keyId("1")
+                .sign("privateKey.jwk");
+
+        assertEquals(401, initialize(noSubject).statusCode());
+    }
+
+    @Test
+    void argumentsAreCheckedBeforeTheIdentityProviderIsAsked() {
+        String token = token("mcp.reader");
+        exchanges(idp, token, "midpoint-token-for-reader");
+        Map<String, Map<String, Object>> rejected = Map.of(
+                "find_user", Map.of("query", " "),
+                "get_user_access", Map.of("userOid", "x y"),
+                "list_user_accounts", Map.of("userOid", P + "107", "limit", 0),
+                "list_provisioning_errors", Map.of("days", 0),
+                "explain_provisioning_failure", Map.of("userOid", P + "107", "resourceOid", "a b"));
+        try (var client =
+                McpAssured.newStreamableClient().setBearerToken(token).build().connect()) {
+            var calls = client.when();
+            rejected.forEach((tool, args) -> calls.toolsCall(tool, args, response -> assertTrue(response.isError())));
+            calls.thenAssertResults();
+        }
+
+        assertTrue(idp.findAll(postRequestedFor(urlEqualTo("/auth/realms/quarkus/token")))
+                .isEmpty());
+        assertTrue(midpoint.requests().isEmpty());
+    }
+
+    @Test
+    void aFailedExchangeStillNamesTheTargetInTheAuditLine() {
+        String token = token("mcp.reader"); // no exchange stub: the provider answers 404
+        List<String> lines = new ArrayList<>();
+        Handler capture = new Handler() {
+            @Override
+            public void publish(LogRecord record) {
+                lines.add(((ExtLogRecord) record).getFormattedMessage());
+            }
+
+            @Override
+            public void flush() {}
+
+            @Override
+            public void close() {}
+        };
+        Logger audit = Logger.getLogger(ToolCalls.AUDIT_CATEGORY);
+        audit.addHandler(capture);
+        try (var client =
+                McpAssured.newStreamableClient().setBearerToken(token).build().connect()) {
+            client.when()
+                    .toolsCall(
+                            "get_user_access", Map.of("userOid", P + "107"), response -> assertTrue(response.isError()))
+                    .thenAssertResults();
+        } finally {
+            audit.removeHandler(capture);
+        }
+
+        assertEquals(1, lines.size(), lines.toString());
+        assertTrue(lines.getFirst().contains("target=" + P + "107 outcome=exchange-failed"), lines.getFirst());
+    }
 }

@@ -25,6 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -61,6 +62,7 @@ class RemoteModeMidpointIT {
     static void start() throws Exception {
         String java = Path.of(System.getProperty("java.home"), "bin", "java").toString();
         log = File.createTempFile("remote-mode-it", ".log");
+        log.deleteOnExit();
         var builder = new ProcessBuilder(
                         java,
                         "-Dquarkus.profile=remote",
@@ -97,7 +99,9 @@ class RemoteModeMidpointIT {
     static void stop() throws Exception {
         if (server != null) {
             server.destroy();
-            server.waitFor();
+            if (!server.waitFor(10, TimeUnit.SECONDS)) {
+                server.destroyForcibly();
+            }
         }
     }
 
@@ -237,10 +241,20 @@ class RemoteModeMidpointIT {
         assertEquals(new JsonArray().add(REALM), body.getJsonArray("authorization_servers"));
     }
 
-    /** No token, client secret or seeded secret gets into a result or the server's log. */
+    /**
+     * No token, client secret or seeded secret gets into a result or the server's log, also when midPoint refuses the
+     * exchanged token of a user it doesn't know ({@code kc.only} exists in Keycloak only).
+     */
     @Test
     void noTokenOrSecretLeaves() throws Exception {
         List<String> output = new ArrayList<>();
+        try (var unknown = connect("kc.only", "2025-11-25")) {
+            ToolResponse refused = call(unknown, "whoami", Map.of());
+            assertTrue(refused.isError());
+            String text = refused.firstContent().asText().text();
+            assertTrue(text.contains("HTTP 401") && text.contains("OIDC module"), text);
+            output.add(text);
+        }
         try (var reader = connect("mcp.reader", "2025-11-25")) {
             for (var response : List.of(
                     call(reader, "whoami", Map.of()),
@@ -256,6 +270,7 @@ class RemoteModeMidpointIT {
 
         assertTrue(everything.contains("invalidCredentials"), "the calls reached the failure data");
         assertTrue(everything.contains("tool=explain_provisioning_failure user=mcp.reader"), "the log was read");
+        assertTrue(everything.contains("tool=whoami user=kc.only target=- outcome=midpoint-unauthorized"), "kc.only");
         // Every JWT starts with a base64url JSON header, "eyJ".
         assertFalse(everything.contains("eyJ"), "a token got out");
         for (String marker : SecretLeakTest.MARKERS) {

@@ -43,7 +43,8 @@ public record MidpointConfig(URI baseUrl, String username, String password, Path
         baseUrl = URI.create(baseUrl.toString().replaceAll("/+$", ""));
     }
 
-    private static boolean isLoopback(String host) {
+    /** Whether {@code host} is this machine: {@code localhost} or a loopback IP literal, without a DNS lookup. */
+    public static boolean isLoopback(String host) {
         if (host.equalsIgnoreCase("localhost")) {
             return true;
         }

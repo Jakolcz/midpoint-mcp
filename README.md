@@ -108,14 +108,22 @@ java -Dquarkus.profile=remote -jar server/target/quarkus-app/quarkus-run.jar
 ```
 
 The server listens with plain HTTP on port 8080 on all interfaces: put it behind a reverse proxy that terminates TLS,
-and set `MCP_PUBLIC_URL` to the URL clients use. It refuses to start when a setting is missing, or when
+and set `MCP_PUBLIC_URL` to the URL clients use. It refuses to start when a setting is missing or unusable, or when
 `MIDPOINT_USERNAME` or `MIDPOINT_PASSWORD` is set. All settings are under [Configuration](#configuration).
+
+Behind the proxy (not tested yet): the metadata URL in a 401 is built from the request's `Host` header, not from
+`MCP_PUBLIC_URL`, so let the proxy pass the public host on, or set `quarkus.http.proxy.proxy-address-forwarding=true`,
+`quarkus.http.proxy.allow-x-forwarded=true`, `quarkus.http.proxy.enable-forwarded-host=true` and
+`quarkus.http.proxy.trusted-proxies` to the proxy's address. The metadata path follows the path of `MCP_PUBLIC_URL`:
+for `https://example.com/idm/mcp` it is `/.well-known/oauth-protected-resource/idm/mcp`, which the proxy must route to
+the server unchanged.
 
 What it needs:
 
-- **Identity provider:** OIDC with RFC 8693 token exchange and JWT access tokens. A confidential client for this
-  server (`OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`) that may exchange tokens. Users' tokens for this server must carry
-  `MCP_PUBLIC_URL` in their audience (`aud`), plus whatever the provider needs to allow the exchange.
+- **Identity provider:** OIDC with RFC 8693 token exchange and JWT access tokens that carry a subject (`sub`). A
+  confidential client for this server (`OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`) that may exchange tokens. Users'
+  tokens for this server must carry `MCP_PUBLIC_URL` in their audience (`aud`), plus whatever the provider needs to
+  allow the exchange.
 - **midPoint:** the `oidc` authentication module in the REST sequence, trusting the identity provider and naming the
   claim that holds the midPoint username; see
   [`060-security-policy.xml`](dev/midpoint/post-initial-objects/060-security-policy.xml). Give it the same `order` as
@@ -193,8 +201,8 @@ The Keycloak admin console is at `http://localhost:8180`, as `admin` with passwo
 | `MIDPOINT_CA_FILE` | both | PEM file with CA certificates to trust in addition to Java's default ones, for a midPoint certificate from an internal CA. Optional. |
 | `MIDPOINT_USERNAME` | local | Your midPoint username. The server sees exactly what this user may see. |
 | `MIDPOINT_PASSWORD` | local | That user's password (HTTP Basic authentication). |
-| `MCP_PUBLIC_URL` | remote | The URL MCP clients use for this server, e.g. `https://mcp.example.com/mcp`. Users' tokens must carry it as their audience. |
-| `OIDC_ISSUER_URL` | remote | The identity provider's issuer URL; for Keycloak the realm URL, e.g. `https://sso.example.com/realms/example`. |
+| `MCP_PUBLIC_URL` | remote | The URL MCP clients use for this server, e.g. `https://mcp.example.com/mcp`: lowercase scheme, no user info, fragment, commas or `*`. Users' tokens must carry it as their audience. |
+| `OIDC_ISSUER_URL` | remote | The identity provider's issuer URL; for Keycloak the realm URL, e.g. `https://sso.example.com/realms/example`. Must be `https` unless the identity provider runs on the same machine. |
 | `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | remote | This server's confidential client at the identity provider, used for the token exchange. |
 | `MIDPOINT_TOKEN_AUDIENCE` | remote | The `audience` to ask for in the exchange, e.g. `midpoint`. Optional when the provider gives exchanged tokens midPoint's audience anyway. |
 | `quarkus.profile` | | Unset: local mode. `remote`: remote mode, HTTP on and stdio off. |

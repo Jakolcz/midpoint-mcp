@@ -271,3 +271,19 @@ Approved by the owner on 2026-12-11 with the recommended option for each of D1â€
   user, supported clients and the security model. CHANGELOG, and CLAUDE.md's commands (rule 2 changed in task 3).
   `docs/midpoint-notes.md` was written in task 1. Links and anchors of the edited docs resolve; code unchanged since
   task 6's `./mvnw verify`. Not done: trying a real MCP client (see open questions).
+- 2026-12-11: PR #8 opened; all 9 checks green (CI, CodeQL, dependency review, actionlint, nightly on 4.8, 4.10 and
+  4.11). The owner's review left 7 inline comments, all valid and all handled. `ToolCalls` hands tools a
+  `Supplier<MidpointClient>` that exchanges the token on the first `get()`, which tools call after checking their
+  arguments: bad arguments no longer cost an identity-provider round trip, and a failed exchange logs the checked
+  target OID. `SessionOwners`: tokens must carry `sub` (`quarkus.oidc.token.subject-required`), and a JWT without a
+  non-blank issuer and subject or a principal without a name owns nothing (fails closed); owners are refreshed only
+  with `computeIfPresent`, so a concurrent request can't bring back a deleted session, and an entry is dropped before
+  the response goes out when the session's DELETE succeeds or the extension answers 404. `RemoteSettings` also
+  requires `MIDPOINT_URL` and builds the midPoint client at startup (a bad URL or CA file stops the server), refuses an
+  `OIDC_ISSUER_URL` that is plain HTTP to another machine (`MidpointConfig.isLoopback` is public now), and checks
+  `MCP_PUBLIC_URL` in the form quarkus-oidc reads it (unstripped, lowercase scheme, no user info, commas or `*`).
+  README: the 401's metadata URL follows the request's `Host` behind a reverse proxy (untested), and tokens need
+  `sub`. `RemoteModeMidpointIT` bounds the server's shutdown, deletes its log and covers `kc.only` (midPoint's 401,
+  inside the leak scan). New tests: `RemoteSettingsTest`, `SessionOwnersTest`, three in `RemoteModeTest`, the
+  lifecycle in `SessionBindingTest`, three refusals in `RemoteStartupIT`; mutations (exchanging eagerly, dropping the
+  404 clean-up) each fail theirs. `./mvnw verify` passes.

@@ -1,7 +1,10 @@
 package dev.kolacek.midpoint.mcp.server;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.quarkus.arc.ClientProxy;
 import io.quarkus.test.common.ResourceArg;
 import io.quarkus.test.common.WithTestResource;
 import io.quarkus.test.common.http.TestHTTPResource;
@@ -9,6 +12,7 @@ import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.junit.TestProfile;
 import io.quarkus.test.oidc.server.OidcWiremockTestResource;
 import io.vertx.core.json.JsonObject;
+import jakarta.inject.Inject;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -32,6 +36,9 @@ class SessionBindingTest {
             .put("id", 2)
             .put("method", "ping")
             .encode();
+
+    @Inject
+    SessionOwners sessionOwners;
 
     @TestHTTPResource("/mcp")
     URI mcp;
@@ -100,7 +107,10 @@ class SessionBindingTest {
 
         // The owner's session survived all three.
         assertEquals(200, send("POST", mcp, reader, session, PING).statusCode());
+        var owners = ClientProxy.unwrap(sessionOwners).owners;
+        assertTrue(owners.containsKey(session));
         var deleted = send("DELETE", mcp, reader, session, null);
+        assertFalse(owners.containsKey(session), "the owner's DELETE forgets the session");
         assertEquals(2, deleted.statusCode() / 100, "status " + deleted.statusCode());
         assertEquals(404, send("POST", mcp, reader, session, PING).statusCode());
     }
@@ -133,5 +143,18 @@ class SessionBindingTest {
                 404,
                 send("POST", mcp.resolve("/mcp/messages/abc"), token, null, PING)
                         .statusCode());
+    }
+
+    @Test
+    void anEntryTheExtensionNoLongerKnowsIsForgottenOn404() throws Exception {
+        // As if the extension had closed an idle session that SessionOwners still remembers.
+        var owners = ClientProxy.unwrap(sessionOwners).owners;
+        owners.put("Z2hvc3Q", new SessionOwners.Owner(RemoteModeTest.ISSUER + "\nsub-mcp.reader", System.nanoTime()));
+
+        assertEquals(
+                404,
+                send("POST", mcp, RemoteModeTest.token("mcp.reader"), "Z2hvc3Q", PING)
+                        .statusCode());
+        assertFalse(owners.containsKey("Z2hvc3Q"));
     }
 }

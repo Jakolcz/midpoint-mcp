@@ -22,4 +22,5 @@ paths:
   and the recorded fixtures (see `UserToolsTest`). Add every new midPoint tool to `SecretLeakTest` (no secret in any
   result or log line) and `RemoteModeTest` (acts with the exchanged token in remote mode). Add real-midPoint cases to
   a `*MidpointIT` (see `UserToolsMidpointIT`); `*StdioIT` tests cover the packaged jar over stdio.
-- Remote mode: `ToolCalls` hands tools a client acting with the caller's exchanged token; never forward the caller's.
+- `ToolCalls` hands a tool a `Supplier<MidpointClient>`: check every argument first, then call `get()`. In remote mode
+  `get()` exchanges the caller's token at the identity provider (once per call); never forward the caller's token.
