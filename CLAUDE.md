@@ -16,11 +16,11 @@ JDK 25 must be `JAVA_HOME` and the `java` on `PATH`. On Windows use `mvnw.cmd` i
 | Unit and MCP-over-HTTP tests only | `./mvnw test` |
 | Fix formatting (palantir-java-format) | `./mvnw spotless:apply` |
 | Run local mode (stdio; waits for MCP messages) | `java -jar server/target/quarkus-app/quarkus-run.jar` |
-| Run remote mode (HTTP on :8080/mcp, no auth yet) | `java -Dquarkus.profile=remote -jar server/target/quarkus-app/quarkus-run.jar` |
+| Run remote mode (HTTP on :8080/mcp, OIDC login; needs `MCP_PUBLIC_URL`, `OIDC_*`, see README) | `java -Dquarkus.profile=remote -jar server/target/quarkus-app/quarkus-run.jar` |
 | Lint workflows | `actionlint` |
-| Start the dev midPoint (4.11; `MP_VER=4.10`, or `MP_VER=4.8 PG_VER=16`) | `docker compose -f dev/compose.yaml up -d`, then `dev/wait-for-midpoint.sh` |
+| Start the dev midPoint and Keycloak (4.11; `MP_VER=4.10`, or `MP_VER=4.8 PG_VER=16`) | `docker compose -f dev/compose.yaml up -d`, then `dev/wait-for-midpoint.sh` |
 | Seed the provisioning failures (once per fresh dev midPoint) | `dev/seed-failures.sh` |
-| Real-midPoint tests (need the seeded dev midPoint) | `./mvnw verify -Pmidpoint-it` |
+| Real-midPoint tests, local and remote mode (need the seeded dev stack) | `./mvnw verify -Pmidpoint-it` |
 | Stop the dev midPoint and delete its data | `docker compose -f dev/compose.yaml down -v` |
 
 Build one module with `-pl <module> -am`: without `-am` Maven looks for the other modules in remote repositories.

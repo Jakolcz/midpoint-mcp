@@ -1,7 +1,8 @@
 # 0004: Remote mode
 
 Status: in progress
-Next step: task 7, ADR 0006 and the docs (README remote setup, IdP requirements, CHANGELOG, midpoint-notes).
+Next step: task 8, the owner decides whether to push the branch and open the PR; then CI and the nightly (it runs on
+the PR, which changes `dev/**`) must be green for all three versions.
 
 ## Goal
 
@@ -144,8 +145,9 @@ Approved by the owner on 2026-12-11 with the recommended option for each of D1â€
 
 - Entra ID (on-behalf-of) and other non-RFC-8693 IdPs: a later plan if a company asks.
 - `Switch-To-Principal` fallback (if D1 stays A): a later plan if a company asks.
-- Which MCP clients can complete the login against Keycloak (pre-registration, CIMD, DCR). Task 7 tries MCP Inspector
-  and Claude Code if available; the outcome goes to the README, not into tests.
+- Which MCP clients can complete the login against Keycloak (pre-registration, CIMD, DCR). Not tried in task 7: no
+  Claude Code CLI on the dev machine, and MCP Inspector would first be downloaded from npm (waits for the owner). The
+  README says remote mode is tested only with a client that gets its tokens from Keycloak directly.
 
 ## Tasks
 
@@ -165,7 +167,7 @@ Approved by the owner on 2026-12-11 with the recommended option for each of D1â€
 - [x] 6. Real-IdP tests (`RemoteModeMidpointIT`): the packaged jar in remote mode, Keycloak and the seeded midPoint on all
   three versions; `mcp.reader` and `mcp.self` log in, call every tool over both protocol versions and see different
   data; a token for another audience is refused. Nightly starts Keycloak; actionlint clean.
-- [ ] 7. ADR 0006 (remote login and token exchange); README (remote setup, IdP requirements with the Keycloak example,
+- [x] 7. ADR 0006 (remote login and token exchange); README (remote setup, IdP requirements with the Keycloak example,
   midPoint OIDC module, security model), CHANGELOG, CLAUDE.md (rule 2, commands), `docs/midpoint-notes.md`. Try a
   real MCP client against the dev stack.
 - [ ] 8. PR: CI green, and the nightly green for all three versions.
@@ -260,3 +262,12 @@ Approved by the owner on 2026-12-11 with the recommended option for each of D1â€
   log. Passed with all 24 M1 and M2 real-midPoint tests on 4.8.15, 4.10.6 and 4.11.1, each from an empty database.
   The nightly needed no new step (compose starts Keycloak, the wait script waits for the realm); its step names and
   comment say so now. actionlint clean, `./mvnw verify` passes. The nightly itself runs on the PR (task 8).
+- 2026-12-11: Task 7 done. ADR 0006 (remote login and token exchange: what the spec, midPoint and Keycloak required,
+  the decisions, why not forwarding tokens, `Switch-To-Principal`, a token cache or non-RFC-8693 providers). README:
+  status M3, a remote-mode section (how a call works, settings, what the identity provider, midPoint's `oidc` module
+  with its order, and MCP clients need, the Keycloak setup, and before-you-deploy notes: midPoint trusts every token
+  of its issuer, no `io.quarkus.oidc` DEBUG logging, no 2024-11-05 SSE), trying remote mode on the dev stack, the
+  settings per mode (an internal CA for the identity provider via Quarkus' TLS registry, marked untested), the audit
+  user, supported clients and the security model. CHANGELOG, and CLAUDE.md's commands (rule 2 changed in task 3).
+  `docs/midpoint-notes.md` was written in task 1. Links and anchors of the edited docs resolve; code unchanged since
+  task 6's `./mvnw verify`. Not done: trying a real MCP client (see open questions).
