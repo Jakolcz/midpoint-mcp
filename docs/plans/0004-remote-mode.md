@@ -1,7 +1,7 @@
 # 0004: Remote mode
 
 Status: in progress
-Next step: task 6, real-IdP tests (`*RemoteMidpointIT`) against Keycloak and the seeded midPoint, and the nightly.
+Next step: task 7, ADR 0006 and the docs (README remote setup, IdP requirements, CHANGELOG, midpoint-notes).
 
 ## Goal
 
@@ -162,7 +162,7 @@ Approved by the owner on 2026-12-11 with the recommended option for each of D1â€
 - [x] 4. Session binding (D3) with tests: a second user reusing a session ID gets 404 on POST, GET and DELETE.
 - [x] 5. `SecretLeakTest` covers remote mode: incoming and exchanged tokens and the client secret never appear in any
   result or log line.
-- [ ] 6. Real-IdP tests (`*RemoteMidpointIT`): the packaged jar in remote mode, Keycloak and the seeded midPoint on all
+- [x] 6. Real-IdP tests (`RemoteModeMidpointIT`): the packaged jar in remote mode, Keycloak and the seeded midPoint on all
   three versions; `mcp.reader` and `mcp.self` log in, call every tool over both protocol versions and see different
   data; a token for another audience is refused. Nightly starts Keycloak; actionlint clean.
 - [ ] 7. ADR 0006 (remote login and token exchange); README (remote setup, IdP requirements with the Keycloak example,
@@ -250,3 +250,13 @@ Approved by the owner on 2026-12-11 with the recommended option for each of D1â€
   each failing it: `TokenExchange` logging the provider's error (quarkus-oidc-client puts the response body into the
   exception) and the audit logger writing the exchanged token. For the README (task 7): quarkus-oidc-client logs that
   body at DEBUG, so `io.quarkus.oidc` must not run at DEBUG in production. `./mvnw verify` passes.
+- 2026-12-11: Task 6 done. `RemoteModeMidpointIT` (named `*MidpointIT` so the `midpoint-it` profile and the nightly
+  pick it up) starts the packaged jar in remote mode on `127.0.0.1:8081` (the audience the dev realm gives `mcp-test`)
+  with `force-https-scheme=false` for plain HTTP, gets real tokens from the dev Keycloak by password grant, and checks:
+  `mcp.reader` and `mcp.self` call every tool over 2025-11-25 and 2026-07-28 and see different data (whoami, find_user,
+  list_provisioning_errors; 403 for the self-only user on another user, its own account visible), no token and a token
+  of `other-app` (which midPoint itself would accept) are 401 with the metadata URL in the challenge, the metadata names
+  the public URL and the realm, and no JWT (`eyJ`), client secret or seeded marker appears in a result or the jar's
+  log. Passed with all 24 M1 and M2 real-midPoint tests on 4.8.15, 4.10.6 and 4.11.1, each from an empty database.
+  The nightly needed no new step (compose starts Keycloak, the wait script waits for the realm); its step names and
+  comment say so now. actionlint clean, `./mvnw verify` passes. The nightly itself runs on the PR (task 8).

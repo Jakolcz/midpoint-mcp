@@ -1,7 +1,8 @@
 name: Nightly midPoint tests
 
-# Real-midPoint tests for every supported version, too slow for every pull request. Also runs on pull requests that
-# change what these tests depend on: the dev midPoint, the seed data, this workflow or the tests themselves.
+# Real-midPoint tests for every supported version, too slow for every pull request: local mode over stdio, and remote
+# mode over HTTP with the dev Keycloak. Also runs on pull requests that change what these tests depend on: the dev
+# stack, the seed data, this workflow or the tests themselves.
 on:
   schedule:
     - cron: "17 2 * * *"
@@ -47,9 +48,9 @@ jobs:
           distribution: temurin
           java-version: "25"
           cache: maven
-      - name: Start midPoint
+      - name: Start midPoint and Keycloak
         run: docker compose -f dev/compose.yaml up -d
-      - name: Wait for midPoint
+      - name: Wait for midPoint and Keycloak
         run: dev/wait-for-midpoint.sh http://localhost:8080/midpoint 900
       - name: Seed the provisioning failures
         run: dev/seed-failures.sh http://localhost:8080/midpoint 300
@@ -57,6 +58,6 @@ jobs:
         run: docker image inspect "evolveum/midpoint:${MP_VER}-latest" --format '{{index .Config.Labels "org.opencontainers.image.version"}}'
       - name: Run real-midPoint tests
         run: ./mvnw -B -ntp verify -Pmidpoint-it
-      - name: midPoint logs
+      - name: midPoint and Keycloak logs
         if: failure()
         run: docker compose -f dev/compose.yaml logs --no-color --tail 500
