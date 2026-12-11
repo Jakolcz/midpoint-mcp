@@ -295,7 +295,12 @@ class ProvisioningToolsTest {
                 Arguments.of("list_user_accounts", Map.of("userOid", "1", "offset", -1), "offset"),
                 Arguments.of("list_provisioning_errors", Map.of("days", 0), "days"),
                 Arguments.of("list_provisioning_errors", Map.of("days", 91), "days"),
-                Arguments.of("explain_provisioning_failure", Map.of("userOid", "a/b?c"), "OID"));
+                Arguments.of("explain_provisioning_failure", Map.of("userOid", "a/b?c"), "OID"),
+                // A resource name instead of its OID.
+                Arguments.of(
+                        "explain_provisioning_failure",
+                        Map.of("userOid", P + "110", "resourceOid", "LDAP main"),
+                        "resourceOid must be a midPoint OID"));
     }
 
     @ParameterizedTest
@@ -307,6 +312,107 @@ class ProvisioningToolsTest {
             assertFalse(message.contains("../self") || message.contains("a/b?c"), "must not echo input: " + message);
         });
         assertTrue(midpoint.requests().isEmpty());
+    }
+
+    @Test
+    void getUserAccessKeepsEachRelationAndEveryDirectAssignment() {
+        // Inherited member of org1, directly its manager (disabled, so not applied), and two constructions on r1.
+        json("users/u1", """
+                {"user": {"oid": "u1", "name": "x",
+                  "roleMembershipRef": {"oid": "org1", "type": "c:OrgType", "relation": "org:default",
+                    "targetName": "Sales"},
+                  "assignment": [
+                    {"targetRef": {"oid": "org1", "type": "c:OrgType", "relation": "org:manager", "targetName": "Sales"},
+                     "activation": {"effectiveStatus": "disabled"}},
+                    {"construction": {"resourceRef": {"oid": "r1", "type": "c:ResourceType", "targetName": "ldap"},
+                      "kind": "account", "intent": "admin"}},
+                    {"construction": {"resourceRef": {"oid": "r1", "type": "c:ResourceType", "targetName": "ldap"},
+                      "kind": "account", "intent": "default"}}]}}""");
+
+        call(
+                "get_user_access",
+                Map.of("userOid", "u1"),
+                response -> assertEquals(
+                        new JsonArray()
+                                .add(new JsonObject()
+                                        .put("oid", "org1")
+                                        .put("type", "OrgType")
+                                        .put("name", "Sales")
+                                        .put("relation", "default")
+                                        .put("direct", false)
+                                        .put("effective", true))
+                                .add(new JsonObject()
+                                        .put("oid", "org1")
+                                        .put("type", "OrgType")
+                                        .put("name", "Sales")
+                                        .put("relation", "manager")
+                                        .put("direct", true)
+                                        .put("effective", false)
+                                        .put("assignmentStatus", "disabled"))
+                                .add(new JsonObject()
+                                        .put("oid", "r1")
+                                        .put("type", "ResourceType")
+                                        .put("name", "ldap")
+                                        .put("direct", true)
+                                        .put("kind", "account")
+                                        .put("intent", "admin"))
+                                .add(new JsonObject()
+                                        .put("oid", "r1")
+                                        .put("type", "ResourceType")
+                                        .put("name", "ldap")
+                                        .put("direct", true)
+                                        .put("kind", "account")
+                                        .put("intent", "default")),
+                        ok(response).getJsonArray("access")));
+    }
+
+    @Test
+    void referencesWithoutAnOidDoNotBreakTheTools() {
+        json("users/u1", """
+                {"user": {"oid": "u1", "name": "x", "linkRef": {"type": "c:ShadowType"},
+                  "roleMembershipRef": {"type": "c:RoleType", "targetName": "dynamic"},
+                  "assignment": {"targetRef": {"type": "c:RoleType"}}}}""");
+
+        for (String tool : List.of("get_user_access", "list_user_accounts", "explain_provisioning_failure")) {
+            call(tool, Map.of("userOid", "u1"), response -> ok(response));
+        }
+    }
+
+    @Test
+    void explainKeepsTheNewestAndDecidingFactsWhenItCutsEvidence() {
+        // 30 older failures, then the newest one, the only duplicate-account failure, last in midPoint's order.
+        JsonArray records = new JsonArray();
+        for (int day = 1; day <= 30; day++) {
+            records.add(new JsonObject()
+                    .put("timestamp", "2026-11-%02dT10:00:00Z".formatted(day))
+                    .put("status", "fatal_error")
+                    .put("message", "Something no fixture has shown " + day));
+        }
+        records.add(new JsonObject()
+                .put("timestamp", "2026-12-09T10:00:00Z")
+                .put("status", "fatal_error")
+                .put("message", "Object already exists on the resource: AlreadyExistsException"));
+        json(
+                "users/u1",
+                new JsonObject()
+                        .put(
+                                "user",
+                                new JsonObject()
+                                        .put("oid", "u1")
+                                        .put("name", "x")
+                                        .put("operationExecution", records))
+                        .encode());
+
+        call("explain_provisioning_failure", Map.of("userOid", "u1"), response -> {
+            JsonObject result = ok(response);
+            assertTrue(result.getBoolean("truncated"));
+            JsonObject finding = result.getJsonArray("findings").getJsonObject(0);
+            assertEquals("account_already_exists", finding.getString("category"));
+            JsonArray evidence = finding.getJsonArray("evidence");
+            assertEquals(ProvisioningTools.MAX_EVIDENCE, evidence.size());
+            assertEquals("2026-12-09T10:00:00Z", evidence.getJsonObject(0).getString("timestamp"));
+            assertTrue(evidence.stream().anyMatch(e -> ((JsonObject) e).getBoolean("matched")));
+        });
     }
 
     @Test
@@ -343,11 +449,17 @@ class ProvisioningToolsTest {
             call("list_provisioning_errors", Map.of(), response -> ok(response));
             call("explain_provisioning_failure", Map.of("userOid", USERS.get("duplicate")), response -> ok(response));
             call("list_provisioning_errors", Map.of("days", 0), response -> errorText(response));
+            // midPoint refuses: the audit line still names the user asked about; a malformed OID is not logged.
+            midpoint.respond("users/" + P + "998", 403, "text/html", new byte[0]);
+            call("get_user_access", Map.of("userOid", P + "998"), response -> errorText(response));
+            call("get_user_access", Map.of("userOid", "x y"), response -> errorText(response));
         } finally {
             audit.removeHandler(capture);
         }
 
-        assertEquals(5, lines.size(), lines.toString());
+        assertEquals(7, lines.size(), lines.toString());
+        assertTrue(lines.get(5).contains("target=" + P + "998 outcome=midpoint-forbidden"), lines.get(5));
+        assertTrue(lines.get(6).contains("target=- outcome=rejected"), lines.get(6));
         assertTrue(lines.get(0)
                 .matches("tool=get_user_access user=mcp\\.reader target=" + USERS.get("healthy")
                         + " outcome=ok durationMs=\\d+"));
@@ -428,6 +540,10 @@ class ProvisioningToolsTest {
 
     private void serve(String version) {
         serve(midpoint, version);
+    }
+
+    private void json(String path, String body) {
+        midpoint.respond(path, 200, "application/json", body.getBytes(UTF_8));
     }
 
     /** Answers every request the provisioning tools make with the fixtures of one midPoint version. */

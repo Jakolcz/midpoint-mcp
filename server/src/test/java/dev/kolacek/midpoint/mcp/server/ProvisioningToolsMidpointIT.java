@@ -174,6 +174,9 @@ class ProvisioningToolsMidpointIT {
     @Test
     void noSecretLeavesThroughAnyToolOrTheLog() throws InterruptedException {
         List<String> output = new ArrayList<>();
+        // The clients are shared with the other tests: count only the audit lines of this test's calls.
+        long readerBaseline = audited(reader);
+        long selfBaseline = audited(selfOnly);
         int calls = 0;
         for (McpStdioTestClient client : List.of(reader, selfOnly)) {
             List<ToolResponse> responses = new ArrayList<>();
@@ -193,8 +196,8 @@ class ProvisioningToolsMidpointIT {
             calls = responses.size();
         }
         // stderr is read on another thread: wait until each process has logged at least this test's calls.
-        output.addAll(logOnceAudited(reader, calls));
-        output.addAll(logOnceAudited(selfOnly, calls));
+        output.addAll(logOnceAudited(reader, readerBaseline + calls));
+        output.addAll(logOnceAudited(selfOnly, selfBaseline + calls));
         String everything = String.join("\n", output);
 
         assertTrue(everything.contains("invalidCredentials"), "the calls reached the failure data");
@@ -207,13 +210,17 @@ class ProvisioningToolsMidpointIT {
         }
     }
 
-    private static List<String> logOnceAudited(McpStdioTestClient client, int calls) throws InterruptedException {
+    private static long audited(McpStdioTestClient client) {
+        return client.stderrLines().stream()
+                .filter(l -> l.contains(" outcome="))
+                .count();
+    }
+
+    private static List<String> logOnceAudited(McpStdioTestClient client, long lines) throws InterruptedException {
         long deadline = System.nanoTime() + 10_000_000_000L;
-        List<String> lines = client.stderrLines();
-        while (lines.stream().filter(l -> l.contains(" outcome=")).count() < calls && System.nanoTime() < deadline) {
+        while (audited(client) < lines && System.nanoTime() < deadline) {
             Thread.sleep(100);
-            lines = client.stderrLines();
         }
-        return lines;
+        return client.stderrLines();
     }
 }

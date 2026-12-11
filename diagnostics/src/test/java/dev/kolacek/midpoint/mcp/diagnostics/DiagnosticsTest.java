@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import dev.kolacek.midpoint.mcp.client.FakeMidpoint;
 import dev.kolacek.midpoint.mcp.client.MidpointClient;
 import dev.kolacek.midpoint.mcp.client.MidpointConfig;
+import dev.kolacek.midpoint.mcp.client.MidpointException;
 import dev.kolacek.midpoint.mcp.diagnostics.Explanation.Evidence;
 import dev.kolacek.midpoint.mcp.diagnostics.Explanation.Finding;
 import dev.kolacek.midpoint.mcp.diagnostics.FailurePage.FailedOperation;
@@ -231,10 +232,105 @@ class DiagnosticsTest {
     }
 
     @Test
+    void theNewestFailureDecidesNotAnOlderOneOnTheSameResource() {
+        // An old duplicate-account failure, then the resource went down and a new add waits for a retry.
+        json("users/u1", """
+                {"user": {"oid": "u1", "name": "x",
+                  "linkRef": {"oid": "s1", "type": "c:ShadowType"},
+                  "operationExecution": {"timestamp": "2026-12-01T10:00:00Z", "status": "fatal_error",
+                    "message": "Object already exists on the resource: AlreadyExistsException",
+                    "operation": {"resourceOid": "r1", "resourceName": "ldap", "objectName": "uid=x",
+                      "executionResult": {"status": "fatal_error"}}}}}""");
+        json("shadows/s1", """
+                {"shadow": {"oid": "s1", "name": "uid=x2", "resourceRef": {"oid": "r1", "type": "c:ResourceType"},
+                  "exists": false, "shadowLifecycleState": "conceived",
+                  "pendingOperation": {"type": "retry", "executionStatus": "executing", "resultStatus": "fatal_error"},
+                  "operationExecution": {"timestamp": "2026-12-09T10:00:00Z", "status": "in_progress",
+                    "message": "Connection failed: Connection refused"}}}""");
+        json("resources/r1", """
+                {"resource": {"oid": "r1", "name": "ldap", "operationalState": {"lastAvailabilityStatus": "down"}}}""");
+
+        Finding finding = only(diagnostics.explain("u1", null).findings());
+
+        assertEquals(Category.TARGET_UNREACHABLE, finding.category());
+        // Current state first, then the newest record; the old record is still evidence, but not used.
+        assertEquals("resource", finding.evidence().getFirst().source());
+        assertTrue(finding.evidence().stream()
+                .filter(e -> e.value().contains("AlreadyExistsException"))
+                .noneMatch(Evidence::matched));
+    }
+
+    @Test
+    void anInProgressRecordOnTheUserIsNotAFailure() {
+        json("users/u1", """
+                {"user": {"oid": "u1", "name": "x", "operationExecution": {"timestamp": "2026-12-01T10:00:00Z",
+                  "status": "in_progress", "message": "Waiting for approval"}}}""");
+
+        assertEquals(List.of(), diagnostics.explain("u1", null).findings());
+    }
+
+    @Test
+    void aRecordTouchingTwoResourcesNamesOnlyEachFindingsOwnAccount() {
+        json("users/u1", """
+                {"user": {"oid": "u1", "name": "x", "operationExecution": {"timestamp": "2026-12-01T10:00:00Z",
+                  "status": "fatal_error", "message": "Something no fixture has shown", "operation": [
+                    {"resourceOid": "ra", "objectName": "uid=a", "executionResult": {"status": "success"}},
+                    {"resourceOid": "rb", "objectName": "uid=b", "executionResult": {"status": "fatal_error"}}]}}}""");
+
+        Finding finding = only(diagnostics.explain("u1", null).findings());
+
+        assertEquals("rb", finding.resource().oid());
+        assertTrue(has(finding, "user", "operationExecution.objectName", "uid=b"));
+        assertFalse(has(finding, "user", "operationExecution.objectName", "uid=a"));
+    }
+
+    @Test
+    void referencesWithoutAnOidAreSkipped() {
+        json("users/u1", """
+                {"user": {"oid": "u1", "name": "x", "linkRef": [{"type": "c:ShadowType"}, {"oid": "s1"}]}}""");
+        json("shadows/s1", """
+                {"shadow": {"oid": "s1", "resourceRef": {"type": "c:ResourceType"},
+                  "operationExecution": {"timestamp": "2026-12-09T10:00:00Z", "status": "fatal_error",
+                    "message": "Something no fixture has shown"}}}""");
+
+        Finding finding = only(diagnostics.explain("u1", null).findings());
+
+        assertNull(finding.resource());
+        assertEquals(Category.UNKNOWN, finding.category());
+    }
+
+    @Test
+    void recentFailuresLeavesOutUsersWhoseFailuresAreUnreadable() {
+        serve("4.11");
+        midpoint.respond("shadows/" + linkOf("4.11", "user-badcreds.json"), 403, "text/html", new byte[0]);
+
+        FailurePage page = diagnostics.recentFailures(Instant.EPOCH, 0, 20);
+
+        assertEquals(
+                List.of("ldap.down", "ldap.duplicate", "ldap.mapping"),
+                page.users().stream().map(u -> u.user().name()).toList());
+    }
+
+    @Test
+    void aFailedShadowReadIsReportedNotSkipped() {
+        serve("4.11");
+        midpoint.respond("shadows/" + linkOf("4.11", "user-down.json"), 500, "application/json", new byte[0]);
+
+        assertEquals(
+                MidpointException.Kind.SERVER_ERROR,
+                assertThrows(MidpointException.class, () -> diagnostics.explain(USERS.get("down"), null))
+                        .kind());
+    }
+
+    @Test
     void badArgumentsAreRejectedWithoutCallingMidpoint() {
         assertThrows(IllegalArgumentException.class, () -> diagnostics.recentFailures(Instant.EPOCH, 0, 0));
         assertThrows(NullPointerException.class, () -> diagnostics.recentFailures(null, 0, 20));
         assertTrue(midpoint.requests().isEmpty());
+    }
+
+    private void json(String path, String body) {
+        midpoint.respond(path, 200, "application/json", body.getBytes(UTF_8));
     }
 
     private void serve(String version) {

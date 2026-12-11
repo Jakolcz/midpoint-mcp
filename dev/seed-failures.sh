@@ -24,10 +24,13 @@ wait_for() {
   done
 }
 
-# Testing a resource also stores its schema in midPoint. The LDAP server may still be starting.
+# Testing a resource also stores its schema in midPoint. The LDAP server may still be starting. Responses are read
+# into variables and matched in bash: a pipe into head or grep -q could end with SIGPIPE under pipefail.
 resource_works() {
-  curl -s --max-time 60 -u "$admin" -H 'Accept: application/json' -X POST "$base/resources/${oid}$1/test" |
-    grep -o '"status" *: *"[a-z_]*"' | head -1 | grep -q success
+  local result
+  result=$(curl -s --max-time 60 -u "$admin" -H 'Accept: application/json' -X POST "$base/resources/${oid}$1/test")
+  # The first "status" is the whole test's.
+  [[ $result =~ \"status\"\ *:\ *\"([a-z_]*)\" ]] && [ "${BASH_REMATCH[1]}" = success ]
 }
 for r in 201 202 203; do wait_for "test of resource ${oid}$r" resource_works $r; done
 
@@ -94,8 +97,9 @@ EOF
 echo "recompute task: HTTP $status (expected: 201 or 202)"
 case $status in 201 | 202) ;; *) exit 1 ;; esac
 task_closed() {
-  curl -s --max-time 30 -u "$admin" -H 'Accept: application/json' "$base/tasks/${oid}301" |
-    grep -q '"executionState" *: *"closed"'
+  local task
+  task=$(curl -s --max-time 30 -u "$admin" -H 'Accept: application/json' "$base/tasks/${oid}301")
+  [[ $task =~ \"executionState\"\ *:\ *\"closed\" ]]
 }
 wait_for "recompute task" task_closed
 echo "seeded provisioning failures"

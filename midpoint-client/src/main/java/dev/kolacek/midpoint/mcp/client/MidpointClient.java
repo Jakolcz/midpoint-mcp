@@ -200,9 +200,14 @@ public final class MidpointClient implements AutoCloseable {
         return List.copyOf(users.values());
     }
 
+    /** Whether {@code value} can be an OID here: 1 to 64 letters, digits, hyphens or underscores. */
+    public static boolean isOid(String value) {
+        return value != null && OID.matcher(value).matches();
+    }
+
     private static String checkOid(String oid) {
         Objects.requireNonNull(oid, "oid");
-        if (!OID.matcher(oid).matches()) {
+        if (!isOid(oid)) {
             // The message must not echo the value: it is caller input.
             throw new IllegalArgumentException("An OID must be 1-64 letters, digits, hyphens or underscores");
         }

@@ -6,7 +6,9 @@ import io.quarkiverse.mcp.server.ToolCallException;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.util.Locale;
+import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import org.jboss.logging.Logger;
 
 /**
@@ -28,12 +30,36 @@ class ToolCalls {
      * @param target the OID the call was about, for the audit line, or {@code -}
      */
     <T> T run(String tool, Function<MidpointClient, T> call, Function<T, String> target) {
+        return audited(tool, audit -> {
+            T result = call.apply(midpoint.client());
+            audit.target = target.apply(result);
+            return result;
+        });
+    }
+
+    /**
+     * Runs a call about one object: {@code target} checks and returns its OID (or throws {@link ToolCallException}),
+     * and the audit line names it from then on, also when midPoint refuses the call.
+     */
+    <T> T runFor(String tool, Supplier<String> target, BiFunction<MidpointClient, String, T> call) {
+        return audited(tool, audit -> {
+            MidpointClient client = midpoint.client();
+            String oid = target.get();
+            audit.target = oid;
+            return call.apply(client, oid);
+        });
+    }
+
+    private static final class Audit {
+        String target = "-";
+    }
+
+    private <T> T audited(String tool, Function<Audit, T> work) {
         long start = System.nanoTime();
         String outcome = "error";
-        String targetOid = "-";
+        Audit audit = new Audit();
         try {
-            T result = call.apply(midpoint.client());
-            targetOid = target.apply(result);
+            T result = work.apply(audit);
             outcome = "ok";
             return result;
         } catch (ToolCallException e) {
@@ -47,7 +73,7 @@ class ToolCalls {
                     "tool=%s user=%s target=%s outcome=%s durationMs=%d",
                     tool,
                     printable(midpoint.username()),
-                    printable(targetOid),
+                    printable(audit.target),
                     outcome,
                     (System.nanoTime() - start) / 1_000_000);
         }

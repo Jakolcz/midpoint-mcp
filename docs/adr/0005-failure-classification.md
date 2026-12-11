@@ -36,8 +36,12 @@ What midPoint stores for the four seeded failures, observed on 4.8.15, 4.10.6 an
 
   The first rule that matches sets the category; no match is `unknown`. Fragments are matched case-sensitively and only
   in message fields (record messages and the resource's availability message).
-- Every finding carries all gathered facts, and marks those the matching rule used, so the assistant and a person can
-  check the category.
+- Only the current state (the resource's availability, the accounts and their pending operations) and the newest
+  failure record decide. Older records stay in the evidence but can't set the category, so an old duplicate-account
+  failure doesn't hide a newer outage, and a condition and a fragment can't come from two unrelated records. (Added
+  after review of PR #7.)
+- Every finding carries all gathered facts, current state first and records newest first, so a cut drops only old
+  history; it marks those the matching rule used, so the assistant and a person can check the category.
 - A fragment is added only together with a recorded fixture that shows it, and tests on every supported version.
 
 ## Alternatives

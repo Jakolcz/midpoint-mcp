@@ -281,3 +281,20 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1â€
   `RemoteModeTest`). `docs/midpoint-notes.md` was kept current in tasks 1 to 6. `./mvnw verify`, actionlint and a
   check of the edited docs' links pass. Not re-run today: the dev-midPoint commands (Docker Desktop was stopped); they
   are unchanged and ran many times in tasks 1 to 6. Still not run: `claude mcp add` (no `claude` CLI here).
+- 2026-12-11: PR #7 opened; all 9 checks green (CI, CodeQL, dependency review, actionlint, nightly on 4.8, 4.10, 4.11).
+  The owner's review left 14 inline comments, all valid and all handled. `get_user_access` pairs direct assignments
+  and memberships by OID and relation (a missing relation is `default`), lists every direct assignment, and sorts by
+  relation, kind and intent too. Both OID arguments are checked before any midPoint call (`MidpointClient.isOid`), so
+  a resource name passed as `resourceOid` with spaces or dots is rejected; a name made only of letters, digits and
+  hyphens still looks like an OID. Classification uses only the current state and the newest failure record, and
+  evidence comes current state first, records newest first, so a cut keeps the deciding facts (ADR 0005 updated).
+  `in_progress` counts as a failure only on shadows. References without an OID are skipped instead of throwing. An
+  account name in the evidence comes only from its own resource's change. `ToolCalls.runFor` logs the checked target
+  OID even when midPoint refuses (403). `recentFailures` reads shadows eight at a time on virtual threads and leaves
+  out users whose failures are unreadable. `list_user_accounts` shows failed finished pending operations, like
+  explain. Tests: `RemoteModeTest` covers `find_user` and checks that every tool but ping is listed; `SecretLeakTest`
+  requires each call to succeed; the IT's stderr wait counts only its own calls; `dev/seed-failures.sh` matches
+  responses in bash instead of piping into `head`/`grep -q` (SIGPIPE under pipefail). New tests for each fix; a
+  mutation (classifying from all facts) fails the newest-failure test. `./mvnw verify` passes; the real-midPoint tests
+  run on the PR's nightly (Docker Desktop is stopped on the dev machine).
+

@@ -13,11 +13,15 @@ import dev.kolacek.midpoint.mcp.diagnostics.FailurePage.FailedOperation;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 /**
  * Gathers what midPoint stored about a user's provisioning failures and classifies it with {@link Rules}. Reads only,
@@ -32,8 +36,14 @@ import java.util.Set;
  */
 public final class Diagnostics {
 
-    /** Record statuses that mean a failure; {@code in_progress} is how midPoint records one it will retry. */
-    private static final Set<String> FAILED = Set.of("fatal_error", "partial_error", "in_progress");
+    /** Record statuses that mean a failure. */
+    private static final Set<String> FAILED = Set.of("fatal_error", "partial_error");
+
+    /** On a shadow, {@code in_progress} is how midPoint records a failure it will retry; on a user it is not one. */
+    private static final Set<String> SHADOW_FAILED = Set.of("fatal_error", "partial_error", "in_progress");
+
+    /** At most this many shadow reads run at once, so a page of users doesn't wait on one read after another. */
+    private static final int PARALLEL_READS = 8;
 
     private static final Comparator<Instant> LATEST_FIRST = Comparator.nullsLast(Comparator.reverseOrder());
 
@@ -45,7 +55,8 @@ public final class Diagnostics {
 
     /**
      * Explains a user's provisioning failures: one finding per resource, plus one for failures midPoint recorded
-     * without a resource.
+     * without a resource. The current state and the newest failure record decide the category; older records are
+     * evidence only.
      *
      * @param resourceOid if not {@code null}, only findings for that resource and those without a resource
      */
@@ -53,22 +64,24 @@ public final class Diagnostics {
         UserDetail user = client.user(userOid);
         // Keyed by resource OID; "" collects failures midPoint recorded without a resource.
         Map<String, Problem> problems = new LinkedHashMap<>();
-        for (OperationRecord record : failed(user.operations(), null)) {
+        for (OperationRecord record : failed(user.operations(), FAILED, null)) {
             ObjectRef resource = resourceOf(record);
             problems.computeIfAbsent(key(resource), k -> new Problem(resource))
-                    .addRecord("user", user.user().oid(), record);
+                    .records
+                    .add(new Sourced("user", user.user().oid(), record));
         }
-        for (Shadow shadow : readableShadows(user)) {
-            List<OperationRecord> records = failed(shadow.operations(), null);
+        for (Shadow shadow : readableShadows(user.links()).values()) {
+            List<OperationRecord> records = failed(shadow.operations(), SHADOW_FAILED, null);
             List<Shadow.PendingOperation> pending = shadow.pendingOperations().stream()
                     .filter(p -> !"completed".equals(p.executionStatus()) || FAILED.contains(p.resultStatus()))
                     .toList();
             if (records.isEmpty() && pending.isEmpty()) {
                 continue;
             }
-            Problem problem = problems.computeIfAbsent(key(shadow.resource()), k -> new Problem(shadow.resource()));
-            problem.addShadow(shadow, pending);
-            records.forEach(record -> problem.addRecord("shadow", shadow.oid(), record));
+            ObjectRef resource = known(shadow.resource());
+            Problem problem = problems.computeIfAbsent(key(resource), k -> new Problem(resource));
+            problem.shadows.put(shadow, pending);
+            records.forEach(record -> problem.records.add(new Sourced("shadow", shadow.oid(), record)));
         }
         List<Finding> findings = new ArrayList<>();
         for (Problem problem : problems.values()) {
@@ -76,13 +89,9 @@ public final class Diagnostics {
                 continue;
             }
             if (problem.resource != null) {
-                ResourceState state = readableResource(problem.resource.oid());
-                if (state != null) {
-                    problem.addResource(state);
-                }
+                problem.state = readableResource(problem.resource.oid());
             }
-            Rules.Result result = Rules.classify(problem.evidence);
-            findings.add(new Finding(problem.resource, result.category(), result.rule(), result.evidence()));
+            findings.add(problem.finding());
         }
         findings.sort(Comparator.comparing(Diagnostics::latest, LATEST_FIRST));
         return new Explanation(user.user(), findings);
@@ -90,6 +99,7 @@ public final class Diagnostics {
 
     /**
      * Users with failed operation records newer than {@code since}, on themselves or their shadows, sorted by name.
+     * Users whose failures the client's user may not read are left out.
      *
      * @throws IllegalArgumentException if {@code offset} is negative or {@code limit} is not positive
      */
@@ -99,36 +109,82 @@ public final class Diagnostics {
             throw new IllegalArgumentException("limit must be positive");
         }
         List<UserDetail> users = client.findUsersWithFailures(since, offset, limit + 1);
-        List<FailurePage.UserFailures> page = new ArrayList<>();
-        for (UserDetail user : users.subList(0, Math.min(limit, users.size()))) {
+        List<UserDetail> page = users.subList(0, Math.min(limit, users.size()));
+        Map<String, Shadow> shadows =
+                readableShadows(page.stream().flatMap(u -> u.links().stream()).toList());
+        List<FailurePage.UserFailures> result = new ArrayList<>();
+        for (UserDetail user : page) {
             List<FailedOperation> failures = new ArrayList<>();
-            for (OperationRecord record : failed(user.operations(), since)) {
+            for (OperationRecord record : failed(user.operations(), FAILED, since)) {
                 failures.add(failedOperation("user", user.user().oid(), resourceOf(record), record));
             }
-            for (Shadow shadow : readableShadows(user)) {
-                for (OperationRecord record : failed(shadow.operations(), since)) {
-                    failures.add(failedOperation("shadow", shadow.oid(), shadow.resource(), record));
+            for (ObjectRef link : user.links()) {
+                Shadow shadow = shadows.get(link.oid());
+                if (shadow != null) {
+                    for (OperationRecord record : failed(shadow.operations(), SHADOW_FAILED, since)) {
+                        failures.add(failedOperation("shadow", shadow.oid(), known(shadow.resource()), record));
+                    }
                 }
             }
-            failures.sort(Comparator.comparing(FailedOperation::timestamp, LATEST_FIRST));
-            page.add(new FailurePage.UserFailures(user.user(), failures));
+            // The search matched the user through a shadow the client's user may not read: nothing to show.
+            if (!failures.isEmpty()) {
+                failures.sort(Comparator.comparing(FailedOperation::timestamp, LATEST_FIRST));
+                result.add(new FailurePage.UserFailures(user.user(), failures));
+            }
         }
-        return new FailurePage(page, users.size() > limit);
+        return new FailurePage(result, users.size() > limit);
     }
 
-    private List<Shadow> readableShadows(UserDetail user) {
-        List<Shadow> shadows = new ArrayList<>();
-        for (ObjectRef link : user.links()) {
-            try {
-                shadows.add(client.shadow(link.oid()));
-            } catch (MidpointException e) {
-                // A shadow the user may not read, or one deleted since the user was read.
-                if (e.kind() != MidpointException.Kind.FORBIDDEN && e.kind() != MidpointException.Kind.NOT_FOUND) {
-                    throw e;
+    /** The readable shadows behind {@code links}, by link OID, in link order; read a few at a time. */
+    private Map<String, Shadow> readableShadows(List<ObjectRef> links) {
+        List<String> oids = links.stream()
+                .map(ObjectRef::oid)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+        Map<String, Shadow> shadows = new LinkedHashMap<>();
+        if (oids.isEmpty()) {
+            return shadows;
+        }
+        try (var reads =
+                Executors.newFixedThreadPool(PARALLEL_READS, Thread.ofVirtual().factory())) {
+            List<Future<Shadow>> pending = oids.stream()
+                    .map(oid -> reads.submit(() -> readableShadow(oid)))
+                    .toList();
+            for (int i = 0; i < oids.size(); i++) {
+                Shadow shadow = join(pending.get(i));
+                if (shadow != null) {
+                    shadows.put(oids.get(i), shadow);
                 }
             }
         }
         return shadows;
+    }
+
+    private Shadow readableShadow(String oid) {
+        try {
+            return client.shadow(oid);
+        } catch (MidpointException e) {
+            // A shadow the user may not read, or one deleted since the user was read.
+            if (e.kind() != MidpointException.Kind.FORBIDDEN && e.kind() != MidpointException.Kind.NOT_FOUND) {
+                throw e;
+            }
+            return null;
+        }
+    }
+
+    private static <T> T join(Future<T> future) {
+        try {
+            return future.get();
+        } catch (ExecutionException e) {
+            if (e.getCause() instanceof RuntimeException failure) {
+                throw failure;
+            }
+            throw new IllegalStateException(e.getCause());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Interrupted reading shadows", e);
+        }
     }
 
     private ResourceState readableResource(String oid) {
@@ -142,9 +198,9 @@ public final class Diagnostics {
         }
     }
 
-    private static List<OperationRecord> failed(List<OperationRecord> records, Instant since) {
+    private static List<OperationRecord> failed(List<OperationRecord> records, Set<String> statuses, Instant since) {
         return records.stream()
-                .filter(r -> FAILED.contains(r.status()))
+                .filter(r -> statuses.contains(r.status()))
                 .filter(r ->
                         since == null || (r.timestamp() != null && r.timestamp().isAfter(since)))
                 .toList();
@@ -154,9 +210,14 @@ public final class Diagnostics {
     private static ObjectRef resourceOf(OperationRecord record) {
         return record.changes().stream()
                 .filter(c -> c.resourceOid() != null)
-                .min(Comparator.comparing(c -> !FAILED.contains(c.status())))
+                .min(Comparator.comparing(c -> !SHADOW_FAILED.contains(c.status())))
                 .map(c -> new ObjectRef(c.resourceOid(), "ResourceType", null, c.resourceName()))
                 .orElse(null);
+    }
+
+    /** {@code ref}, or {@code null} if it names no object. */
+    private static ObjectRef known(ObjectRef ref) {
+        return ref == null || ref.oid() == null ? null : ref;
     }
 
     private static FailedOperation failedOperation(
@@ -177,29 +238,66 @@ public final class Diagnostics {
                 .orElse(null);
     }
 
-    /** The evidence for one resource, in the order the tool shows it. */
+    /** A failure record and the object that holds it. */
+    private record Sourced(String source, String oid, OperationRecord record) {}
+
+    /** What midPoint stored about one resource's failures. */
     private static final class Problem {
 
         private ObjectRef resource;
+        private ResourceState state;
+        private final Map<Shadow, List<Shadow.PendingOperation>> shadows = new LinkedHashMap<>();
+        private final List<Sourced> records = new ArrayList<>();
         private final List<Evidence> evidence = new ArrayList<>();
 
         Problem(ObjectRef resource) {
             this.resource = resource;
         }
 
-        void addRecord(String source, String oid, OperationRecord record) {
-            Instant at = record.timestamp();
-            add(source, oid, "operationExecution.status", record.status(), at);
-            add(source, oid, "operationExecution.message", record.message(), at);
-            add(source, oid, "operationExecution.task", record.taskOid(), at);
-            record.changes().stream()
-                    .filter(c -> c.resourceOid() != null)
-                    .map(OperationRecord.Change::objectName)
-                    .distinct()
-                    .forEach(name -> add(source, oid, "operationExecution.objectName", name, at));
+        /**
+         * Current state first (resource, then accounts), then records newest first, so a cut keeps the current and the
+         * newest facts. The newest record and the current state decide; an older failure can't override a newer one.
+         */
+        Finding finding() {
+            if (state != null) {
+                if (resource.name() == null) {
+                    resource = new ObjectRef(resource.oid(), resource.type(), resource.relation(), state.name());
+                }
+                Instant at = state.availabilityTimestamp();
+                add("resource", state.oid(), "operationalState.lastAvailabilityStatus", state.availabilityStatus(), at);
+                add("resource", state.oid(), "operationalState.message", state.availabilityMessage(), at);
+                add("resource", state.oid(), "administrativeAvailabilityStatus", state.administrativeStatus(), null);
+            }
+            shadows.forEach(this::addShadow);
+            Set<Evidence> deciding = new HashSet<>(evidence);
+            records.sort(Comparator.comparing(r -> r.record().timestamp(), LATEST_FIRST));
+            for (int i = 0; i < records.size(); i++) {
+                int before = evidence.size();
+                addRecord(records.get(i));
+                if (i == 0) {
+                    deciding.addAll(evidence.subList(before, evidence.size()));
+                }
+            }
+            Rules.Result result = Rules.classify(evidence, deciding::contains);
+            return new Finding(resource, result.category(), result.rule(), result.evidence());
         }
 
-        void addShadow(Shadow shadow, List<Shadow.PendingOperation> pending) {
+        private void addRecord(Sourced sourced) {
+            OperationRecord record = sourced.record();
+            Instant at = record.timestamp();
+            add(sourced.source(), sourced.oid(), "operationExecution.status", record.status(), at);
+            add(sourced.source(), sourced.oid(), "operationExecution.message", record.message(), at);
+            add(sourced.source(), sourced.oid(), "operationExecution.task", record.taskOid(), at);
+            // Only this resource's account names: one record can touch several resources.
+            record.changes().stream()
+                    .filter(c -> c.resourceOid() != null
+                            && (resource == null || resource.oid().equals(c.resourceOid())))
+                    .map(OperationRecord.Change::objectName)
+                    .distinct()
+                    .forEach(name -> add(sourced.source(), sourced.oid(), "operationExecution.objectName", name, at));
+        }
+
+        private void addShadow(Shadow shadow, List<Shadow.PendingOperation> pending) {
             add("shadow", shadow.oid(), "name", shadow.name(), null);
             add("shadow", shadow.oid(), "exists", String.valueOf(shadow.exists()), null);
             add("shadow", shadow.oid(), "shadowLifecycleState", shadow.lifecycleState(), null);
@@ -216,16 +314,6 @@ public final class Diagnostics {
                         Objects.toString(p.attemptNumber(), null),
                         at);
             }
-        }
-
-        void addResource(ResourceState state) {
-            if (resource.name() == null) {
-                resource = new ObjectRef(resource.oid(), resource.type(), resource.relation(), state.name());
-            }
-            Instant at = state.availabilityTimestamp();
-            add("resource", state.oid(), "operationalState.lastAvailabilityStatus", state.availabilityStatus(), at);
-            add("resource", state.oid(), "operationalState.message", state.availabilityMessage(), at);
-            add("resource", state.oid(), "administrativeAvailabilityStatus", state.administrativeStatus(), null);
         }
 
         private void add(String source, String oid, String field, String value, Instant at) {

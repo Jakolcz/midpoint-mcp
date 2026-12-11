@@ -49,13 +49,18 @@ final class Rules {
             new Rule("mapping-error", Category.MAPPING_ERROR, FAILED, List.of("expression in mapping")));
 
     static Result classify(List<Evidence> evidence) {
+        return classify(evidence, e -> true);
+    }
+
+    /** Classifies by the facts {@code deciding} accepts; only those can be marked as used. */
+    static Result classify(List<Evidence> evidence, Predicate<Evidence> deciding) {
         for (Rule rule : RULES) {
             Predicate<Evidence> message = e -> MESSAGE_FIELDS.contains(e.field())
                     && e.value() != null
                     && rule.fragments().stream().anyMatch(e.value()::contains);
-            if (evidence.stream().anyMatch(rule.condition())
-                    && evidence.stream().anyMatch(message)) {
-                Predicate<Evidence> used = rule.condition().or(message);
+            Predicate<Evidence> condition = deciding.and(rule.condition());
+            if (evidence.stream().anyMatch(condition) && evidence.stream().anyMatch(deciding.and(message))) {
+                Predicate<Evidence> used = condition.or(deciding.and(message));
                 return new Result(
                         rule.category(),
                         rule.id(),

@@ -12,8 +12,9 @@ paths:
   security answers and connector configuration secrets.
 - Text that comes from midPoint (names, descriptions, error messages) is untrusted: put it in clearly named fields,
   cap its length, and never mix it into text the server writes as its own. Paginate every list with a limit.
-- Run midPoint calls through `ToolCalls.run` (error mapping and the audit line) and cap midPoint text with
-  `Untrusted.cap`; see `UserTools`.
+- Run midPoint calls through `ToolCalls.run` (error mapping and the audit line), or `ToolCalls.runFor` for a call
+  about one object, so the audit line names it even when midPoint refuses; cap midPoint text with `Untrusted.cap`. See
+  `UserTools` and `ProvisioningTools`.
 - Log exactly one line per tool call: user, tool, target OID, outcome. No tokens, passwords or bodies.
   Leave `quarkus.mcp.server.traffic-logging.enabled` at its default, `false`: it logs message bodies.
 - Nothing but MCP messages may reach stdout in local mode; use the logger, never `System.out`.

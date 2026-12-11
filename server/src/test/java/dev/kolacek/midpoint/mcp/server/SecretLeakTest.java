@@ -84,6 +84,10 @@ class SecretLeakTest {
             try (var client = McpAssured.newStreamableClient().build().connect()) {
                 var calls = client.when();
                 Consumer<ToolResponse> collect = response -> {
+                    // A tool that fails exercises none of its output.
+                    assertFalse(
+                            response.isError(),
+                            () -> response.firstContent().asText().text());
                     output.add(String.valueOf(response.structuredContent()));
                     response.content()
                             .forEach(content -> output.add(content.asText().text()));
