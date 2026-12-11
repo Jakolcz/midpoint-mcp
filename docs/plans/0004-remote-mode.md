@@ -1,7 +1,7 @@
 # 0004: Remote mode
 
 Status: in progress
-Next step: task 4, bind 2025-11-25 sessions to their user (D3).
+Next step: task 5, extend `SecretLeakTest` to remote mode (tokens and the client secret).
 
 ## Goal
 
@@ -159,7 +159,7 @@ Approved by the owner on 2026-12-11 with the recommended option for each of D1â€
   versions with D4's test server: 401 with `resource_metadata` for no, expired, wrong-issuer and wrong-audience tokens;
   tools run with the exchanged token; `FakeMidpoint` never sees the incoming token; local mode unchanged.
   `RemoteModeTest` becomes the test of these rules.
-- [ ] 4. Session binding (D3) with tests: a second user reusing a session ID gets 404 on POST, GET and DELETE.
+- [x] 4. Session binding (D3) with tests: a second user reusing a session ID gets 404 on POST, GET and DELETE.
 - [ ] 5. `SecretLeakTest` covers remote mode: incoming and exchanged tokens and the client secret never appear in any
   result or log line.
 - [ ] 6. Real-IdP tests (`*RemoteMidpointIT`): the packaged jar in remote mode, Keycloak and the seeded midPoint on all
@@ -229,3 +229,15 @@ Approved by the owner on 2026-12-11 with the recommended option for each of D1â€
   caller's token fails 4 tests, dropping the audience check fails the foreign-audience case. `RemoteStartupIT` runs the
   packaged jar for the four refusals. `./mvnw verify` passes; local mode logs no OIDC warnings and stdout stays clean.
   For task 6: over plain-HTTP localhost the metadata URL needs `quarkus.oidc.resource-metadata.force-https-scheme=false`.
+- 2026-12-11: Task 4 done. `SessionOwners`, an HTTP filter (priority 50: after authentication at 200 and the `/mcp`
+  permission check at 100, before every route) active in remote mode only, records the issuer and subject of whoever
+  receives a new `Mcp-Session-Id` and answers 404 to any request carrying that ID from someone else, for POST, GET and
+  DELETE alike, and to an ID it doesn't know (fails closed). An owner is forgotten after the owner's successful DELETE
+  or the extension's idle timeout (`quarkus.mcp.server.connection-idle-timeout`, 30 minutes). The legacy SSE transport
+  (2024-11-05, `/mcp/sse` and `/mcp/messages/â€¦`) can't be switched off in the extension and has unbound connections of
+  its own, so the filter answers 404 there; no supported protocol version uses it. A first try as a Vert.x route at
+  `ROUTE_ORDER_BEFORE_DEFAULT` ran after the MCP route, so a refused GET opened a server-sent stream and the test hung;
+  the test class now has a 60-second timeout. Tests (`SessionBindingTest`): another user's POST, GET and DELETE are 404
+  and leave the session alive, the owner with a fresh token keeps it, the owner's DELETE ends it, unknown IDs and the
+  legacy SSE paths are 404; dropping the owner comparison fails the first. `./mvnw verify` passes. Not done: reporting
+  the gap upstream (D3) is a public GitHub issue and waits for the owner's go-ahead.
