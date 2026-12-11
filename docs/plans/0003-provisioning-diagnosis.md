@@ -1,8 +1,8 @@
 # 0003: Provisioning diagnosis
 
 Status: in progress
-Next step: task 7, ADR 0005 (classification) and the docs: README (four tools, the midPoint authorizations they need
-including 4.8's `#search`, `dev/seed-failures.sh`), CHANGELOG, CLAUDE.md commands.
+Next step: task 8, the owner decides whether to push the branch and open the PR; then CI and the nightly (it runs on
+the PR, which changes `dev/**`) must be green for all three versions.
 
 ## Goal
 
@@ -177,7 +177,7 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1â€
 - [x] 5. Secret-leak test (D5) against the mock; the real-midPoint variant in task 6.
 - [x] 6. Real-midPoint tests (`*MidpointIT`) for each failure, the healthy user and the self-only user, on all three
   versions; nightly updated; actionlint clean.
-- [ ] 7. ADR 0005 (classification); README (tools, authorizations, dev setup), CHANGELOG, `docs/midpoint-notes.md`,
+- [x] 7. ADR 0005 (classification); README (tools, authorizations, dev setup), CHANGELOG, `docs/midpoint-notes.md`,
   CLAUDE.md commands.
 - [ ] 8. PR: CI green, and the nightly green for all three versions.
 
@@ -273,3 +273,11 @@ Approved by the owner on 2026-12-10 with the recommended option for each of D1â€
   here"); `anyUserWithOwnFailures` added to the client, `FakeMidpoint` can answer by request body for the guard's test.
   Then all 9 new and 15 M1 real-midPoint tests passed on 4.8.15, 4.10.6 and 4.11.1, each from an empty database, and
   `./mvnw verify` passes. The guard itself is tested against the mock only; real 4.8 was probed by hand.
+- 2026-12-11: Task 7 done. ADR 0005 (the rule table, why structure alone wasn't enough, why no looser patterns, and that
+  other connectors come back `unknown` until their messages are added). README: M2 status, the four tools, the rule
+  table's limits, the needed midPoint authorizations (incl. 4.8's `#search` and the item-limited resource read), the
+  seeded failures and `dev/seed-failures.sh`, the security notes now that shadows are read. CHANGELOG, CLAUDE.md (seed
+  command; 74 lines), CONTRIBUTING, and `.claude/rules/mcp-tools.md` (new tools join `SecretLeakTest` and
+  `RemoteModeTest`). `docs/midpoint-notes.md` was kept current in tasks 1 to 6. `./mvnw verify`, actionlint and a
+  check of the edited docs' links pass. Not re-run today: the dev-midPoint commands (Docker Desktop was stopped); they
+  are unchanged and ran many times in tasks 1 to 6. Still not run: `claude mcp add` (no `claude` CLI here).
