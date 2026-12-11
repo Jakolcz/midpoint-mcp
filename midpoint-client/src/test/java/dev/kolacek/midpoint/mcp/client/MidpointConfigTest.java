@@ -2,6 +2,7 @@ package dev.kolacek.midpoint.mcp.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.net.URI;
@@ -59,6 +60,18 @@ class MidpointConfigTest {
         assertThrows(
                 IllegalArgumentException.class,
                 () -> new MidpointConfig(URI.create("https://idm.example.com/midpoint"), " ", "x", null));
+    }
+
+    @Test
+    void allowsNoUserForClientsThatAuthenticateWithTokens() {
+        assertNull(new MidpointConfig(URI.create("https://idm.example.com/midpoint"), null, null, null).username());
+    }
+
+    @Test
+    void requiresAPasswordWithAUserAndAUserWithAPassword() {
+        URI url = URI.create("https://idm.example.com/midpoint");
+        assertThrows(NullPointerException.class, () -> new MidpointConfig(url, "user", null, null));
+        assertThrows(IllegalArgumentException.class, () -> new MidpointConfig(url, null, "secret", null));
     }
 
     @Test

@@ -33,7 +33,7 @@ import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Read-only client for midPoint's REST API at {@code <baseUrl>/ws/rest}, acting as the configured user with HTTP Basic
- * authentication. Thread-safe. Logs nothing.
+ * authentication, or as the user of a bearer token ({@link #withBearerToken}). Thread-safe. Logs nothing.
  */
 public final class MidpointClient implements AutoCloseable {
 
@@ -57,14 +57,21 @@ public final class MidpointClient implements AutoCloseable {
     // OIDs go into URL paths: no dots, slashes, percent signs or query characters.
     private static final Pattern OID = Pattern.compile("[A-Za-z0-9_-]{1,64}");
 
+    // RFC 6750 b64token: nothing that could end the header or add another.
+    private static final Pattern BEARER_TOKEN = Pattern.compile("[A-Za-z0-9._~+/-]+=*");
+
     private final URI restBase;
-    private final String authorization;
+    private final String authorization; // null: no fixed user, see withBearerToken
     private final HttpClient http;
+    private final boolean ownsHttp;
 
     public MidpointClient(MidpointConfig config) {
         restBase = URI.create(config.baseUrl() + "/ws/rest/");
-        authorization = "Basic "
-                + Base64.getEncoder().encodeToString((config.username() + ":" + config.password()).getBytes(UTF_8));
+        authorization = config.username() == null
+                ? null
+                : "Basic "
+                        + Base64.getEncoder()
+                                .encodeToString((config.username() + ":" + config.password()).getBytes(UTF_8));
         // Never follow redirects, so credentials never go to another URL.
         var builder =
                 HttpClient.newBuilder().connectTimeout(CONNECT_TIMEOUT).followRedirects(HttpClient.Redirect.NEVER);
@@ -72,6 +79,29 @@ public final class MidpointClient implements AutoCloseable {
             builder.sslContext(sslContextTrusting(config.caFile()));
         }
         http = builder.build();
+        ownsHttp = true;
+    }
+
+    private MidpointClient(URI restBase, String authorization, HttpClient http) {
+        this.restBase = restBase;
+        this.authorization = authorization;
+        this.http = http;
+        this.ownsHttp = false;
+    }
+
+    /**
+     * A client that acts as the user of {@code token}, an access token midPoint accepts, and shares this client's
+     * connections. Closing it closes nothing; close this client when done with all of them.
+     *
+     * @throws IllegalArgumentException if {@code token} is not a bearer token (RFC 6750)
+     */
+    public MidpointClient withBearerToken(String token) {
+        Objects.requireNonNull(token, "token");
+        if (!BEARER_TOKEN.matcher(token).matches()) {
+            // The message must not echo the value: it is a credential.
+            throw new IllegalArgumentException("Not a bearer token");
+        }
+        return new MidpointClient(restBase, "Bearer " + token, http);
     }
 
     /** The user this client acts as ({@code GET /self}). */
@@ -216,10 +246,15 @@ public final class MidpointClient implements AutoCloseable {
 
     @Override
     public void close() {
-        http.close();
+        if (ownsHttp) {
+            http.close();
+        }
     }
 
     private HttpRequest.Builder request(String path) {
+        if (authorization == null) {
+            throw new IllegalStateException("This midPoint client has no user: call withBearerToken first");
+        }
         return HttpRequest.newBuilder(restBase.resolve(path))
                 .timeout(REQUEST_TIMEOUT)
                 .header("Authorization", authorization)

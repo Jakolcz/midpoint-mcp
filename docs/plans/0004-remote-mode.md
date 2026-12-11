@@ -1,7 +1,7 @@
 # 0004: Remote mode
 
 Status: in progress
-Next step: task 2, bearer authentication per call in `midpoint-client`.
+Next step: task 3, remote login and token exchange in `server`.
 
 ## Goal
 
@@ -152,7 +152,7 @@ Approved by the owner on 2026-12-11 with the recommended option for each of D1â€
   record: the module config each version accepts, which user property the claim matches, whether midPoint checks
   `aud`, `iss` and expiry, its 401 for a bad token, Basic still working beside it; Keycloak exchange (required `aud`,
   `sub` and `preferred_username` kept, expiry); the issuer URL seen from the host and from containers.
-- [ ] 2. `midpoint-client`: bearer authentication per call over the shared `HttpClient`; unit tests.
+- [x] 2. `midpoint-client`: bearer authentication per call over the shared `HttpClient`; unit tests.
 - [ ] 3. `server`: remote login (quarkus-oidc, `quarkus-mcp-server-oidc`, metadata, audience), token exchange per tool
   call, per-user midPoint calls, startup refusals, audit user, error messages per mode. MCP tests for both protocol
   versions with D4's test server: 401 with `resource_metadata` for no, expired, wrong-issuer and wrong-audience tokens;
@@ -203,3 +203,9 @@ Approved by the owner on 2026-12-11 with the recommended option for each of D1â€
   expiry at the subject token's. Details in `docs/midpoint-notes.md`. All 24 real-midPoint tests from M1 and M2 pass
   on every version with the new policy; `./mvnw verify` and actionlint pass. Remote-mode ITs will listen on 8081
   (midPoint has 8080). For the README (task 7): midPoint REST trusts every token of its issuer.
+- 2026-12-11: Task 2 done. `MidpointClient.withBearerToken(token)` returns a client that acts as the token's user and
+  shares the original's `HttpClient`; closing it closes nothing. Tokens must be RFC 6750 b64tokens, so nothing can end
+  the header, and a rejected one is never echoed. `MidpointConfig` takes no user at all (username and password both
+  null) for remote mode, whose client then refuses calls until it has a token. Tests: the bearer header alone is sent,
+  the connections survive closing a bearer client (a mutation that closes them fails it), calls without a user or token
+  never reach midPoint, malformed tokens are rejected. `./mvnw verify` passes.
