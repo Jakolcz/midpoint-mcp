@@ -39,8 +39,8 @@ Mode switching lives in `server/src/main/resources/application.properties` (see 
 
 1. Read-only: no tool creates, changes or deletes anything. Shadows are read with `noFetch` unless a tool documents why not.
 2. Users act as themselves. Remote mode validates the token incl. audience and exchanges it; never forward it, never fall
-   back to an admin account. Service account + `Switch-To-Principal` only as explicit opt-in. Until remote login
-   exists (M3), midPoint tools refuse to run in remote mode.
+   back to an admin account. Service account + `Switch-To-Principal` only as explicit opt-in. HTTP without the remote
+   profile's login refuses midPoint tools.
 3. Every tool returns a dedicated record, never raw midPoint JSON. Passwords, encrypted values, security answers and
    connector configuration secrets never leave the server.
 4. midPoint text (names, descriptions, errors) is untrusted: return it as marked data with length limits. Paginate lists.
