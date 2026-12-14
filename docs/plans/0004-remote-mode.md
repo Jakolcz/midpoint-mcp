@@ -1,8 +1,7 @@
 # 0004: Remote mode
 
-Status: in progress
-Next step: task 8, the owner decides whether to push the branch and open the PR; then CI and the nightly (it runs on
-the PR, which changes `dev/**`) must be green for all three versions.
+Status: done
+Next step: none; M4 (distribution) continues in plan 0005.
 
 ## Goal
 
@@ -170,7 +169,7 @@ Approved by the owner on 2026-12-11 with the recommended option for each of D1â€
 - [x] 7. ADR 0006 (remote login and token exchange); README (remote setup, IdP requirements with the Keycloak example,
   midPoint OIDC module, security model), CHANGELOG, CLAUDE.md (rule 2, commands), `docs/midpoint-notes.md`. Try a
   real MCP client against the dev stack.
-- [ ] 8. PR: CI green, and the nightly green for all three versions.
+- [x] 8. PR: CI green, and the nightly green for all three versions.
 
 ## Verification
 
@@ -293,3 +292,6 @@ Approved by the owner on 2026-12-11 with the recommended option for each of D1â€
   (`MidpointClient.isSearchTerm`, sharing `Mql`'s rule through `Mql.quotable`). `isSafeIssuer` checks the value
   unstripped, as quarkus-oidc gets it, and rejects user info, which the metadata would publish. Tests for both;
   dropping the early check fails the remote test. `./mvnw verify` passes.
+- 2026-12-14: Second-round fixes pushed (`7805ea3`): all 9 checks green, including the nightly on 4.8, 4.10 and 4.11.
+  PR #8 merged into `main` (`c3c72de`; CI and CodeQL green on the merge commit). Plan closed. Left open: reporting the
+  session-binding gap upstream (task 4, waits for the owner) and trying a real MCP client (open questions).
