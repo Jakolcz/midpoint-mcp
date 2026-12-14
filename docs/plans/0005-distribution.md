@@ -1,0 +1,255 @@
+# 0005: Distribution
+
+Status: approved
+Next step: task 1, the container image: Dockerfile on distroless, the stdio smoke script and a CI job that
+builds and smoke-tests the image.
+
+## Goal
+
+Milestone M4 from [docs/brief.md](../brief.md): companies and users can install released builds instead of building
+from source. A tag produces a GitHub release with the server, a multi-architecture container image and a Helm chart,
+each with an SBOM and build provenance that anyone can verify with `gh attestation verify`. Local mode installs in one
+`claude mcp add` line, either from the release download (needs JDK 25) or from the image (needs Docker or Podman).
+Remote mode installs with the Helm chart. An admin guide covers deployment, the identity provider and midPoint setup,
+upgrades, troubleshooting, and companies that can't expose a public HTTPS server to Claude's connectors. The tools
+and both modes behave as in M3.
+
+## Out of scope
+
+- Native executables, MCP Bundles (`.mcpb`) for Claude Desktop, JBang, Homebrew, winget or Scoop packages (see D3).
+- Listing in the MCP registry (in preview, breaking changes and data resets possible) or in Claude's connector
+  directory; Docker Hub, Artifact Hub, Maven Central.
+- Several replicas behind a load balancer (see D5), metrics, an operator, OpenShift Routes, NetworkPolicies in the
+  chart (the guide recommends one).
+- TLS inside the pod: it still terminates at the ingress or proxy, as in M3.
+- Image vulnerability scanning in CI. Dependabot keeps the pinned base image current; scanning can come later.
+- Testing Claude's hosted connectors (claude.ai, Claude Desktop, mobile) against a deployment: it needs a public HTTPS
+  server, which CI doesn't have. The guide describes it from Anthropic's documentation and marks it untested.
+- Code signing with keys of our own or GPG-signed tags. Attestations are signed through Sigstore by GitHub.
+
+## Evidence gathered (2026-12-14)
+
+- **Quarkus 4.0** (guides for container images, CycloneDX, management interface and SmallRye Health; the 4.0.2 BOM):
+  - Container image extensions: jib, docker, podman, buildpack, openshift. Jib needs no Docker daemon to push, builds
+    several platforms with `quarkus.jib.platforms` (the base must be a multi-platform index), and for Java 25 defaults
+    to `registry.access.redhat.com/ubi10/openjdk-25-runtime:1.24`. The docker extension uses
+    `src/main/docker/Dockerfile.jvm` and buildx (`quarkus.docker.buildx.platform`). The guide mentions neither OCI
+    labels nor image SBOMs.
+  - `io.quarkus:quarkus-cyclonedx` (in the BOM) writes a CycloneDX SBOM of the application distribution on every
+    build, as `target/quarkus-run-cyclonedx.json` (JSON by default; `runtime-only`, `embedded.enabled` and
+    `endpoint.enabled` default to false). The `quarkus:dependency-sbom` goal records the full dependency graphs
+    instead.
+  - The management interface (`quarkus.management.enabled`, port 9000) takes health and metrics endpoints and has its
+    own authentication, off by default. SmallRye Health serves `/q/health/live`, `/ready` and `/started`. Neither
+    page says whether quarkus-oidc adds a readiness check, or what the server does when the identity provider is
+    unreachable at startup.
+- **Base images** (registry manifests read on 2026-12-14; nothing pulled):
+
+  | Image | Platforms | User | JDK |
+  |---|---|---|---|
+  | `gcr.io/distroless/java25-debian13:nonroot` | amd64, arm64, s390x, ppc64le, riscv64 | 65532 | 25.0.5.1 |
+  | `eclipse-temurin:25-jre-noble` | amd64, arm64, s390x, ppc64le, riscv64 | root | 25.0.5.1+2 |
+  | `registry.access.redhat.com/ubi10/openjdk-25-runtime` | amd64, arm64, s390x, ppc64le | 185 | 25 (built 2026-12-08) |
+
+  Distroless has no shell or package manager (`:debug-nonroot` adds busybox) and is signed with cosign. Temurin is
+  Ubuntu 24.04 with a shell and apt. UBI 10 has microdnf and Red Hat's OpenJDK build.
+- **GitHub artifact attestations** (docs and the `actions/attest*` READMEs):
+  - `actions/attest@v4` is the action to use. `attest-build-provenance` v4 is a wrapper around it, and
+    `attest-sbom` is being deprecated in its favour. Inputs: `subject-path`, or `subject-name` with `subject-digest`
+    for an image, `push-to-registry`, and `sbom-path` (CycloneDX or SPDX JSON, at most 16 MB).
+  - Permissions: `id-token: write`, `attestations: write`, `contents: read`, plus `packages: write` for registry
+    images. Free for public repositories. GitHub claims no SLSA build level on these pages.
+  - Users verify with `gh attestation verify <file> -R <owner>/<repo>` or
+    `gh attestation verify oci://ghcr.io/<owner>/<image>:<tag> -R <owner>/<repo>`.
+  - Immutable releases (a repository setting): after publishing, the tag and assets can't change and the tag name
+    can't be reused. GitHub then creates a release attestation itself. The docs recommend creating the release as a
+    draft, attaching the assets, then publishing. `gh release verify <tag>` and `gh release verify-asset <tag> <file>`
+    check them.
+- **Helm** (helm.sh and GitHub): Helm 4 is current (4.3.3, 2026-12-06). Helm 3 gets security fixes until February
+  2027. Charts with `apiVersion: v2` work unchanged in Helm 4. `helm push <chart>.tgz oci://ghcr.io/<owner>/charts`
+  publishes to an OCI registry. Since 4.3.3 / 3.22.2, `$ref` to an external location in `values.schema.json` fails.
+  chart-testing (`ct lint`, `ct install`) has action v2.9.0. kubeconform validates rendered manifests with
+  `-kubernetes-version`, `-strict` and `-summary` and reads from stdin.
+- **Claude's connectors** (support.claude.com article 11175166, claude.com/docs/connectors, platform.claude.com IP
+  addresses, code.claude.com MCP docs, the MCPB manifest spec 0.3):
+  - A custom connector in claude.ai, Claude Desktop, Cowork or the mobile apps is called "from Anthropic's cloud
+    infrastructure, rather than from your local device". The server must be reachable from the internet on port 443
+    (no other port). Private networks and VPNs don't work unless the firewall allows Anthropic's outbound ranges
+    `160.79.104.0/21` and `153.61.208.0/20`. All Anthropic customers share those ranges, so they must not be the only
+    access control. The identity provider's metadata and token endpoints are called from the same ranges.
+  - Sign-in: PKCE (S256) always, then CIMD or DCR by default, or "Your own OAuth client" with a client ID (and secret)
+    registered at the identity provider with redirect URI `https://claude.ai/api/mcp/auth_callback`. A 401 with
+    `resource_metadata` is required, the metadata's `resource` must equal the URL as entered, only the first
+    authorization server is used, and Claude asks for `offline_access` when the provider lists it.
+  - Team and Enterprise owners add a custom connector for the organisation; each user then signs in on their own.
+  - Claude Desktop's local servers (`claude_desktop_config.json`) run on the user's machine and use its network.
+    MCP Bundles support `node`, `python`, `binary` and `uv` servers; a Java server would have to ship as `binary` with
+    its own Java runtime.
+  - Claude Code: `claude mcp add --transport http <name> <url>`, sign-in through `/mcp` with a browser and a loopback
+    callback (`--callback-port`, `--client-id`, `--client-secret` for a pre-registered client). The page doesn't say
+    in so many words that Claude Code calls remote servers from the user's machine, but its wording about servers on
+    the local network implies it. Not observed yet.
+- **This repository**: the server is packaged as Quarkus' fast-jar (`server/target/quarkus-app/`), and `PingStdioIT`,
+  `UserToolsStdioIT`, `RemoteStartupIT` and `RemoteModeMidpointIT` run exactly that layout. The project version is
+  `0.1.0-SNAPSHOT`, the license Apache-2.0, the repository public. Dependabot covers Maven and Actions; the brief asks
+  for Docker once a Dockerfile exists. Remote mode refuses an `OIDC_ISSUER_URL` over plain HTTP to another machine,
+  and the dev Keycloak issues tokens for `http://localhost:8180` ([docs/midpoint-notes.md](../midpoint-notes.md)), so
+  a pod in a cluster can't use the dev realm as it is.
+
+## Decisions
+
+Approved by the owner on 2026-12-14 with the recommended option for each of D1–D5.
+
+- **D1. How the image is built.**
+  - **A (recommended): a Dockerfile built with buildx.** It copies the tested `quarkus-app/` onto the base image, for
+    linux/amd64 and linux/arm64. It has no `RUN` step, so building for arm64 needs no emulation. Dependabot's
+    `docker` ecosystem keeps the base image's pinned digest current, and BuildKit can attach an image SBOM.
+  - B: the Quarkus Jib extension. No Dockerfile and no daemon, and the layers are split automatically. But the base
+    image is a property in `application.properties`, where Dependabot can't update it, and the image SBOM needs a
+    separate scanner.
+- **D2. Base image.**
+  - **A (recommended): `gcr.io/distroless/java25-debian13:nonroot`.** No shell or package manager, so the fewest
+    packages to patch and nothing for an attacker to use. It runs as 65532 without any setup and is signed with cosign.
+    For debugging, `kubectl debug` or the `:debug-nonroot` variant.
+  - B: `eclipse-temurin:25-jre-noble`. Familiar, with a shell, but it runs as root unless the Dockerfile sets a user,
+    and Ubuntu's packages bring more scanner findings.
+  - C: `ubi10/openjdk-25-runtime`, Quarkus' default. Red Hat's OpenJDK, UID 185, fits OpenShift shops. It has a shell
+    and microdnf, and its tags don't name the JDK patch.
+- **D3. Local install.**
+  - **A (recommended): the release zip and the image.** The zip is the tested `quarkus-app/` directory
+    (`java -jar midpoint-mcp-<version>/quarkus-run.jar`, needs JDK 25); the image runs stdio with
+    `docker run -i --rm -e MIDPOINT_URL -e MIDPOINT_USERNAME -e MIDPOINT_PASSWORD ghcr.io/jakolcz/midpoint-mcp:<version>`.
+    The README gives the `claude mcp add` line for each, and the release workflow smoke-tests both.
+  - B: A plus an MCP Bundle for Claude Desktop. One click to install, and the password is kept in the OS keychain.
+    But the bundle needs its own Java runtime for each platform (Windows x64, macOS arm64 and x64, Linux), built on
+    each runner OS, and unsigned executables run into Gatekeeper and SmartScreen. It could be its own plan.
+  - C: native executables (GraalVM / Mandrel). No Java needed, but a build per OS, native-image configuration for
+    Jackson and OIDC, slow builds, and the same signing problem.
+- **D4. How far CI tests the Helm chart.**
+  - **A (recommended): static checks on every pull request, plus an install into kind.** Every pull request runs
+    `helm lint` and pipes `helm template` (default values and a full example) into `kubeconform -strict` for
+    the oldest and newest Kubernetes versions still supported upstream. The nightly, and pull requests that change
+    the chart or the Dockerfile, also install the chart into kind with the image just built, and wait until the pod
+    is ready under the restricted pod security standard. That proves the security context (read-only root
+    filesystem, non-root) and the probes work. Tool calls through the chart are not tested: they would need an
+    identity provider with TLS inside the cluster (see Evidence).
+  - B: static checks only. Cheap, but a chart that renders can still fail to start (writable paths, user, probes).
+  - C: end to end in kind: Keycloak with TLS, midPoint and the chart, two users calling tools. It is the strongest
+    test, but it brings a second dev stack to maintain.
+- **D5. Replicas and MCP sessions.**
+  - **A (recommended): one replica by default, and the documentation says why.** A 2025-11-25 session and its owner
+    (`SessionOwners`) live in the memory of one pod. With several replicas, a 2025-11-25 client needs session
+    affinity on the `Mcp-Session-Id` header; 2026-07-28 is stateless. The guide explains this and marks several
+    replicas as untested. A restarted pod ends open 2025-11-25 sessions, and clients start new ones.
+  - B: support several replicas now: affinity settings in the chart, and two replicas in the kind test (with D4 C,
+    since it needs tool calls).
+
+## Decided here (no owner decision needed)
+
+- **What is released**, from one workflow and one build. Everything is published from a pushed tag `vX.Y.Z`, never
+  from a branch:
+  - `midpoint-mcp-<version>.zip`: the `quarkus-app/` directory that `./mvnw verify` built and tested. An uber-jar
+    would be a second, untested build.
+  - its CycloneDX SBOM;
+  - the image `ghcr.io/jakolcz/midpoint-mcp:<version>` for amd64 and arm64;
+  - the chart `oci://ghcr.io/jakolcz/charts/midpoint-mcp`, whose version is the app version.
+- **Versions**: the release commit sets the Maven version to `X.Y.Z` and moves the CHANGELOG's Unreleased section
+  under it. The workflow refuses a tag that doesn't match the Maven version. The next commit sets `X.Y+1.0-SNAPSHOT`.
+  `docs/releasing.md` lists the steps. Pushing the tag is the owner's step.
+- **SBOM and provenance**: `quarkus-cyclonedx` (build-time only: no embedded SBOM, no endpoint) produces the app
+  SBOM. BuildKit adds the image SBOM, which covers the OS packages and the JDK. `actions/attest@v4` attests build
+  provenance for the zip, the image and the chart (both pushed to the registry) and the SBOM for the zip and the
+  image. The release is created as a draft, gets its assets, and is published last, so with immutable releases on,
+  GitHub adds a release attestation. The README shows the `gh attestation verify` and `gh release verify` commands.
+  It claims no SLSA level.
+- **Workflow shape**: `release.yml` runs on `v*` tags. On pull requests that change it, the Dockerfile or the chart,
+  it runs as a dry run that builds everything and pushes nothing. The build job has `contents: read`; only the
+  publish job, which runs for tags only, gets `contents: write`, `packages: write`, `id-token: write` and
+  `attestations: write`. Before the release is published, the zip and the pushed image run the stdio smoke test.
+  Actions are pinned by SHA as everywhere.
+- **Image**: the default command is local mode (stdio), as with the jar; remote mode is `QUARKUS_PROFILE=remote`,
+  which the chart sets. The image declares no shell entrypoint, has OCI labels (`source`, `version`, `revision`,
+  `licenses`), and sets the JVM to use a share of the container's memory. A small script `dev/smoke-stdio.sh <command…>`
+  sends `initialize` and calls `ping` over stdio, and fails on any line on stdout that is not an MCP message. CI and
+  the release workflow run it against the zip and the image.
+- **Chart** (`charts/midpoint-mcp`, hand-written; the generated quarkus-helm charts are harder to review):
+  - Values: the settings from the README's configuration table. The client secret comes from an existing Secret only
+    (`oidc.existingSecret`), never from a value. midPoint's CA comes from a ConfigMap mounted for `MIDPOINT_CA_FILE`.
+  - Optional Ingress that routes only `/mcp` and the metadata path. `replicaCount: 1`.
+  - Pod and container security context meet the `restricted` pod security standard: non-root, read-only root
+    filesystem with an `emptyDir` wherever the task finds the server must write, no privilege escalation, all
+    capabilities dropped, `RuntimeDefault` seccomp.
+  - Probes `httpGet` the public metadata endpoint, which answers without a token. No health extension: it would report
+    nothing more, since readiness must not depend on midPoint. It can come later with metrics on the management port.
+- **Dependabot** gains the `docker` ecosystem for the Dockerfile, weekly, outside the groups. The chart has no
+  dependencies, so it needs no `helm` entry.
+- **Admin guide**: `docs/admin-guide.md` covers:
+  - installing with Helm, with plain Docker or Podman, and from the zip;
+  - configuration;
+  - setting up the identity provider (Keycloak example) and midPoint;
+  - reverse proxy and ingress;
+  - getting Claude to the server, in three ways: (1) a public HTTPS endpoint for Claude's hosted connectors, with the
+    callback URL, the "Your own OAuth client" sign-in method for Keycloak, Anthropic's outbound ranges, and the
+    reminder that the identity provider must be reachable from them too; (2) remote mode on the intranet with clients
+    that run on the user's machine (Claude Code); (3) local mode for each user;
+  - audit log lines, upgrades, verifying a release, troubleshooting by the server's error messages, and a security
+    checklist.
+
+  The README keeps a short install section and links to the guide. Everything copied from Anthropic's documentation
+  is dated, since it can change.
+- **ADR 0007** records D1–D5 and the release design.
+
+## Open questions (not blocking)
+
+- What the server does when the identity provider is unreachable at startup (fails, or retries later). Task 2
+  observes it, because it decides how the pod behaves when the identity provider is down. The guide records it.
+- Whether Claude Code calls a remote server from the user's machine (implied by its docs, not observed). It needs the
+  Claude Code CLI on the dev machine, as in plan 0004.
+- Claude's hosted connectors against a real deployment: possible after the first release, if the owner deploys one.
+- MCP registry listing once it is GA; several replicas (D5 B); MCP Bundles (D3 B).
+- From plan 0004, still waiting for the owner: reporting the session-binding gap to the Quarkus MCP extension.
+
+## Tasks
+
+- [ ] 1. Image: Dockerfile (D1, D2) with the base image pinned by digest, OCI labels and JVM memory settings, plus
+  `.dockerignore`; `dev/smoke-stdio.sh`; a CI job that builds the image for linux/amd64, runs the smoke test through
+  `docker run -i`, and checks that remote mode without settings stops with its startup message. Record the image size
+  and what the server writes to disk (for the read-only root filesystem). Dependabot `docker` entry. actionlint.
+- [ ] 2. Helm chart `charts/midpoint-mcp` (values, Secret and CA references, optional Ingress, restricted security
+  context, probes, NOTES.txt), CI checks per D4. Observe and record startup when the identity provider is
+  unreachable.
+- [ ] 3. `quarkus-cyclonedx` and the release workflow: version check, build and test, zip, multi-platform image with
+  SBOM, chart package, attestations, smoke tests of the zip and the pushed image, draft release with notes from the
+  CHANGELOG, then publish. Dry run on the pull request. `docs/releasing.md`. actionlint.
+- [ ] 4. `docs/github-setup.md` and `docs/github/ruleset-main.json`: new required checks, immutable releases, public
+  visibility for the GHCR image and chart packages (packages pushed from Actions start private). The owner runs these.
+- [ ] 5. `docs/admin-guide.md` as above.
+- [ ] 6. ADR 0007; README (install from a release, verifying a release, status M4), CHANGELOG, CLAUDE.md commands
+  (image build, smoke test, chart checks), SECURITY.md (supported versions), `.claude/rules/github-workflows.md`
+  (release and attestation rules).
+- [ ] 7. PR: CI green, including the release dry run, and the nightly green for all three versions.
+- [ ] 8. First release `v0.1.0`, after the merge and the owner's go-ahead (the owner pushes the tag). Then the release
+  workflow is green; `gh attestation verify` passes for the zip, the image and the chart, and `gh release verify` for
+  the release; and installing from the release by the README alone works: the zip and the image in local mode call
+  `whoami` against the dev midPoint, and the chart from GHCR installs into kind.
+
+## Verification
+
+| Check | Command | Expected |
+|---|---|---|
+| Build and PR tests | `./mvnw verify` | `BUILD SUCCESS`, the CycloneDX SBOM in `server/target/`; no Docker needed |
+| Image | `docker build` per the README, then `dev/smoke-stdio.sh docker run -i --rm <image>` | `ping` answers, stdout carries only MCP messages; the image runs as non-root |
+| Chart | `helm lint charts/midpoint-mcp`; `helm template … \| kubeconform -strict -summary -kubernetes-version <v>` | no errors, all resources valid for both Kubernetes versions |
+| Chart in kind (D4 A) | nightly job | pod ready under the restricted pod security standard |
+| Workflows | `actionlint` | no output, exit 0 |
+| Release dry run | `release.yml` on the PR | everything builds and the smoke tests pass; nothing pushed |
+| Release | tag `v0.1.0` (owner) | release published; `gh attestation verify` and `gh release verify` pass; README install works |
+
+## Progress log
+
+- 2026-12-14: Plan 0004 closed after PR #8 merged. Researched for this draft: Quarkus 4.0's container image,
+  CycloneDX, management and health guides; base image manifests (platforms, user, JDK); GitHub artifact attestations
+  and immutable releases; Helm 4, chart-testing and kubeconform; Anthropic's documentation on custom connectors, their
+  outbound IP ranges, sign-in and callback URLs; Claude Code's MCP page; the MCPB manifest; the MCP registry (preview).
+  Nothing built or run yet. Draft waits for the owner's decisions D1–D5.
+- 2026-12-14: Owner approved the draft with the recommended options for D1–D5. Plan moved out of `drafts/`.
