@@ -1,8 +1,8 @@
 # 0005: Distribution
 
-Status: approved
-Next step: task 1, the container image: Dockerfile on distroless, the stdio smoke script and a CI job that
-builds and smoke-tests the image.
+Status: in progress
+Next step: task 2, the Helm chart; first check that the server recovers once the identity provider is reachable,
+and choose the readiness probe.
 
 ## Goal
 
@@ -168,8 +168,8 @@ Approved by the owner on 2026-12-14 with the recommended option for each of D1â€
   `attestations: write`. Before the release is published, the zip and the pushed image run the stdio smoke test.
   Actions are pinned by SHA as everywhere.
 - **Image**: the default command is local mode (stdio), as with the jar; remote mode is `QUARKUS_PROFILE=remote`,
-  which the chart sets. The image declares no shell entrypoint, has OCI labels (`source`, `version`, `revision`,
-  `licenses`), and sets the JVM to use a share of the container's memory. A small script `dev/smoke-stdio.sh <commandâ€¦>`
+  which the chart sets. The image declares no shell entrypoint, has OCI labels (`source` and `licenses` in the
+  Dockerfile; the release workflow adds `version` and `revision`), and sets the JVM to use a share of the container's memory. A small script `dev/smoke-stdio.sh <commandâ€¦>`
   sends `initialize` and calls `ping` over stdio, and fails on any line on stdout that is not an MCP message. CI and
   the release workflow run it against the zip and the image.
 - **Chart** (`charts/midpoint-mcp`, hand-written; the generated quarkus-helm charts are harder to review):
@@ -177,10 +177,13 @@ Approved by the owner on 2026-12-14 with the recommended option for each of D1â€
     (`oidc.existingSecret`), never from a value. midPoint's CA comes from a ConfigMap mounted for `MIDPOINT_CA_FILE`.
   - Optional Ingress that routes only `/mcp` and the metadata path. `replicaCount: 1`.
   - Pod and container security context meet the `restricted` pod security standard: non-root, read-only root
-    filesystem with an `emptyDir` wherever the task finds the server must write, no privilege escalation, all
+    filesystem with an `emptyDir` at `/tmp`, the only place the server writes (task 1), no privilege escalation, all
     capabilities dropped, `RuntimeDefault` seccomp.
-  - Probes `httpGet` the public metadata endpoint, which answers without a token. No health extension: it would report
-    nothing more, since readiness must not depend on midPoint. It can come later with metrics on the management port.
+  - Probes: no health extension. It would report nothing more, since readiness must not depend on midPoint, and it
+    can come later with metrics on the management port. Liveness is a TCP check on the HTTP port. Changed in task 1:
+    the public metadata endpoint first chosen for the probes answers 404 until quarkus-oidc has reached the identity
+    provider, so a liveness probe on it would restart pods whenever the identity provider is down. Whether readiness
+    uses it is decided in task 2.
 - **Dependabot** gains the `docker` ecosystem for the Dockerfile, weekly, outside the groups. The chart has no
   dependencies, so it needs no `helm` entry.
 - **Admin guide**: `docs/admin-guide.md` covers:
@@ -201,8 +204,9 @@ Approved by the owner on 2026-12-14 with the recommended option for each of D1â€
 
 ## Open questions (not blocking)
 
-- What the server does when the identity provider is unreachable at startup (fails, or retries later). Task 2
-  observes it, because it decides how the pod behaves when the identity provider is down. The guide records it.
+- Answered in task 1: with the identity provider unreachable, remote mode starts anyway, and quarkus-oidc tries again
+  on the next request. Until then `/mcp` answers 500, not 401, and the metadata endpoint answers 404. Still open:
+  whether both recover once the identity provider is back (task 2). The guide records it.
 - Whether Claude Code calls a remote server from the user's machine (implied by its docs, not observed). It needs the
   Claude Code CLI on the dev machine, as in plan 0004.
 - Claude's hosted connectors against a real deployment: possible after the first release, if the owner deploys one.
@@ -211,13 +215,13 @@ Approved by the owner on 2026-12-14 with the recommended option for each of D1â€
 
 ## Tasks
 
-- [ ] 1. Image: Dockerfile (D1, D2) with the base image pinned by digest, OCI labels and JVM memory settings, plus
-  `.dockerignore`; `dev/smoke-stdio.sh`; a CI job that builds the image for linux/amd64, runs the smoke test through
+- [x] 1. Image: Dockerfile (D1, D2) with the base image pinned by digest, OCI labels and JVM memory settings, plus
+  `.dockerignore`; `dev/smoke-stdio.sh`; CI's build job builds the image for linux/amd64, runs the smoke test through
   `docker run -i`, and checks that remote mode without settings stops with its startup message. Record the image size
   and what the server writes to disk (for the read-only root filesystem). Dependabot `docker` entry. actionlint.
 - [ ] 2. Helm chart `charts/midpoint-mcp` (values, Secret and CA references, optional Ingress, restricted security
-  context, probes, NOTES.txt), CI checks per D4. Observe and record startup when the identity provider is
-  unreachable.
+  context, probes, NOTES.txt), CI checks per D4. Check that `/mcp` and the metadata endpoint recover once the
+  identity provider is reachable again, then choose the readiness probe.
 - [ ] 3. `quarkus-cyclonedx` and the release workflow: version check, build and test, zip, multi-platform image with
   SBOM, chart package, attestations, smoke tests of the zip and the pushed image, draft release with notes from the
   CHANGELOG, then publish. Dry run on the pull request. `docs/releasing.md`. actionlint.
@@ -253,3 +257,20 @@ Approved by the owner on 2026-12-14 with the recommended option for each of D1â€
   outbound IP ranges, sign-in and callback URLs; Claude Code's MCP page; the MCPB manifest; the MCP registry (preview).
   Nothing built or run yet. Draft waits for the owner's decisions D1â€“D5.
 - 2026-12-14: Owner approved the draft with the recommended options for D1â€“D5. Plan moved out of `drafts/`.
+- 2026-12-14: Task 1 done. `server/Dockerfile` copies the tested `quarkus-app/` onto
+  `gcr.io/distroless/java25-debian13:nonroot`, pinned by its index digest, with `COPY` steps only. Its JRE layer is
+  Temurin 25.0.5.1, the same build as `eclipse-temurin:25-jre`. The image runs as 65532, starts in local mode, and
+  passes `-XX:+DisplayVMOutputToStderr`, so JVM warnings can't reach stdout, and `-XX:MaxRAMPercentage=75`. The
+  labels `version` and `revision` are left to the release workflow (task 3).
+  - Size: 348 MB unpacked, of which the application is 22 MB in four layers, the dependencies first.
+  - `dev/smoke-stdio.sh <commandâ€¦>` sends `initialize`, calls `ping`, and fails if any stdout line is not a JSON-RPC
+    message. It passes with the jar on Windows and with `docker run -i` (about 2 s each). It fails on a stray stdout
+    line and on a server that never answers (after 60 s).
+  - CI's build job builds the image after `./mvnw verify`, runs the smoke test through it, and checks that remote mode
+    without its settings stops with `RemoteSettings`' message. With no settings at all, quarkus-oidc stops first
+    (`quarkus.oidc.auth-server-url`), and without `OIDC_CLIENT_ID` quarkus-oidc-client does. So the check sets those
+    two, as `RemoteStartupIT` does.
+  - Running in remote mode, the server writes only `/tmp/hsperfdata_nonroot` and `/tmp/vertx-cache` (`docker diff`).
+  - With the identity provider unreachable, remote mode starts, `/mcp` answers 500 and the metadata endpoint 404.
+    The probe decision above changed because of this.
+  - Dependabot gains the `docker` ecosystem for `/server`. actionlint is clean; `./mvnw verify` passes.

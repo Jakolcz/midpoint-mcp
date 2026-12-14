@@ -12,6 +12,12 @@ updates:
         patterns: ["org.junit*", "org.assertj*", "org.mockito*", "io.rest-assured*", "org.wiremock*", "org.testcontainers*"]
         update-types: [minor, patch]
 
+  # The base image in server/Dockerfile; its pinned digest is updated when the tag moves.
+  - package-ecosystem: docker
+    directory: /server
+    schedule:
+      interval: weekly
+
   - package-ecosystem: github-actions
     directory: /
     schedule:
