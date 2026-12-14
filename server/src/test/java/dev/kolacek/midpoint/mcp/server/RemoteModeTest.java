@@ -377,16 +377,19 @@ class RemoteModeTest {
     void argumentsAreCheckedBeforeTheIdentityProviderIsAsked() {
         String token = token("mcp.reader");
         exchanges(idp, token, "midpoint-token-for-reader");
-        Map<String, Map<String, Object>> rejected = Map.of(
-                "find_user", Map.of("query", " "),
-                "get_user_access", Map.of("userOid", "x y"),
-                "list_user_accounts", Map.of("userOid", P + "107", "limit", 0),
-                "list_provisioning_errors", Map.of("days", 0),
-                "explain_provisioning_failure", Map.of("userOid", P + "107", "resourceOid", "a b"));
+        List<Map.Entry<String, Map<String, Object>>> rejected = List.of(
+                Map.entry("find_user", Map.of("query", " ")),
+                Map.entry("find_user", Map.of("query", "a\\b")),
+                Map.entry("find_user", Map.of("query", "a\tb")),
+                Map.entry("get_user_access", Map.of("userOid", "x y")),
+                Map.entry("list_user_accounts", Map.of("userOid", P + "107", "limit", 0)),
+                Map.entry("list_provisioning_errors", Map.of("days", 0)),
+                Map.entry("explain_provisioning_failure", Map.of("userOid", P + "107", "resourceOid", "a b")));
         try (var client =
                 McpAssured.newStreamableClient().setBearerToken(token).build().connect()) {
             var calls = client.when();
-            rejected.forEach((tool, args) -> calls.toolsCall(tool, args, response -> assertTrue(response.isError())));
+            rejected.forEach(call ->
+                    calls.toolsCall(call.getKey(), call.getValue(), response -> assertTrue(response.isError())));
             calls.thenAssertResults();
         }
 

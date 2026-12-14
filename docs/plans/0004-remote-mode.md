@@ -287,3 +287,9 @@ Approved by the owner on 2026-12-11 with the recommended option for each of D1â€
   inside the leak scan). New tests: `RemoteSettingsTest`, `SessionOwnersTest`, three in `RemoteModeTest`, the
   lifecycle in `SessionBindingTest`, three refusals in `RemoteStartupIT`; mutations (exchanging eagerly, dropping the
   404 clean-up) each fail theirs. `./mvnw verify` passes.
+- 2026-12-14: Review fixes pushed (`d1e0cbd`): all 9 checks green again, including the nightly on 4.8, 4.10 and 4.11.
+  Second review round: no blocking issues, 2 small comments, both handled. `find_user` rejects a query with a
+  backslash or control character before it takes the client, so such input no longer reaches the identity provider
+  (`MidpointClient.isSearchTerm`, sharing `Mql`'s rule through `Mql.quotable`). `isSafeIssuer` checks the value
+  unstripped, as quarkus-oidc gets it, and rejects user info, which the metadata would publish. Tests for both;
+  dropping the early check fails the remote test. `./mvnw verify` passes.

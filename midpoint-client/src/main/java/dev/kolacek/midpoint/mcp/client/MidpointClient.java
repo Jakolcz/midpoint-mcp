@@ -235,6 +235,11 @@ public final class MidpointClient implements AutoCloseable {
         return value != null && OID.matcher(value).matches();
     }
 
+    /** Whether {@link #findUsers} takes {@code term}: no backslash or control character. */
+    public static boolean isSearchTerm(String term) {
+        return term != null && Mql.quotable(term);
+    }
+
     private static String checkOid(String oid) {
         Objects.requireNonNull(oid, "oid");
         if (!isOid(oid)) {

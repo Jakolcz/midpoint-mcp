@@ -108,11 +108,15 @@ class RemoteSettings {
         }
     }
 
-    /** {@code https}, or {@code http} to this machine, as midPoint's own URL must be. */
+    /**
+     * {@code https}, or {@code http} to this machine, as midPoint's own URL must be; no user info, since quarkus-oidc
+     * publishes the issuer in the unauthenticated metadata. Not stripped: quarkus-oidc takes the value as it is.
+     */
     static boolean isSafeIssuer(String url) {
         try {
-            URI uri = new URI(url.strip());
+            URI uri = new URI(url);
             return uri.getHost() != null
+                    && uri.getRawUserInfo() == null
                     && ("https".equalsIgnoreCase(uri.getScheme())
                             || ("http".equalsIgnoreCase(uri.getScheme()) && MidpointConfig.isLoopback(uri.getHost())));
         } catch (URISyntaxException e) {

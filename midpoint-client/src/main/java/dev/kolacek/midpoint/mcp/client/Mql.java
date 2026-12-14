@@ -12,14 +12,16 @@ final class Mql {
 
     private Mql() {}
 
+    /** Whether {@link #quote} takes {@code value}: the query language has no escape for backslashes or controls. */
+    static boolean quotable(String value) {
+        return value.chars().noneMatch(c -> c == '\\' || Character.isISOControl(c));
+    }
+
     /** Returns {@code value} as a double-quoted query literal that midPoint reads back as exactly {@code value}. */
     static String quote(String value) {
-        for (int i = 0; i < value.length(); i++) {
-            char c = value.charAt(i);
-            if (c == '\\' || Character.isISOControl(c)) {
-                // The message must not echo the value: it is caller input.
-                throw new IllegalArgumentException("Search values must not contain backslashes or control characters");
-            }
+        if (!quotable(value)) {
+            // The message must not echo the value: it is caller input.
+            throw new IllegalArgumentException("Search values must not contain backslashes or control characters");
         }
         return '"' + value.replace("\"", "\\\"") + '"';
     }

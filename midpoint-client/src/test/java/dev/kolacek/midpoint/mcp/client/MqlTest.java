@@ -45,5 +45,7 @@ class MqlTest {
     void rejectsValuesTheGrammarCannotRepresent(String value) {
         var e = assertThrows(IllegalArgumentException.class, () -> Mql.quote(value));
         assertFalse(e.getMessage().contains(value), "the message must not echo caller input");
+        // Callers check up front with the same rule, before anything else is called.
+        assertFalse(MidpointClient.isSearchTerm(value));
     }
 }

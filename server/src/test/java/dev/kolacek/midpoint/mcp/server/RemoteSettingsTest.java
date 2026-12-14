@@ -60,9 +60,12 @@ class RemoteSettingsTest {
                 "http://10.0.0.5/realms/example",
                 "http://localhost.example.com/realms/x",
                 "ftp://sso.example.com",
-                "sso.example.com/realms/example"
+                "sso.example.com/realms/example",
+                " https://sso.example.com/realms/example",
+                "https://sso.example.com/realms/example ",
+                "https://client:secret@sso.example.com/realms/example"
             })
-    void rejectsIssuersReachedInCleartext(String url) {
+    void rejectsIssuersReachedInCleartextOrPublishedWithCredentials(String url) {
         assertFalse(RemoteSettings.isSafeIssuer(url), url);
     }
 }
