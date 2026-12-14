@@ -14,3 +14,13 @@ until [ "$(curl -s --connect-timeout 5 --max-time 10 -o /dev/null -w '%{http_cod
   sleep 5
 done
 echo "midPoint at $base is ready"
+# Remote mode's identity provider (plan 0004); it usually starts well before midPoint.
+realm=${KEYCLOAK_REALM_URL:-http://localhost:8180/realms/midpoint}
+until [ "$(curl -s --connect-timeout 5 --max-time 10 -o /dev/null -w '%{http_code}' "$realm/.well-known/openid-configuration")" = 200 ]; do
+  if [ "$SECONDS" -ge "$deadline" ]; then
+    echo "Keycloak realm at $realm not ready after ${timeout}s" >&2
+    exit 1
+  fi
+  sleep 5
+done
+echo "Keycloak realm at $realm is ready"

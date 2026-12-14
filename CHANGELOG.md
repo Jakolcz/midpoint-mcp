@@ -8,14 +8,13 @@ and versions follow [Semantic Versioning](https://semver.org/).
 ### Added
 
 - `ping` tool that checks the server is running.
-- Local mode (MCP over stdio) and remote mode (MCP over Streamable HTTP, no authentication yet) from one build.
+- Local mode (MCP over stdio) and remote mode (MCP over Streamable HTTP) from one build.
 - Support for MCP protocol versions 2025-11-25 and 2026-07-28.
 - `whoami` tool: the midPoint user the server acts as.
 - `find_user` tool: users whose username, full name or e-mail address contains a text, ignoring case and accents,
   paged and sorted by username.
 - midPoint connection settings `MIDPOINT_URL`, `MIDPOINT_USERNAME`, `MIDPOINT_PASSWORD` and `MIDPOINT_CA_FILE`;
-  `https` is required unless midPoint runs on the same machine. midPoint tools work in local mode only until remote
-  mode gets per-user login.
+  `https` is required unless midPoint runs on the same machine.
 - One audit log line per tool call (midPoint user, tool, target OID, outcome, duration).
 - Development midPoint in Docker Compose (`dev/compose.yaml`) with test users, and nightly tests against midPoint 4.8,
   4.10 and 4.11.
@@ -27,7 +26,18 @@ and versions follow [Semantic Versioning](https://semver.org/).
   rules (`target_unreachable`, `credentials_rejected`, `account_already_exists`, `mapping_error`, `unknown`).
 - Development midPoint gains an OpenLDAP target system and `dev/seed-failures.sh`, which seeds four provisioning
   failures.
+- Remote mode logs users in: every request needs an access token from the identity provider (`OIDC_ISSUER_URL`) with
+  the server's public URL (`MCP_PUBLIC_URL`) as its audience, and the server publishes OAuth protected-resource
+  metadata for MCP clients. Each tool call exchanges the user's token for a midPoint token (RFC 8693, as
+  `OIDC_CLIENT_ID` with `OIDC_CLIENT_SECRET`, optionally for `MIDPOINT_TOKEN_AUDIENCE`), so the user acts as
+  themself in midPoint.
+- In remote mode an MCP session belongs to the user who opened it; anyone else using its ID gets 404.
+- Development stack gains Keycloak with the test users and a security policy that lets midPoint's REST accept its
+  tokens; nightly tests run remote mode against it.
 
 ### Changed
 
 - midPoint's HTTP 404 is reported as "the object does not exist, or MIDPOINT_URL lacks the context path".
+- Remote mode is no longer open: `ping` needs a token too, and the midPoint tools, which refused to run there, now act
+  as the logged-in user. It refuses to start without its settings or with `MIDPOINT_USERNAME` or `MIDPOINT_PASSWORD`
+  set, and no longer serves the older SSE transport (MCP 2024-11-05).

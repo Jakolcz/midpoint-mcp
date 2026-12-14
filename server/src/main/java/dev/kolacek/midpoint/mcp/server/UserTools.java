@@ -2,6 +2,7 @@ package dev.kolacek.midpoint.mcp.server;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonPropertyDescription;
+import dev.kolacek.midpoint.mcp.client.MidpointClient;
 import dev.kolacek.midpoint.mcp.client.MidpointUser;
 import io.quarkiverse.mcp.server.Tool;
 import io.quarkiverse.mcp.server.ToolArg;
@@ -83,7 +84,7 @@ public class UserTools {
         return calls.run(
                 "whoami",
                 client -> {
-                    MidpointUser user = client.self();
+                    MidpointUser user = client.get().self();
                     return new Whoami(
                             Untrusted.cap(user.oid()),
                             Untrusted.cap(user.name()),
@@ -134,13 +135,12 @@ public class UserTools {
                     if (offset < 0) {
                         throw new ToolCallException("offset must not be negative.");
                     }
-                    List<MidpointUser> found;
-                    try {
-                        // One more than asked for tells whether another page exists; midPoint returns no count.
-                        found = client.findUsers(term, offset, limit + 1);
-                    } catch (IllegalArgumentException e) {
-                        throw new ToolCallException(e.getMessage()); // written by Mql, never echoes the query
+                    // Checked here, not left to the query builder: client.get() may call the identity provider.
+                    if (!MidpointClient.isSearchTerm(term)) {
+                        throw new ToolCallException("query must not contain backslashes or control characters.");
                     }
+                    // One more than asked for tells whether another page exists; midPoint returns no count.
+                    List<MidpointUser> found = client.get().findUsers(term, offset, limit + 1);
                     List<FoundUser> users =
                             found.stream().limit(limit).map(UserTools::found).toList();
                     return new FoundUsers(users, offset, limit, found.size() > limit);

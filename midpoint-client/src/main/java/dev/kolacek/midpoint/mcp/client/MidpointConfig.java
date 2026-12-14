@@ -9,8 +9,9 @@ import java.util.Objects;
  * How to reach one midPoint.
  *
  * @param baseUrl midPoint's URL including the context path, e.g. {@code https://idm.example.com/midpoint}. Must be
- *     {@code https}, except for a midPoint on this machine: Basic authentication sends the password with every request.
- * @param username the midPoint user the client acts as
+ *     {@code https}, except for a midPoint on this machine: every request carries a password or a bearer token.
+ * @param username the midPoint user the client acts as, or {@code null} together with {@code password} for a client
+ *     without a fixed user, whose calls each need a token ({@link MidpointClient#withBearerToken})
  * @param password that user's password; never printed by {@link #toString()}
  * @param caFile PEM file with CA certificates to trust in addition to the JVM's default ones, or {@code null}
  */
@@ -18,9 +19,11 @@ public record MidpointConfig(URI baseUrl, String username, String password, Path
 
     public MidpointConfig {
         Objects.requireNonNull(baseUrl, "baseUrl");
-        Objects.requireNonNull(password, "password");
-        if (username == null || username.isBlank()) {
-            throw new IllegalArgumentException("midPoint username must not be blank");
+        if (username != null || password != null) {
+            Objects.requireNonNull(password, "password");
+            if (username == null || username.isBlank()) {
+                throw new IllegalArgumentException("midPoint username must not be blank");
+            }
         }
         String scheme = baseUrl.getScheme();
         if (baseUrl.getHost() == null || scheme == null) {
@@ -40,7 +43,8 @@ public record MidpointConfig(URI baseUrl, String username, String password, Path
         baseUrl = URI.create(baseUrl.toString().replaceAll("/+$", ""));
     }
 
-    private static boolean isLoopback(String host) {
+    /** Whether {@code host} is this machine: {@code localhost} or a loopback IP literal, without a DNS lookup. */
+    public static boolean isLoopback(String host) {
         if (host.equalsIgnoreCase("localhost")) {
             return true;
         }

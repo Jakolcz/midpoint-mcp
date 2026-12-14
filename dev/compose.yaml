@@ -1,5 +1,5 @@
-# Development and test midPoint with seeded users, and an LDAP server as the target system for seeded provisioning
-# failures. Never expose it: the passwords below are public.
+# Development and test midPoint with seeded users, an LDAP server as the target system for seeded provisioning
+# failures, and Keycloak as the identity provider for remote mode. Never expose it: the passwords below are public.
 #
 #   docker compose -f dev/compose.yaml up -d            # midPoint 4.11, PostgreSQL 17
 #   dev/wait-for-midpoint.sh && dev/seed-failures.sh    # then trigger the seeded provisioning failures
@@ -9,6 +9,7 @@
 #
 # Based on Evolveum's https://github.com/Evolveum/midpoint-docker/blob/master/docker-compose.yml.
 # GUI and REST: http://localhost:8080/midpoint (REST base: /midpoint/ws/rest). Seeded objects: dev/midpoint/.
+# Keycloak: http://localhost:8180 (realm "midpoint", users as in midPoint). Realm: dev/keycloak/.
 
 name: midpoint-mcp-dev
 
@@ -97,6 +98,21 @@ services:
       interval: 2s
       timeout: 5s
       retries: 30
+
+  # Identity provider for remote mode (plan 0004): realm "midpoint" from dev/keycloak/, http://localhost:8180.
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8
+    command: ["start-dev", "--import-realm"]
+    ports:
+      - 127.0.0.1:8180:8080
+    environment:
+      - KC_BOOTSTRAP_ADMIN_USERNAME=admin
+      - KC_BOOTSTRAP_ADMIN_PASSWORD=McpKcAdmin.2026
+      # One issuer for tokens requested from the host and from containers; midPoint fetches keys at keycloak:8080.
+      - KC_HOSTNAME=http://localhost:8180
+      - KC_HOSTNAME_BACKCHANNEL_DYNAMIC=true
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import:ro
 
 volumes:
   midpoint_data:
