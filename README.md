@@ -46,7 +46,7 @@ your own midPoint credentials.
 [release page](https://github.com/Jakolcz/midpoint-mcp/releases), unpack it, and register it with the absolute path:
 
 ```shell
-claude mcp add --transport stdio --scope user --env MIDPOINT_URL=https://idm.example.com/midpoint --env MIDPOINT_USERNAME=jdoe --env MIDPOINT_PASSWORD=your-password midpoint-mcp -- java -jar /absolute/path/to/midpoint-mcp-0.1.0/quarkus-run.jar
+claude mcp add midpoint-mcp --transport stdio --scope user --env MIDPOINT_URL=https://idm.example.com/midpoint --env MIDPOINT_USERNAME=jdoe --env MIDPOINT_PASSWORD=your-password -- java -jar /absolute/path/to/midpoint-mcp-0.1.0/quarkus-run.jar
 ```
 
 If the `java` on your `PATH` is older, give the full path of a Java 25 one.
@@ -54,7 +54,7 @@ If the `java` on your `PATH` is older, give the full path of a Java 25 one.
 **With Docker:**
 
 ```shell
-claude mcp add --transport stdio --scope user --env MIDPOINT_URL=https://idm.example.com/midpoint --env MIDPOINT_USERNAME=jdoe --env MIDPOINT_PASSWORD=your-password midpoint-mcp -- docker run -i --rm -e MIDPOINT_URL -e MIDPOINT_USERNAME -e MIDPOINT_PASSWORD ghcr.io/jakolcz/midpoint-mcp:0.1.0
+claude mcp add midpoint-mcp --transport stdio --scope user --env MIDPOINT_URL=https://idm.example.com/midpoint --env MIDPOINT_USERNAME=jdoe --env MIDPOINT_PASSWORD=your-password -- docker run -i --rm -e MIDPOINT_URL -e MIDPOINT_USERNAME -e MIDPOINT_PASSWORD ghcr.io/jakolcz/midpoint-mcp:0.1.0
 ```
 
 In a container, `localhost` is the container itself, so use the Java way for a midPoint on your own computer. For a
