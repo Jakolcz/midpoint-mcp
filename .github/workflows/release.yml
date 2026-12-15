@@ -61,7 +61,8 @@ jobs:
           esac
           mkdir dist
           awk -v heading="## [$section]" '/^## \[/ { found = index($0, heading) == 1; next } found' CHANGELOG.md > dist/notes.md
-          if ! grep -q '[^[:space:]]' dist/notes.md; then
+          # Right after a release, a snapshot has no entries yet.
+          if [ "$section" != Unreleased ] && ! grep -q '[^[:space:]]' dist/notes.md; then
             echo "::error::CHANGELOG.md has no entries under [$section]"
             exit 1
           fi

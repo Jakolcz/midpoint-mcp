@@ -1,8 +1,7 @@
 # 0005: Distribution
 
-Status: in progress
-Next step: task 8: merge the 0.1.0 release commit once its pull request is green, then the owner pushes the tag
-`v0.1.0`.
+Status: done
+Next step: none; 0.1.0 is released and no further milestone is planned.
 
 ## Goal
 
@@ -235,7 +234,7 @@ Approved by the owner on 2026-12-14 with the recommended option for each of D1â€
   (image build, smoke test, chart checks), SECURITY.md (supported versions), `.claude/rules/github-workflows.md`
   (release and attestation rules).
 - [x] 7. PR: CI green, including the release dry run, and the nightly green for all three versions.
-- [ ] 8. First release `v0.1.0`, after the merge and the owner's go-ahead (the owner pushes the tag). Then the release
+- [x] 8. First release `v0.1.0`, after the merge and the owner's go-ahead (the owner pushes the tag). Then the release
   workflow is green; `gh attestation verify` passes for the zip, the image and the chart, and `gh release verify` for
   the release; and installing from the release by the README alone works: the zip and the image in local mode call
   `whoami` against the dev midPoint, and the chart from GHCR installs into kind.
@@ -357,3 +356,15 @@ Approved by the owner on 2026-12-14 with the recommended option for each of D1â€
 - 2026-12-15: Release commit for 0.1.0: the Maven version and the changelog heading; the README and the admin guide
   already named 0.1.0. At this version `./mvnw verify`, the smoke test of the jar and actionlint pass, and the release
   workflow's version step finds the notes.
+- 2026-12-15: Task 8 done. PR #11 merged (`c18447e`), the owner pushed `v0.1.0`, and the release workflow was green on
+  its first real run. The release is immutable and both ghcr.io packages are public. Checked against what was published:
+  - `gh attestation verify` passes for the zip, the image and the chart, and for the SBOM of the zip and the image; all
+    name `release.yml` at `v0.1.0` and commit `c18447e`. `gh release verify` passes.
+  - The zip (Java 25) and the image, pulled without a login, call `whoami` against the dev midPoint 4.11 as
+    `mcp.reader`. The image shared midPoint's network, because plain `http` is allowed only for the same machine.
+  - The chart installs from ghcr.io into kind 0.33 with the admin guide's commands and `values.yaml`: pod ready under the
+    `restricted` standard, no restarts.
+  - Not tried: registering the server in Claude Code with the README's `claude mcp add` line, and starting the arm64 image.
+- 2026-12-15: Found while preparing 0.2.0-SNAPSHOT: the release workflow wanted changelog entries for a snapshot too, but
+  `[Unreleased]` is empty right after a release, so "Build release" would fail on every pull request that changes
+  `pom.xml`. Now only a release version needs them. Plan closed.
