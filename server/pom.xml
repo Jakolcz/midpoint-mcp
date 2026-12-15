@@ -40,6 +40,11 @@
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-oidc-client</artifactId>
         </dependency>
+        <!-- Writes the release's SBOM, target/quarkus-run-cyclonedx.json, when the server is packaged. -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-cyclonedx</artifactId>
+        </dependency>
         <!-- Lets the output schema carry @JsonPropertyDescription texts; managed by the MCP server BOM. -->
         <dependency>
             <groupId>com.github.victools</groupId>

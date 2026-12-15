@@ -1,7 +1,7 @@
 # 0005: Distribution
 
 Status: in progress
-Next step: task 3, the SBOM (`quarkus-cyclonedx`) and the release workflow, with a dry run on pull requests.
+Next step: task 4, the repository settings a release needs (`docs/github-setup.md`, `docs/github/ruleset-main.json`).
 
 ## Goal
 
@@ -147,22 +147,22 @@ Approved by the owner on 2026-12-14 with the recommended option for each of D1â€
 
 - **What is released**, from one workflow and one build. Everything is published from a pushed tag `vX.Y.Z`, never
   from a branch:
-  - `midpoint-mcp-<version>.zip`: the `quarkus-app/` directory that `./mvnw verify` built and tested. An uber-jar
-    would be a second, untested build.
+  - `midpoint-mcp-<version>.zip`: the `quarkus-app/` directory that `./mvnw verify` built and tested, plus `LICENSE`.
+    An uber-jar would be a second, untested build.
   - its CycloneDX SBOM;
   - the image `ghcr.io/jakolcz/midpoint-mcp:<version>` for amd64 and arm64;
   - the chart `oci://ghcr.io/jakolcz/charts/midpoint-mcp`, whose version is the app version.
 - **Versions**: the release commit sets the Maven version to `X.Y.Z` and moves the CHANGELOG's Unreleased section
   under it. The workflow refuses a tag that doesn't match the Maven version. The next commit sets `X.Y+1.0-SNAPSHOT`.
   `docs/releasing.md` lists the steps. Pushing the tag is the owner's step.
-- **SBOM and provenance**: `quarkus-cyclonedx` (build-time only: no embedded SBOM, no endpoint) produces the app
-  SBOM. BuildKit adds the image SBOM, which covers the OS packages and the JDK. `actions/attest@v4` attests build
-  provenance for the zip, the image and the chart (both pushed to the registry) and the SBOM for the zip and the
-  image. The release is created as a draft, gets its assets, and is published last, so with immutable releases on,
+- **SBOM and provenance**: `quarkus-cyclonedx` produces the app SBOM (`runtime-only`, so without build-only
+  libraries; its endpoint stays off). BuildKit adds the image SBOM, which covers the OS packages and the JDK too. `actions/attest@v4` attests build
+  provenance for the zip, the image and the chart (the latter two also in the registry) and the app SBOM for the zip
+  and the image. The image SBOM is part of the pushed image, so its provenance covers it. The release is created as a draft, gets its assets, and is published last, so with immutable releases on,
   GitHub adds a release attestation. The README shows the `gh attestation verify` and `gh release verify` commands.
   It claims no SLSA level.
-- **Workflow shape**: `release.yml` runs on `v*` tags. On pull requests that change it, the Dockerfile or the chart,
-  it runs as a dry run that builds everything and pushes nothing. The build job has `contents: read`; only the
+- **Workflow shape**: `release.yml` runs on `v*` tags. On pull requests that change it, the Dockerfile, the chart
+  or the root POM (so also the release commit), it runs as a dry run that builds everything and pushes nothing. The build job has `contents: read`; only the
   publish job, which runs for tags only, gets `contents: write`, `packages: write`, `id-token: write` and
   `attestations: write`. Before the release is published, the zip and the pushed image run the stdio smoke test.
   Actions are pinned by SHA as everywhere.
@@ -224,7 +224,7 @@ Approved by the owner on 2026-12-14 with the recommended option for each of D1â€
 - [x] 2. Helm chart `charts/midpoint-mcp` (values, Secret and CA references, optional Ingress, restricted security
   context, probes, NOTES.txt), CI checks per D4. Check that `/mcp` and the metadata endpoint recover once the
   identity provider is reachable again, then choose the readiness probe.
-- [ ] 3. `quarkus-cyclonedx` and the release workflow: version check, build and test, zip, multi-platform image with
+- [x] 3. `quarkus-cyclonedx` and the release workflow: version check, build and test, zip, multi-platform image with
   SBOM, chart package, attestations, smoke tests of the zip and the pushed image, draft release with notes from the
   CHANGELOG, then publish. Dry run on the pull request. `docs/releasing.md`. actionlint.
 - [ ] 4. `docs/github-setup.md` and `docs/github/ruleset-main.json`: new required checks, immutable releases, public
@@ -293,3 +293,20 @@ Approved by the owner on 2026-12-14 with the recommended option for each of D1â€
     its message about the CA file. The Ingress is only validated against the schema, not tried with a controller.
   - actionlint is clean. No Java or POM change since task 1's `./mvnw verify`, so it was not run again. The two new CI
     jobs have not run on GitHub yet.
+- 2026-12-15: Task 3 done. `release.yml` as decided above, and `docs/releasing.md`.
+  - SBOM: CycloneDX 1.7 with 137 components. Together with `quarkus-run.jar`, which it describes, they are exactly the
+    138 files in `quarkus-app/`, and their SHA-256 hashes match. The extension adds two small jars (22 KB) to the
+    server; `/.well-known/sbom` answers 404.
+  - The build job has read access only. The publish job runs no Maven and builds the image from the tested zip. It
+    uses the `docker`, `helm` and `gh` commands, so the only actions in it are GitHub's own and `azure/setup-helm`.
+    `gh release create` with files does the draft, upload and publish sequence itself. A release build uses no Maven
+    cache.
+  - Rehearsed locally by running the workflow's own `run` blocks at version 0.1.0, with a throwaway registry: version
+    check (also a wrong tag and a missing changelog section, both refused), build, zip, SBOM, chart, the push of the
+    two-platform image with its SBOM, the smoke test of the pushed digest, and the chart push. This found two bugs:
+    a wrong key for the image digest, and a failure hidden inside `echo "$(â€¦)"`, which would have left the digest
+    empty.
+  - Not rehearsed, because they need GitHub: the login to ghcr.io, the attestations and creating the release. They
+    run for the first time with `v0.1.0` (task 8). The GitHub release comes last, so a failure there publishes no
+    release. The arm64 image is built but never started.
+  - actionlint is clean; `./mvnw verify` passes.
