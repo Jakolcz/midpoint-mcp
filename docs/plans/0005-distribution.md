@@ -1,7 +1,7 @@
 # 0005: Distribution
 
 Status: in progress
-Next step: task 4, the repository settings a release needs (`docs/github-setup.md`, `docs/github/ruleset-main.json`).
+Next step: task 5, the admin guide (`docs/admin-guide.md`).
 
 ## Goal
 
@@ -227,7 +227,7 @@ Approved by the owner on 2026-12-14 with the recommended option for each of D1â€
 - [x] 3. `quarkus-cyclonedx` and the release workflow: version check, build and test, zip, multi-platform image with
   SBOM, chart package, attestations, smoke tests of the zip and the pushed image, draft release with notes from the
   CHANGELOG, then publish. Dry run on the pull request. `docs/releasing.md`. actionlint.
-- [ ] 4. `docs/github-setup.md` and `docs/github/ruleset-main.json`: new required checks, immutable releases, public
+- [x] 4. `docs/github-setup.md` and `docs/github/ruleset-main.json`: new required checks, immutable releases, public
   visibility for the GHCR image and chart packages (packages pushed from Actions start private). The owner runs these.
 - [ ] 5. `docs/admin-guide.md` as above.
 - [ ] 6. ADR 0007; README (install from a release, verifying a release, status M4), CHANGELOG, CLAUDE.md commands
@@ -310,3 +310,8 @@ Approved by the owner on 2026-12-14 with the recommended option for each of D1â€
     run for the first time with `v0.1.0` (task 8). The GitHub release comes last, so a failure there publishes no
     release. The arm64 image is built but never started.
   - actionlint is clean; `./mvnw verify` passes.
+- 2026-12-15: Task 4 done. `ruleset-main.json` also requires "Helm chart"; apart from that it equals the live ruleset.
+  "Build release" and "Chart on kind" run only for certain files, so they can't be required. `github-setup.md` gains
+  the command to update the ruleset, immutable releases (off today), and public visibility for the two ghcr.io
+  packages, which only the web UI can change. Nothing was changed on GitHub. For the owner: the ruleset after the PR
+  is merged, immutable releases before the first tag, the packages after the first release.

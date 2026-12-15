@@ -9,6 +9,9 @@ publishes:
 
 The examples below release 0.1.0.
 
+The first release also needs two settings from [github-setup.md](github-setup.md): turn on immutable releases before
+you tag (section 6), and make the two new packages public afterwards (section 7).
+
 ## 1. Release commit
 
 On a branch:
@@ -40,7 +43,8 @@ gh attestation verify oci://ghcr.io/jakolcz/charts/midpoint-mcp:0.1.0 -R Jakolcz
 gh release verify v0.1.0 -R Jakolcz/midpoint-mcp
 ```
 
-The last command needs immutable releases to be on (see [github-setup.md](github-setup.md)).
+Until the packages are public, the two `oci://` checks need `docker login ghcr.io` first. The last command needs
+immutable releases to be on.
 
 ## 4. Next version
 
