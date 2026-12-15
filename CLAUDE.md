@@ -17,6 +17,10 @@ JDK 25 must be `JAVA_HOME` and the `java` on `PATH`. On Windows use `mvnw.cmd` i
 | Fix formatting (palantir-java-format) | `./mvnw spotless:apply` |
 | Run local mode (stdio; waits for MCP messages) | `java -jar server/target/quarkus-app/quarkus-run.jar` |
 | Run remote mode (HTTP on :8080/mcp, OIDC login; needs `MCP_PUBLIC_URL`, `OIDC_*`, see README) | `java -Dquarkus.profile=remote -jar server/target/quarkus-app/quarkus-run.jar` |
+| Build the image (after `verify`) | `docker build -t midpoint-mcp server` |
+| Smoke-test the jar or the image over stdio | `dev/smoke-stdio.sh docker run -i --rm midpoint-mcp` |
+| Lint and validate the Helm chart (needs helm, Docker) | `dev/check-chart.sh` |
+| Install the chart into a running kind cluster | `KIND_CLUSTER=kind dev/kind-chart-test.sh midpoint-mcp:latest` |
 | Lint workflows | `actionlint` |
 | Start the dev midPoint and Keycloak (4.11; `MP_VER=4.10`, or `MP_VER=4.8 PG_VER=16`) | `docker compose -f dev/compose.yaml up -d`, then `dev/wait-for-midpoint.sh` |
 | Seed the provisioning failures (once per fresh dev midPoint) | `dev/seed-failures.sh` |
@@ -32,6 +36,8 @@ Build one module with `-pl <module> -am`: without `-am` Maven looks for the othe
 | `midpoint-client` | midPoint REST client (`java.net.http` + Jackson) | plain Java, no Quarkus |
 | `diagnostics` | gathers evidence, classifies provisioning failures | plain Java, depends on `midpoint-client` only |
 | `server` | Quarkus app: MCP tools, transports, login, config | thin; logic belongs in `diagnostics` |
+
+The Helm chart for remote mode is in `charts/midpoint-mcp`; releases run from a tag (`docs/releasing.md`, ADR 0007).
 
 Mode switching lives in `server/src/main/resources/application.properties` (see ADR 0003).
 

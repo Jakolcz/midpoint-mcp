@@ -1,7 +1,8 @@
 # 0005: Distribution
 
 Status: in progress
-Next step: task 6, ADR 0007, README, CHANGELOG, CLAUDE.md, SECURITY.md and the workflow rules.
+Next step: task 7, the owner decides whether to push the branch and open the PR; then CI, the release dry run, the
+kind install and the nightly must be green.
 
 ## Goal
 
@@ -230,7 +231,7 @@ Approved by the owner on 2026-12-14 with the recommended option for each of D1â€
 - [x] 4. `docs/github-setup.md` and `docs/github/ruleset-main.json`: new required checks, immutable releases, public
   visibility for the GHCR image and chart packages (packages pushed from Actions start private). The owner runs these.
 - [x] 5. `docs/admin-guide.md` as above.
-- [ ] 6. ADR 0007; README (install from a release, verifying a release, status M4), CHANGELOG, CLAUDE.md commands
+- [x] 6. ADR 0007; README (install from a release, verifying a release, status M4), CHANGELOG, CLAUDE.md commands
   (image build, smoke test, chart checks), SECURITY.md (supported versions), `.claude/rules/github-workflows.md`
   (release and attestation rules).
 - [ ] 7. PR: CI green, including the release dry run, and the nightly green for all three versions.
@@ -328,3 +329,13 @@ Approved by the owner on 2026-12-14 with the recommended option for each of D1â€
   - Not tried: a login from Claude itself, an ingress controller, Podman. The guide says so for Claude and Podman.
   - For task 6: the README still calls the proxy settings and the identity provider's CA untested, and says every tool
     call writes an audit line; `ping` doesn't, because it never goes through `ToolCalls`.
+- 2026-12-15: Task 6 done. ADR 0007. README: installing the 0.1.0 release comes first (zip or image for local mode), remote
+  mode is a short section that links to the admin guide, which now holds its settings and requirements; building from
+  source and the development midPoint follow. The two claims task 5 disproved are gone. CHANGELOG: the releases, and the
+  "Changed" section folded into "Added", because nothing was released before; it becomes the notes of 0.1.0. CLAUDE.md
+  commands, SECURITY.md and the workflow rules.
+  - Every command added to CLAUDE.md was run. The README's Docker line for local mode was tried with a midPoint that
+    doesn't exist, with and without a CA file; task 8 tries it against the dev midPoint. All links in the repository's
+    Markdown files resolve.
+  - The README describes the release 0.1.0, so tag it soon after the merge. No code changed since task 3's
+    `./mvnw verify`.

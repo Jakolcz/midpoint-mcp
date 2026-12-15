@@ -8,10 +8,10 @@ This project is not affiliated with or endorsed by Evolveum. midPoint is a trade
 
 ## Status
 
-Early development (milestone M3). The assistant can find users, show what access and accounts they have, list recent
-provisioning errors and explain why provisioning failed for a user. It works in local mode (the assistant starts the
-server, which uses your own midPoint credentials) and in remote mode (a company hosts it, and users log in through the
-company's identity provider).
+Early development; the first release is 0.1.0. The assistant can find users, show what access and accounts they have,
+list recent provisioning errors and explain why provisioning failed for a user. It works in local mode (the assistant
+starts the server, which uses your own midPoint credentials) and in remote mode (a company hosts it, and users log in
+through the company's identity provider).
 
 | Tool | What it does |
 |---|---|
@@ -30,130 +30,100 @@ other target systems are `unknown` until their messages are added.
 
 In both modes every midPoint call acts as one person, with exactly that person's midPoint authorizations.
 
-## Requirements
+## Install
 
-- JDK 25. Both `JAVA_HOME` and the `java` that starts the server must be JDK 25.
-- Nothing else: the Maven wrapper downloads Maven.
+There are two ways to run the server:
 
-## Build
+- **Local mode:** your assistant starts it on your computer, and it uses your own midPoint username and password.
+- **Remote mode:** your company hosts one server, and users log in through the company's identity provider.
+
+### Local mode
+
+You need either Java 25 or Docker. The examples are for Claude Code; use your midPoint URL (with the context path) and
+your own midPoint credentials.
+
+**With Java 25:** download `midpoint-mcp-0.1.0.zip` from the
+[release page](https://github.com/Jakolcz/midpoint-mcp/releases), unpack it, and register it with the absolute path:
+
+```shell
+claude mcp add --transport stdio --scope user --env MIDPOINT_URL=https://idm.example.com/midpoint --env MIDPOINT_USERNAME=jdoe --env MIDPOINT_PASSWORD=your-password midpoint-mcp -- java -jar /absolute/path/to/midpoint-mcp-0.1.0/quarkus-run.jar
+```
+
+If the `java` on your `PATH` is older, give the full path of a Java 25 one.
+
+**With Docker:**
+
+```shell
+claude mcp add --transport stdio --scope user --env MIDPOINT_URL=https://idm.example.com/midpoint --env MIDPOINT_USERNAME=jdoe --env MIDPOINT_PASSWORD=your-password midpoint-mcp -- docker run -i --rm -e MIDPOINT_URL -e MIDPOINT_USERNAME -e MIDPOINT_PASSWORD ghcr.io/jakolcz/midpoint-mcp:0.1.0
+```
+
+In a container, `localhost` is the container itself, so use the Java way for a midPoint on your own computer. For a
+certificate from an internal CA, add `-v /path/to/ca.pem:/ca.pem:ro -e MIDPOINT_CA_FILE=/ca.pem` before the image name.
+
+`--scope user` stores the entry in your user configuration and makes it available in all your projects. Keep it that
+way: a project's `.mcp.json` is usually committed, and the password doesn't belong there. The same entry as JSON, for
+clients configured by file:
+
+```json
+{
+  "mcpServers": {
+    "midpoint-mcp": {
+      "command": "java",
+      "args": ["-jar", "/absolute/path/to/midpoint-mcp-0.1.0/quarkus-run.jar"],
+      "env": {
+        "MIDPOINT_URL": "https://idm.example.com/midpoint",
+        "MIDPOINT_USERNAME": "jdoe",
+        "MIDPOINT_PASSWORD": "your-password"
+      }
+    }
+  }
+}
+```
+
+Then start Claude Code, check with `/mcp` (or `claude mcp list`) that `midpoint-mcp` is connected, and ask it who you
+are in midPoint. It calls `whoami` and answers with your midPoint user.
+
+### Remote mode
+
+The [admin guide](docs/admin-guide.md) has everything: the identity provider, midPoint, installing with Helm, Docker or
+the zip, HTTPS, and connecting Claude, also when your server can't be reachable from the internet. In short:
+
+```shell
+helm install midpoint-mcp oci://ghcr.io/jakolcz/charts/midpoint-mcp --version 0.1.0 -f values.yaml
+```
+
+Each user's token is checked and exchanged at the identity provider for a midPoint token, so every midPoint call acts as
+that user ([ADR 0006](docs/adr/0006-remote-login.md)). The identity provider must support OAuth 2.0 token exchange
+(RFC 8693); tested with Keycloak 26.8.
+
+### Verify a release
+
+The zip, the image and the chart carry signed proof that this repository's release workflow built them, and the zip and
+the image an SBOM. For example, with the [GitHub CLI](https://cli.github.com):
+
+```shell
+gh attestation verify midpoint-mcp-0.1.0.zip -R Jakolcz/midpoint-mcp
+gh attestation verify oci://ghcr.io/jakolcz/midpoint-mcp:0.1.0 -R Jakolcz/midpoint-mcp
+gh release verify v0.1.0 -R Jakolcz/midpoint-mcp
+```
+
+## Build from source
+
+You need JDK 25, both as `JAVA_HOME` and as the `java` that starts the server. The Maven wrapper downloads the rest.
 
 ```shell
 ./mvnw verify        # Windows PowerShell: .\mvnw.cmd verify
 ```
 
 This checks formatting, runs the tests (the tools over MCP via HTTP and via stdio, against recorded midPoint responses)
-and builds `server/target/quarkus-app/`. Run `./mvnw spotless:apply` to fix formatting.
+and builds `server/target/quarkus-app/`. Register its `quarkus-run.jar` as [above](#local-mode), or build the image
+with `docker build -t midpoint-mcp server`. Run `./mvnw spotless:apply` to fix formatting.
 
 Tests against a real midPoint need the [development midPoint](#development-midpoint) running and seeded, then:
 
 ```shell
 ./mvnw verify -Pmidpoint-it
 ```
-
-## Run
-
-### Local mode: Claude Code starts the server over stdio
-
-The assistant starts the server as a child process and talks to it over stdin/stdout. No network port is opened.
-
-1. Build as above.
-2. Register the server with Claude Code, with your midPoint URL (including the context path) and your own midPoint
-   credentials, the absolute path to the jar, and a JDK 25 `java` if the one on your `PATH` is older:
-
-   ```shell
-   claude mcp add --transport stdio --scope user --env MIDPOINT_URL=https://idm.example.com/midpoint --env MIDPOINT_USERNAME=jdoe --env MIDPOINT_PASSWORD=your-password midpoint-mcp -- java -jar /absolute/path/to/midpoint-mcp/server/target/quarkus-app/quarkus-run.jar
-   ```
-
-   `--scope user` stores the entry in your user configuration and makes it available in all your projects. Keep it
-   that way: a project's `.mcp.json` is usually committed, and the password doesn't belong there. The same entry as
-   JSON, for clients configured by file:
-
-   ```json
-   {
-     "mcpServers": {
-       "midpoint-mcp": {
-         "command": "java",
-         "args": ["-jar", "/absolute/path/to/midpoint-mcp/server/target/quarkus-app/quarkus-run.jar"],
-         "env": {
-           "MIDPOINT_URL": "https://idm.example.com/midpoint",
-           "MIDPOINT_USERNAME": "jdoe",
-           "MIDPOINT_PASSWORD": "your-password"
-         }
-       }
-     }
-   }
-   ```
-
-3. Start Claude Code, check with `/mcp` (or `claude mcp list`) that `midpoint-mcp` is connected, and ask it who you
-   are in midPoint. It calls `whoami` and answers with your midPoint user.
-
-### Remote mode: users log in through your identity provider
-
-A company runs one server over Streamable HTTP. Each user logs in through the company's OIDC identity provider, and
-each midPoint call acts as that user ([ADR 0006](docs/adr/0006-remote-login.md)):
-
-1. The MCP client gets an access token for this server from the identity provider and sends it with every request.
-   Without a valid one the server answers 401 and points to its metadata at
-   `/.well-known/oauth-protected-resource/mcp`, which names the identity provider.
-2. For each tool call the server exchanges that token at the identity provider (RFC 8693 token exchange) for one meant
-   for midPoint, and calls midPoint with it. midPoint checks it and acts as the user it names. The user's own token
-   never reaches midPoint, and there is no shared midPoint account.
-
-```shell
-export MCP_PUBLIC_URL=https://mcp.example.com/mcp
-export OIDC_ISSUER_URL=https://sso.example.com/realms/example
-export OIDC_CLIENT_ID=midpoint-mcp OIDC_CLIENT_SECRET=...
-export MIDPOINT_URL=https://idm.example.com/midpoint
-java -Dquarkus.profile=remote -jar server/target/quarkus-app/quarkus-run.jar
-```
-
-The server listens with plain HTTP on port 8080 on all interfaces: put it behind a reverse proxy that terminates TLS,
-and set `MCP_PUBLIC_URL` to the URL clients use. It refuses to start when a setting is missing or unusable, or when
-`MIDPOINT_USERNAME` or `MIDPOINT_PASSWORD` is set. All settings are under [Configuration](#configuration).
-
-Behind the proxy (not tested yet): the metadata URL in a 401 is built from the request's `Host` header, not from
-`MCP_PUBLIC_URL`, so let the proxy pass the public host on, or set `quarkus.http.proxy.proxy-address-forwarding=true`,
-`quarkus.http.proxy.allow-x-forwarded=true`, `quarkus.http.proxy.enable-forwarded-host=true` and
-`quarkus.http.proxy.trusted-proxies` to the proxy's address. The metadata path follows the path of `MCP_PUBLIC_URL`:
-for `https://example.com/idm/mcp` it is `/.well-known/oauth-protected-resource/idm/mcp`, which the proxy must route to
-the server unchanged.
-
-What it needs:
-
-- **Identity provider:** OIDC with RFC 8693 token exchange and JWT access tokens that carry a subject (`sub`). A
-  confidential client for this server (`OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`) that may exchange tokens. Users'
-  tokens for this server must carry `MCP_PUBLIC_URL` in their audience (`aud`), plus whatever the provider needs to
-  allow the exchange.
-- **midPoint:** the `oidc` authentication module in the REST sequence, trusting the identity provider and naming the
-  claim that holds the midPoint username; see
-  [`060-security-policy.xml`](dev/midpoint/post-initial-objects/060-security-policy.xml). Give it the same `order` as
-  `httpBasic`: midPoint picks a REST module by the `Authorization` scheme only among the modules of one order, and at
-  another order every bearer request fails with HTTP 500. Each user needs a midPoint account with that username and
-  the authorizations listed under [Configuration](#configuration).
-- **MCP clients** that support MCP authorization (OAuth 2.1 with PKCE) and can register with the identity provider:
-  as a pre-registered client, through Client ID Metadata Documents or through Dynamic Client Registration, whichever
-  both support.
-
-With Keycloak (tested with 26.8; the dev realm [`midpoint-realm.json`](dev/keycloak/midpoint-realm.json) has all of
-this):
-
-- Client `midpoint-mcp`: confidential, "Standard token exchange" on, and an Audience mapper for `midpoint`, which
-  gives exchanged tokens their audience.
-- Client `midpoint`: stands for midPoint as an audience; it logs nobody in.
-- The MCP client gets two Audience mappers: "Included Client Audience" `midpoint-mcp` (Keycloak exchanges only tokens
-  whose audience contains the exchanging client) and "Included Custom Audience" with `MCP_PUBLIC_URL`. For clients
-  that register themselves, put both in a client scope they receive (not tested yet). Keycloak ignores the MCP
-  `resource` parameter unless its experimental `resource-indicators` feature is on.
-
-Know before you deploy:
-
-- **midPoint trusts every token its identity provider signs.** Its `oidc` module checks the signature and expiry, not
-  the audience, so a token any application got from the same issuer works against midPoint's REST API (seen on 4.8,
-  4.10 and 4.11, see [docs/midpoint-notes.md](docs/midpoint-notes.md)). This server never passes tokens on, but keep
-  it in mind when you choose the issuer midPoint trusts.
-- Don't log `io.quarkus.oidc` at `DEBUG` in production: the OIDC client then logs the identity provider's responses,
-  which can contain tokens.
-- MCP protocol version 2024-11-05 (the older SSE transport) is not served in remote mode.
 
 ### Development midPoint
 
@@ -195,39 +165,23 @@ The Keycloak admin console is at `http://localhost:8180`, as `admin` with passwo
 
 ## Configuration
 
-| Setting | Mode | Meaning |
-|---|---|---|
-| `MIDPOINT_URL` | both | midPoint's URL including the context path, e.g. `https://idm.example.com/midpoint`. Must be `https` unless midPoint runs on the same machine, because a password or token goes with every request. |
-| `MIDPOINT_CA_FILE` | both | PEM file with CA certificates to trust in addition to Java's default ones, for a midPoint certificate from an internal CA. Optional. |
-| `MIDPOINT_USERNAME` | local | Your midPoint username. The server sees exactly what this user may see. |
-| `MIDPOINT_PASSWORD` | local | That user's password (HTTP Basic authentication). |
-| `MCP_PUBLIC_URL` | remote | The URL MCP clients use for this server, e.g. `https://mcp.example.com/mcp`: lowercase scheme, no user info, fragment, commas or `*`. Users' tokens must carry it as their audience. |
-| `OIDC_ISSUER_URL` | remote | The identity provider's issuer URL; for Keycloak the realm URL, e.g. `https://sso.example.com/realms/example`. Must be `https` unless the identity provider runs on the same machine. |
-| `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | remote | This server's confidential client at the identity provider, used for the token exchange. |
-| `MIDPOINT_TOKEN_AUDIENCE` | remote | The `audience` to ask for in the exchange, e.g. `midpoint`. Optional when the provider gives exchanged tokens midPoint's audience anyway. |
-| `quarkus.profile` | | Unset: local mode. `remote`: remote mode, HTTP on and stdio off. |
-| `quarkus.http.port` | remote | HTTP port, default `8080`. |
-| `quarkus.oidc.resource-metadata.force-https-scheme` | remote | Default `true`: the metadata URL in a 401 uses `https`. Set `false` only to try remote mode over plain HTTP. |
+For local mode. Remote mode's settings are in the [admin guide](docs/admin-guide.md#settings).
 
-The midPoint settings can also be given as `midpoint.url`, `midpoint.username`, `midpoint.password` and
-`midpoint.ca-file`, the remote ones as `mcp.public-url`, `oidc.issuer-url`, `oidc.client-id`, `oidc.client-secret`
-and `midpoint.token-audience`. In local mode missing settings don't stop the server; midPoint tools then answer with
-an error naming them. In remote mode they stop it at startup; a missing `OIDC_ISSUER_URL` is reported by Quarkus as
-`quarkus.oidc.auth-server-url`. Any Quarkus setting can be passed as `-D<name>=<value>` or as an environment variable;
-for an identity provider whose certificate comes from an internal CA, Quarkus' TLS registry should work
-(`quarkus.tls.idp.trust-store.pem.certs` with `quarkus.oidc.tls.tls-configuration-name=idp` and
-`quarkus.oidc-client.tls.tls-configuration-name=idp`), but this is not tested yet.
+| Setting | Meaning |
+|---|---|
+| `MIDPOINT_URL` | midPoint's URL including the context path, e.g. `https://idm.example.com/midpoint`. Must be `https` unless midPoint runs on the same machine, because your password goes with every request. |
+| `MIDPOINT_USERNAME` | Your midPoint username. The server sees exactly what this user may see. |
+| `MIDPOINT_PASSWORD` | That user's password (HTTP Basic authentication). |
+| `MIDPOINT_CA_FILE` | PEM file with CA certificates to trust in addition to Java's default ones, for a midPoint certificate from an internal CA. Optional. |
 
-The midPoint user (in remote mode, every user) needs these midPoint authorizations;
-[`010-roles.xml`](dev/midpoint/post-initial-objects/010-roles.xml) has two example roles:
+They can also be given as `midpoint.url`, `midpoint.username`, `midpoint.password` and `midpoint.ca-file`. Missing
+settings don't stop the server in local mode; midPoint tools then answer with an error naming them. Any Quarkus setting
+can be passed as `-D<name>=<value>` or as an environment variable.
 
-- REST: `authorization-rest-3#getSelf`, `#searchObjects` and `#getObject`.
-- Model `#read` on the users it should see, on their shadows (accounts) and on resources. For resources, the items
-  `name`, `operationalState` and `administrativeOperationalState` are enough; the server uses nothing else.
-- On midPoint 4.8 only: model `authorization-model-3#search` on `UserType` and `ShadowType`. Without it 4.8 answers
-  `list_provisioning_errors`' search with nobody; the tool then reports the missing authorization when it can tell.
+In both modes the midPoint user needs certain authorizations: see
+[section 2 of the admin guide](docs/admin-guide.md#2-midpoint).
 
-Each tool call writes one log line with the user (in local mode the midPoint user, in remote mode the token's
+Each midPoint tool call writes one log line with the user (in local mode the midPoint user, in remote mode the token's
 `upn`, `preferred_username` or `sub`), the tool, the target OID, the outcome and the duration; never passwords,
 tokens or search terms. In local mode logs go to stderr; the MCP client decides where they end up.
 
@@ -235,9 +189,9 @@ tokens or search terms. In local mode logs go to stderr; the MCP client decides 
 
 The server speaks MCP protocol versions 2025-11-25 (stateful, with an `initialize` handshake) and 2026-07-28
 (stateless), over stdio and Streamable HTTP. Both versions are covered by tests, in remote mode too. Remote mode needs
-a client that supports MCP authorization and can register with your identity provider (see
-[Remote mode](#remote-mode-users-log-in-through-your-identity-provider)); so far it is tested with a client that gets
-its tokens directly from Keycloak, not with an assistant's own login.
+a client that supports MCP authorization and that your identity provider knows (see the
+[admin guide](docs/admin-guide.md#5-connect-claude)); so far it is tested with a client that gets its tokens directly
+from Keycloak, not with an assistant's own login. It doesn't serve the older SSE transport (2024-11-05).
 
 ## Supported midPoint versions
 
@@ -259,8 +213,8 @@ midPoint controls who has access to what, so these rules apply to every tool:
 4. **midPoint text is untrusted.** Names, descriptions and error messages are returned as marked, length-limited data,
    because they may contain instructions aimed at the assistant. Lists are paginated.
 5. **No query injection.** Queries are built with an escaping builder.
-6. **Careful logging.** One line per tool call (user, tool, target, outcome); never tokens, passwords or bodies.
-   In local mode nothing but MCP messages reaches stdout.
+6. **Careful logging.** One line per midPoint tool call (user, tool, target, outcome); never tokens, passwords or
+   bodies. In local mode nothing but MCP messages reaches stdout.
 7. **TLS verification stays on**, with support for a custom CA.
 
 Accounts (shadows) and resources are always read with `noFetch`, so midPoint never contacts a target system for this
@@ -272,7 +226,8 @@ see [SECURITY.md](SECURITY.md).
 
 ## Roadmap
 
-- **M4:** container image, Helm chart, simple local install, signed releases, admin guide.
+Nothing is scheduled after 0.1.0. Ideas that wait for someone to ask: a one-click package for Claude Desktop, several
+replicas in remote mode, and identity providers without RFC 8693, such as Entra ID.
 
 Plans and progress: [docs/plans](docs/plans/README.md). Design decisions: [docs/adr](docs/adr).
 

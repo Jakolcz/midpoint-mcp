@@ -59,6 +59,10 @@ In Keycloak you need three kinds of clients. The development realm
 
    If several MCP clients log in, put both mappers into one client scope and give it to each of them.
 
+This guide registers every MCP client by hand. Some clients can also register themselves, through Client ID Metadata
+Documents or Dynamic Client Registration. They then need both mappers from a default client scope. We have not tested
+that.
+
 The access token must also carry the claim that holds the midPoint username, by default `preferred_username`.
 
 ## 2. midPoint
@@ -97,7 +101,8 @@ that name and these authorizations:
 - REST: `authorization-rest-3#getSelf`, `#searchObjects` and `#getObject`.
 - Model: `authorization-model-3#read` on the users they may see, on those users' shadows (accounts), and on resources.
   For resources the items `name`, `operationalState` and `administrativeOperationalState` are enough.
-- On 4.8 only: also model `#search` on `UserType` and `ShadowType`.
+- On 4.8 only: also model `#search` on `UserType` and `ShadowType`. Without it, 4.8 finds no user with provisioning
+  errors; `list_provisioning_errors` then reports the missing authorization when it can tell.
 
 [`010-roles.xml`](../dev/midpoint/post-initial-objects/010-roles.xml) has two example roles: one that reads all users,
 and one that reads only the user's own data.
@@ -208,6 +213,10 @@ make the port reachable in any other way. The proxy must route two paths to the 
 - `/.well-known/oauth-protected-resource/mcp`
 
 Nothing else needs to be reachable. The chart's Ingress routes exactly these two.
+
+If your public URL has another path, for example `https://example.com/idm/mcp`, the proxy has to map `/idm/mcp` to the
+server's `/mcp`, and the second path becomes `/.well-known/oauth-protected-resource/idm/mcp`. The chart's Ingress
+supports only `/mcp`. We have not tested this.
 
 Let the proxy **pass the original `Host` header on**. The server builds the metadata link in its 401 from it. Most
 ingress controllers do this by default; nginx itself needs `proxy_set_header Host $host;`.
