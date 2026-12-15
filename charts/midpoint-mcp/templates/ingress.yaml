@@ -1,0 +1,41 @@
+{{- if .Values.ingress.enabled }}
+{{- $url := urlParse (required "mcpPublicUrl is required" .Values.mcpPublicUrl) }}
+{{- if not $url.hostname }}
+{{- fail "ingress.enabled needs mcpPublicUrl with a host name, e.g. https://mcp.example.com/mcp" }}
+{{- end }}
+{{- if ne $url.path "/mcp" }}
+{{- fail "ingress.enabled needs mcpPublicUrl with the path /mcp, as the server serves it; for another path, route it yourself" }}
+{{- end }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "midpoint-mcp.fullname" . }}
+  labels:
+    {{- include "midpoint-mcp.labels" . | nindent 4 }}
+  {{- with .Values.ingress.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with .Values.ingress.className }}
+  ingressClassName: {{ . | quote }}
+  {{- end }}
+  {{- with .Values.ingress.tlsSecretName }}
+  tls:
+    - hosts: [{{ $url.hostname | quote }}]
+      secretName: {{ . | quote }}
+  {{- end }}
+  rules:
+    - host: {{ $url.hostname | quote }}
+      http:
+        paths:
+          {{- range list "/mcp" "/.well-known/oauth-protected-resource/mcp" }}
+          - path: {{ . }}
+            pathType: Exact
+            backend:
+              service:
+                name: {{ include "midpoint-mcp.fullname" $ }}
+                port:
+                  name: http
+          {{- end }}
+{{- end }}

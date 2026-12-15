@@ -22,4 +22,5 @@ This server connects AI assistants to the system that controls a company's acces
 
 ## Supported versions
 
-No release has been published yet. Fixes go to `main`.
+Security fixes go into a new release; only the latest release is supported. The
+[README](README.md#verify-a-release) shows how to check that a download is genuine.

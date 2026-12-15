@@ -15,7 +15,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
   paged and sorted by username.
 - midPoint connection settings `MIDPOINT_URL`, `MIDPOINT_USERNAME`, `MIDPOINT_PASSWORD` and `MIDPOINT_CA_FILE`;
   `https` is required unless midPoint runs on the same machine.
-- One audit log line per tool call (midPoint user, tool, target OID, outcome, duration).
+- One audit log line per midPoint tool call (user, tool, target OID, outcome, duration).
 - Development midPoint in Docker Compose (`dev/compose.yaml`) with test users, and nightly tests against midPoint 4.8,
   4.10 and 4.11.
 - `get_user_access` tool: a user's roles, orgs, services, archetypes and directly assigned resources, with whether each
@@ -32,12 +32,11 @@ and versions follow [Semantic Versioning](https://semver.org/).
   `OIDC_CLIENT_ID` with `OIDC_CLIENT_SECRET`, optionally for `MIDPOINT_TOKEN_AUDIENCE`), so the user acts as
   themself in midPoint.
 - In remote mode an MCP session belongs to the user who opened it; anyone else using its ID gets 404.
+- Remote mode refuses to start without its settings or with `MIDPOINT_USERNAME` or `MIDPOINT_PASSWORD` set, and doesn't
+  serve the older SSE transport (MCP 2024-11-05).
+- Releases: a zip with the server (needs Java 25), the container image `ghcr.io/jakolcz/midpoint-mcp` for amd64 and
+  arm64, and the Helm chart `oci://ghcr.io/jakolcz/charts/midpoint-mcp` for remote mode, with SBOMs and signed build
+  provenance.
+- [Admin guide](https://github.com/Jakolcz/midpoint-mcp/blob/main/docs/admin-guide.md) for remote mode.
 - Development stack gains Keycloak with the test users and a security policy that lets midPoint's REST accept its
   tokens; nightly tests run remote mode against it.
-
-### Changed
-
-- midPoint's HTTP 404 is reported as "the object does not exist, or MIDPOINT_URL lacks the context path".
-- Remote mode is no longer open: `ping` needs a token too, and the midPoint tools, which refused to run there, now act
-  as the logged-in user. It refuses to start without its settings or with `MIDPOINT_USERNAME` or `MIDPOINT_PASSWORD`
-  set, and no longer serves the older SSE transport (MCP 2024-11-05).

@@ -1,0 +1,105 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "midpoint-mcp.fullname" . }}
+  labels:
+    {{- include "midpoint-mcp.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "midpoint-mcp.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "midpoint-mcp.labels" . | nindent 8 }}
+    spec:
+      # The server never calls the Kubernetes API.
+      automountServiceAccountToken: false
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: server
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: QUARKUS_PROFILE
+              value: remote
+            - name: MCP_PUBLIC_URL
+              value: {{ required "mcpPublicUrl is required" .Values.mcpPublicUrl | quote }}
+            - name: OIDC_ISSUER_URL
+              value: {{ required "oidc.issuerUrl is required" .Values.oidc.issuerUrl | quote }}
+            - name: OIDC_CLIENT_ID
+              value: {{ required "oidc.clientId is required" .Values.oidc.clientId | quote }}
+            - name: OIDC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "oidc.existingSecret is required: a Secret with the client secret" .Values.oidc.existingSecret | quote }}
+                  key: {{ required "oidc.existingSecretKey is required" .Values.oidc.existingSecretKey | quote }}
+            - name: MIDPOINT_URL
+              value: {{ required "midpoint.url is required" .Values.midpoint.url | quote }}
+            {{- with .Values.midpoint.tokenAudience }}
+            - name: MIDPOINT_TOKEN_AUDIENCE
+              value: {{ . | quote }}
+            {{- end }}
+            {{- if .Values.midpoint.caConfigMap }}
+            - name: MIDPOINT_CA_FILE
+              value: {{ printf "/etc/midpoint-mcp/midpoint-ca/%s" (required "midpoint.caConfigMapKey is required with midpoint.caConfigMap" .Values.midpoint.caConfigMapKey) | quote }}
+            {{- end }}
+            {{- with .Values.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          ports:
+            - name: http
+              containerPort: 8080
+          # TCP only: the metadata endpoint answers 404 until the identity provider has been reached once, and only a
+          # request to /mcp makes the server try again, which an unready pod never gets (plan 0005).
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 10
+          readinessProbe:
+            tcpSocket:
+              port: http
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            # The JVM's perf data and Vert.x's file cache; nothing else is written.
+            - name: tmp
+              mountPath: /tmp
+            {{- if .Values.midpoint.caConfigMap }}
+            - name: midpoint-ca
+              mountPath: /etc/midpoint-mcp/midpoint-ca
+              readOnly: true
+            {{- end }}
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        {{- if .Values.midpoint.caConfigMap }}
+        - name: midpoint-ca
+          configMap:
+            name: {{ .Values.midpoint.caConfigMap | quote }}
+        {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

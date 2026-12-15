@@ -1,0 +1,8 @@
+# Only the required settings. CI renders the chart with this file and with full-values.yaml.
+mcpPublicUrl: https://mcp.example.com/mcp
+oidc:
+  issuerUrl: https://sso.example.com/realms/example
+  clientId: midpoint-mcp
+  existingSecret: midpoint-mcp-oidc
+midpoint:
+  url: https://idm.example.com/midpoint

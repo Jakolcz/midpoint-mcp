@@ -1,0 +1,60 @@
+# Remote mode: MCP over Streamable HTTP at /mcp, users log in through your OIDC identity provider.
+# Settings without a default are required; see docs/admin-guide.md.
+
+image:
+  repository: ghcr.io/jakolcz/midpoint-mcp
+  # Defaults to the chart's appVersion.
+  tag: ""
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+# The URL MCP clients use, e.g. https://mcp.example.com/mcp. Users' tokens must carry it as their audience.
+mcpPublicUrl: ""
+
+oidc:
+  # Issuer URL, e.g. https://sso.example.com/realms/example.
+  issuerUrl: ""
+  # This server's confidential client, used for the token exchange.
+  clientId: ""
+  # Name of an existing Secret that holds the client secret. The chart never takes the secret itself as a value.
+  existingSecret: ""
+  existingSecretKey: client-secret
+
+midpoint:
+  # midPoint's URL including the context path, e.g. https://idm.example.com/midpoint.
+  url: ""
+  # The audience to ask for in the token exchange, e.g. midpoint. Optional.
+  tokenAudience: ""
+  # Optional ConfigMap with PEM CA certificates for midPoint's TLS certificate (MIDPOINT_CA_FILE).
+  caConfigMap: ""
+  caConfigMapKey: ca.crt
+
+# More environment variables, e.g. Quarkus settings such as QUARKUS_HTTP_PROXY_PROXY_ADDRESS_FORWARDING.
+extraEnv: []
+
+# Keep 1: a 2025-11-25 MCP session lives in one pod's memory, so more replicas need session affinity on the
+# Mcp-Session-Id header (untested, see docs/admin-guide.md).
+replicaCount: 1
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    memory: 512Mi
+
+service:
+  port: 8080
+
+# Routes only /mcp and its metadata path (/.well-known/oauth-protected-resource/mcp) from the host of mcpPublicUrl,
+# whose path must be /mcp. Terminate TLS here or in front of it.
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  # Secret with the TLS certificate for the host; leave empty when TLS ends before the ingress.
+  tlsSecretName: ""
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

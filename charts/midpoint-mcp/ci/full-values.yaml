@@ -1,0 +1,41 @@
+# Every option set. CI renders the chart with this file and with minimal-values.yaml.
+image:
+  tag: "0.1.0"
+imagePullSecrets:
+  - name: registry-credentials
+mcpPublicUrl: https://mcp.example.com/mcp
+oidc:
+  issuerUrl: https://sso.example.com/realms/example
+  clientId: midpoint-mcp
+  existingSecret: midpoint-mcp-oidc
+  existingSecretKey: secret
+midpoint:
+  url: https://idm.example.com/midpoint
+  tokenAudience: midpoint
+  caConfigMap: midpoint-ca
+  caConfigMapKey: ca.pem
+extraEnv:
+  - name: QUARKUS_HTTP_PROXY_PROXY_ADDRESS_FORWARDING
+    value: "true"
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    example.com/annotation: "yes"
+  tlsSecretName: mcp-example-com-tls
+nodeSelector:
+  kubernetes.io/os: linux
+tolerations:
+  - key: dedicated
+    operator: Equal
+    value: mcp
+    effect: NoSchedule
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 1
+        podAffinityTerm:
+          topologyKey: kubernetes.io/hostname
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: midpoint-mcp

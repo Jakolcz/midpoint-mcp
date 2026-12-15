@@ -27,6 +27,7 @@
         "strict_required_status_checks_policy": true,
         "required_status_checks": [
           { "context": "Build and test", "integration_id": 15368 },
+          { "context": "Helm chart", "integration_id": 15368 },
           { "context": "Lint workflows", "integration_id": 15368 },
           { "context": "Dependency review", "integration_id": 15368 },
           { "context": "Analyze (java-kotlin)", "integration_id": 15368 },
