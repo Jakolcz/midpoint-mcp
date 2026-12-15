@@ -41,7 +41,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: {{ required "oidc.existingSecret is required: a Secret with the client secret" .Values.oidc.existingSecret | quote }}
-                  key: {{ .Values.oidc.existingSecretKey | quote }}
+                  key: {{ required "oidc.existingSecretKey is required" .Values.oidc.existingSecretKey | quote }}
             - name: MIDPOINT_URL
               value: {{ required "midpoint.url is required" .Values.midpoint.url | quote }}
             {{- with .Values.midpoint.tokenAudience }}
@@ -50,7 +50,7 @@ spec:
             {{- end }}
             {{- if .Values.midpoint.caConfigMap }}
             - name: MIDPOINT_CA_FILE
-              value: /etc/midpoint-mcp/midpoint-ca/{{ .Values.midpoint.caConfigMapKey }}
+              value: {{ printf "/etc/midpoint-mcp/midpoint-ca/%s" (required "midpoint.caConfigMapKey is required with midpoint.caConfigMap" .Values.midpoint.caConfigMapKey) | quote }}
             {{- end }}
             {{- with .Values.extraEnv }}
             {{- toYaml . | nindent 12 }}

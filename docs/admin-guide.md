@@ -190,7 +190,8 @@ Needs Java 25. Unpack `midpoint-mcp-0.1.0.zip` from the
 
 As environment variables, use these names exactly as they are, with dots and dashes. Docker and Kubernetes allow that.
 The usual form `QUARKUS_OIDC_CLIENT_TLS_…` doesn't work here: Quarkus reads it as another setting and the server doesn't
-start. With Helm, if the same CA signed both certificates:
+start. With the zip, pass them to `java` as `-D<name>=<value>` before `-jar`, because shells can't export such names.
+With Helm, if the same CA signed both certificates:
 
 ```yaml
 midpoint:

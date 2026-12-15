@@ -18,14 +18,19 @@ await() {
   done
 }
 
+# Bounds a server that doesn't end when its stdin closes. macOS has no timeout command.
+bounded() {
+  if command -v timeout >/dev/null; then timeout -k 10 120 "$@"; else "$@"; fi
+}
+
 # stdin stays open until the answers are in; closing it then ends the server. Its exit status doesn't matter here.
 {
   echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"smoke-stdio","version":"1"}}}'
-  await 1 60 || true
+  await 1 60 || exit 0
   echo '{"jsonrpc":"2.0","method":"notifications/initialized"}'
   echo '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"ping","arguments":{}}}'
   await 2 30 || true
-} | "$@" >"$out" || true
+} | bounded "$@" >"$out" || true
 
 fail() {
   echo "smoke-stdio: $1. The server's stdout was:" >&2

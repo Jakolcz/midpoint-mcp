@@ -1,8 +1,7 @@
 # 0005: Distribution
 
 Status: in progress
-Next step: task 7, the owner decides whether to push the branch and open the PR; then CI, the release dry run, the
-kind install and the nightly must be green.
+Next step: task 7, PR #9: all checks green again after the review fixes, then the owner merges it.
 
 ## Goal
 
@@ -339,3 +338,14 @@ Approved by the owner on 2026-12-14 with the recommended option for each of D1â€
     Markdown files resolve.
   - The README describes the release 0.1.0, so tag it soon after the merge. No code changed since task 3's
     `./mvnw verify`.
+- 2026-12-15: PR #9 opened; all 12 checks green on `62ac8df`, among them the first runs on GitHub of the release dry run,
+  the chart in kind and the image steps, and the midPoint tests on 4.8, 4.10 and 4.11 (started by the new scripts in
+  `dev/`). The owner's review found no blocking issues and left 10 inline comments and a note, all valid and all handled:
+  - Chart: an Ingress without a host name in `mcpPublicUrl`, and empty Secret or CA keys, fail when rendering. Before,
+    a missing host rendered an Ingress for every host.
+  - `smoke-stdio.sh` stops waiting when `initialize` gets no answer and ends a hanging server after 120 seconds.
+    `kind-chart-test.sh` takes untagged images, can run again on the same cluster and prints the log on a mismatch.
+  - Workflows: the pushed image is pulled before its smoke test, CI prints the output when remote mode stops for another
+    reason, and release artifacts are kept for 5 days.
+  - Docs: `-D` for the identity provider's CA with the zip, the version in the README and the guide as a release step,
+    the audit wording in NOTES.txt, and this plan's status in the index.

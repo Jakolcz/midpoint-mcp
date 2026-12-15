@@ -19,6 +19,7 @@ On a branch:
 1. Set the version: `./mvnw versions:set -DnewVersion=0.1.0 -DgenerateBackupPoms=false`
 2. In `CHANGELOG.md`, add the heading `## [0.1.0] - YYYY-MM-DD` right below `## [Unreleased]`, so that the entries
    belong to the new version. They become the release notes.
+3. In `README.md` and `docs/admin-guide.md`, put the new version into the install and verify examples.
 
 Open a pull request. Because it changes `pom.xml`, the release workflow's "Build release" job runs as a dry run: it
 checks the changelog, builds everything and publishes nothing. Merge when it is green.

@@ -40,7 +40,10 @@ jobs:
             echo "Remote mode started without its settings" >&2
             exit 1
           fi
-          grep -F "Remote mode needs MCP_PUBLIC_URL, MIDPOINT_URL, OIDC_CLIENT_SECRET." <<<"$out"
+          if ! grep -F "Remote mode needs MCP_PUBLIC_URL, MIDPOINT_URL, OIDC_CLIENT_SECRET." <<<"$out"; then
+            echo "$out" >&2
+            exit 1
+          fi
 
   chart:
     name: Helm chart

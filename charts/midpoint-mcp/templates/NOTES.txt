@@ -8,5 +8,5 @@ Check: a request without a token gets 401 with a resource_metadata link,
   curl -si -X POST {{ .Values.mcpPublicUrl }}
 A 500 instead means the server has not reached the identity provider yet; its log says why.
 
-Each tool call writes one audit line to the log:
+Each midPoint tool call writes one audit line to the log:
   kubectl logs -n {{ .Release.Namespace }} deploy/{{ include "midpoint-mcp.fullname" . }}

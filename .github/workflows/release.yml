@@ -95,6 +95,7 @@ jobs:
           name: release
           path: dist/
           if-no-files-found: error
+          retention-days: 5
 
   publish:
     name: Publish release
@@ -146,7 +147,10 @@ jobs:
       - name: Pushed image answers over stdio
         env:
           DIGEST: ${{ steps.image.outputs.digest }}
-        run: dev/smoke-stdio.sh docker run -i --rm "$IMAGE@$DIGEST"
+        # Pulled first, so that a slow or failing pull doesn't look like a server that doesn't answer.
+        run: |
+          docker pull --quiet "$IMAGE@$DIGEST"
+          dev/smoke-stdio.sh docker run -i --rm "$IMAGE@$DIGEST"
       - name: Push the chart
         id: chart
         run: |
