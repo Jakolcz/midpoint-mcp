@@ -1,9 +1,8 @@
 # GitHub repository setup
 
 Settings that can't live in files. Run these yourself with an authenticated `gh` (the commands work in PowerShell and
-Bash). State checked on 2026-12-15: sections 0 to 5 are done, except that the ruleset lacks the "Helm chart" check
-(section 1). Immutable releases (section 6) are off, and nothing has been released yet (section 7). CodeQL default setup
-must stay off, because `codeql.yml` is the advanced setup.
+Bash). State checked on 2026-12-15: sections 0 to 6 are done, and nothing has been released yet (section 7). CodeQL
+default setup must stay off, because `codeql.yml` is the advanced setup.
 
 ## 0. Dependency graph (before any pull request)
 
