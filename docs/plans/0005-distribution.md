@@ -1,7 +1,8 @@
 # 0005: Distribution
 
 Status: in progress
-Next step: task 7, PR #9: all checks green again after the review fixes, then the owner merges it.
+Next step: task 8: merge the 0.1.0 release commit once its pull request is green, then the owner pushes the tag
+`v0.1.0`.
 
 ## Goal
 
@@ -233,7 +234,7 @@ Approved by the owner on 2026-12-14 with the recommended option for each of D1â€
 - [x] 6. ADR 0007; README (install from a release, verifying a release, status M4), CHANGELOG, CLAUDE.md commands
   (image build, smoke test, chart checks), SECURITY.md (supported versions), `.claude/rules/github-workflows.md`
   (release and attestation rules).
-- [ ] 7. PR: CI green, including the release dry run, and the nightly green for all three versions.
+- [x] 7. PR: CI green, including the release dry run, and the nightly green for all three versions.
 - [ ] 8. First release `v0.1.0`, after the merge and the owner's go-ahead (the owner pushes the tag). Then the release
   workflow is green; `gh attestation verify` passes for the zip, the image and the chart, and `gh release verify` for
   the release; and installing from the release by the README alone works: the zip and the image in local mode call
@@ -349,3 +350,10 @@ Approved by the owner on 2026-12-14 with the recommended option for each of D1â€
     reason, and release artifacts are kept for 5 days.
   - Docs: `-D` for the identity provider's CA with the zip, the version in the README and the guide as a release step,
     the audit wording in NOTES.txt, and this plan's status in the index.
+- 2026-12-15: Task 7 done. All checks green on `c7e18d4`, the release dry run and the midPoint tests on 4.8, 4.10 and 4.11
+  among them; the owner merged PR #9. CI on `main` then failed once, because Maven Central answered 403, and passed when
+  run again. The owner updated the ruleset and turned on immutable releases. The owner keeps the tag as the way to start
+  a release, rather than a button in the Actions tab.
+- 2026-12-15: Release commit for 0.1.0: the Maven version and the changelog heading; the README and the admin guide
+  already named 0.1.0. At this version `./mvnw verify`, the smoke test of the jar and actionlint pass, and the release
+  workflow's version step finds the notes.
