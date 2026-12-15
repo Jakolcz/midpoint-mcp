@@ -1,7 +1,7 @@
 # 0005: Distribution
 
 Status: in progress
-Next step: task 5, the admin guide (`docs/admin-guide.md`).
+Next step: task 6, ADR 0007, README, CHANGELOG, CLAUDE.md, SECURITY.md and the workflow rules.
 
 ## Goal
 
@@ -229,7 +229,7 @@ Approved by the owner on 2026-12-14 with the recommended option for each of D1â€
   CHANGELOG, then publish. Dry run on the pull request. `docs/releasing.md`. actionlint.
 - [x] 4. `docs/github-setup.md` and `docs/github/ruleset-main.json`: new required checks, immutable releases, public
   visibility for the GHCR image and chart packages (packages pushed from Actions start private). The owner runs these.
-- [ ] 5. `docs/admin-guide.md` as above.
+- [x] 5. `docs/admin-guide.md` as above.
 - [ ] 6. ADR 0007; README (install from a release, verifying a release, status M4), CHANGELOG, CLAUDE.md commands
   (image build, smoke test, chart checks), SECURITY.md (supported versions), `.claude/rules/github-workflows.md`
   (release and attestation rules).
@@ -315,3 +315,16 @@ Approved by the owner on 2026-12-14 with the recommended option for each of D1â€
   the command to update the ruleset, immutable releases (off today), and public visibility for the two ghcr.io
   packages, which only the web UI can change. Nothing was changed on GitHub. For the owner: the ruleset after the PR
   is merged, immutable releases before the first tag, the packages after the first release.
+- 2026-12-15: Task 5 done: `docs/admin-guide.md`. Tried for it with the image, a Keycloak 26.8 over HTTPS with a
+  certificate from a throwaway CA, and real tokens:
+  - Internal CA for the identity provider: works with a named TLS configuration. As environment variables the settings
+    need their literal names (`quarkus.oidc-client.tls.tls-configuration-name`): `QUARKUS_OIDC_CLIENT_TLS_â€¦` is read as
+    the OIDC tenant "client" and stops the server. The unnamed default TLS configuration is not used for OIDC. A
+    certificate for another host name is refused. The guide's Helm recipe for this ran in kind.
+  - Reverse proxy: the 401's metadata link follows `Host`. `X-Forwarded-Host` counts only with the four proxy settings
+    and from a trusted address.
+  - The messages and audit lines for an unreachable midPoint, a wrong client secret, an unknown exchange audience and a
+    token without the audience. Docker's hardened options (`--read-only --tmpfs /tmp --cap-drop ALL`).
+  - Not tried: a login from Claude itself, an ingress controller, Podman. The guide says so for Claude and Podman.
+  - For task 6: the README still calls the proxy settings and the identity provider's CA untested, and says every tool
+    call writes an audit line; `ping` doesn't, because it never goes through `ToolCalls`.
