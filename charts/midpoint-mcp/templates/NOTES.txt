@@ -1,0 +1,12 @@
+midpoint-mcp runs in remote mode as {{ include "midpoint-mcp.fullname" . }}:{{ .Values.service.port }} in namespace {{ .Release.Namespace }}.
+
+MCP clients connect to {{ .Values.mcpPublicUrl }}. Route that URL and
+/.well-known/oauth-protected-resource/mcp on the same host to the service over HTTPS
+{{- if .Values.ingress.enabled }} (the chart's Ingress does this){{ end }}.
+
+Check: a request without a token gets 401 with a resource_metadata link,
+  curl -si -X POST {{ .Values.mcpPublicUrl }}
+A 500 instead means the server has not reached the identity provider yet; its log says why.
+
+Each tool call writes one audit line to the log:
+  kubectl logs -n {{ .Release.Namespace }} deploy/{{ include "midpoint-mcp.fullname" . }}

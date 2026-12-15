@@ -1,0 +1,10 @@
+apiVersion: v2
+name: midpoint-mcp
+description: Read-only MCP server that helps AI assistants diagnose provisioning problems in midPoint (remote mode)
+type: application
+# The release workflow sets both to the release version.
+version: 0.1.0
+appVersion: "0.1.0"
+home: https://github.com/Jakolcz/midpoint-mcp
+sources:
+  - https://github.com/Jakolcz/midpoint-mcp

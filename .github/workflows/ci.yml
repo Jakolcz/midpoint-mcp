@@ -42,6 +42,22 @@ jobs:
           fi
           grep -F "Remote mode needs MCP_PUBLIC_URL, MIDPOINT_URL, OIDC_CLIENT_SECRET." <<<"$out"
 
+  chart:
+    name: Helm chart
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+        with:
+          version: v4.3.3
+          checksum-policy: required
+      # chart.yml installs the chart into kind.
+      - name: Lint the chart and validate what it renders
+        run: dev/check-chart.sh
+
   actionlint:
     name: Lint workflows
     runs-on: ubuntu-latest

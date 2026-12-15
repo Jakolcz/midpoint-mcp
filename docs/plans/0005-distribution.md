@@ -1,8 +1,7 @@
 # 0005: Distribution
 
 Status: in progress
-Next step: task 2, the Helm chart; first check that the server recovers once the identity provider is reachable,
-and choose the readiness probe.
+Next step: task 3, the SBOM (`quarkus-cyclonedx`) and the release workflow, with a dry run on pull requests.
 
 ## Goal
 
@@ -175,15 +174,17 @@ Approved by the owner on 2026-12-14 with the recommended option for each of D1â€
 - **Chart** (`charts/midpoint-mcp`, hand-written; the generated quarkus-helm charts are harder to review):
   - Values: the settings from the README's configuration table. The client secret comes from an existing Secret only
     (`oidc.existingSecret`), never from a value. midPoint's CA comes from a ConfigMap mounted for `MIDPOINT_CA_FILE`.
-  - Optional Ingress that routes only `/mcp` and the metadata path. `replicaCount: 1`.
+  - Optional Ingress that routes only `/mcp` and the metadata path, for the host in `mcpPublicUrl`, whose path must
+    then be `/mcp`. `replicaCount: 1`.
   - Pod and container security context meet the `restricted` pod security standard: non-root, read-only root
     filesystem with an `emptyDir` at `/tmp`, the only place the server writes (task 1), no privilege escalation, all
     capabilities dropped, `RuntimeDefault` seccomp.
   - Probes: no health extension. It would report nothing more, since readiness must not depend on midPoint, and it
-    can come later with metrics on the management port. Liveness is a TCP check on the HTTP port. Changed in task 1:
-    the public metadata endpoint first chosen for the probes answers 404 until quarkus-oidc has reached the identity
-    provider, so a liveness probe on it would restart pods whenever the identity provider is down. Whether readiness
-    uses it is decided in task 2.
+    can come later with metrics on the management port. Liveness and readiness are TCP checks on the HTTP port.
+    Changed in tasks 1 and 2: the public metadata endpoint first chosen for the probes answers 404 until quarkus-oidc
+    has reached the identity provider, and only a request to `/mcp` makes it try again. A liveness probe on it would
+    restart pods whenever the identity provider is down at startup, and a readiness probe would never succeed
+    afterwards, because an unready pod gets no requests.
 - **Dependabot** gains the `docker` ecosystem for the Dockerfile, weekly, outside the groups. The chart has no
   dependencies, so it needs no `helm` entry.
 - **Admin guide**: `docs/admin-guide.md` covers:
@@ -204,9 +205,10 @@ Approved by the owner on 2026-12-14 with the recommended option for each of D1â€
 
 ## Open questions (not blocking)
 
-- Answered in task 1: with the identity provider unreachable, remote mode starts anyway, and quarkus-oidc tries again
-  on the next request. Until then `/mcp` answers 500, not 401, and the metadata endpoint answers 404. Still open:
-  whether both recover once the identity provider is back (task 2). The guide records it.
+- Answered in tasks 1 and 2: with the identity provider unreachable, remote mode starts anyway. `/mcp` answers 500,
+  not 401, and the metadata endpoint 404. Once the identity provider is back, the first request to `/mcp` recovers
+  both; requests to the metadata endpoint alone don't. If it goes down later, both keep answering. The guide records
+  it.
 - Whether Claude Code calls a remote server from the user's machine (implied by its docs, not observed). It needs the
   Claude Code CLI on the dev machine, as in plan 0004.
 - Claude's hosted connectors against a real deployment: possible after the first release, if the owner deploys one.
@@ -219,7 +221,7 @@ Approved by the owner on 2026-12-14 with the recommended option for each of D1â€
   `.dockerignore`; `dev/smoke-stdio.sh`; CI's build job builds the image for linux/amd64, runs the smoke test through
   `docker run -i`, and checks that remote mode without settings stops with its startup message. Record the image size
   and what the server writes to disk (for the read-only root filesystem). Dependabot `docker` entry. actionlint.
-- [ ] 2. Helm chart `charts/midpoint-mcp` (values, Secret and CA references, optional Ingress, restricted security
+- [x] 2. Helm chart `charts/midpoint-mcp` (values, Secret and CA references, optional Ingress, restricted security
   context, probes, NOTES.txt), CI checks per D4. Check that `/mcp` and the metadata endpoint recover once the
   identity provider is reachable again, then choose the readiness probe.
 - [ ] 3. `quarkus-cyclonedx` and the release workflow: version check, build and test, zip, multi-platform image with
@@ -243,8 +245,8 @@ Approved by the owner on 2026-12-14 with the recommended option for each of D1â€
 |---|---|---|
 | Build and PR tests | `./mvnw verify` | `BUILD SUCCESS`, the CycloneDX SBOM in `server/target/`; no Docker needed |
 | Image | `docker build` per the README, then `dev/smoke-stdio.sh docker run -i --rm <image>` | `ping` answers, stdout carries only MCP messages; the image runs as non-root |
-| Chart | `helm lint charts/midpoint-mcp`; `helm template â€¦ \| kubeconform -strict -summary -kubernetes-version <v>` | no errors, all resources valid for both Kubernetes versions |
-| Chart in kind (D4 A) | nightly job | pod ready under the restricted pod security standard |
+| Chart | `dev/check-chart.sh` (`helm lint`, `kubeconform -strict`) | no errors, all resources valid for both Kubernetes versions |
+| Chart in kind (D4 A) | `dev/kind-chart-test.sh <image>` in a kind cluster; `chart.yml` nightly | pod ready under the restricted pod security standard |
 | Workflows | `actionlint` | no output, exit 0 |
 | Release dry run | `release.yml` on the PR | everything builds and the smoke tests pass; nothing pushed |
 | Release | tag `v0.1.0` (owner) | release published; `gh attestation verify` and `gh release verify` pass; README install works |
@@ -274,3 +276,20 @@ Approved by the owner on 2026-12-14 with the recommended option for each of D1â€
   - With the identity provider unreachable, remote mode starts, `/mcp` answers 500 and the metadata endpoint 404.
     The probe decision above changed because of this.
   - Dependabot gains the `docker` ecosystem for `/server`. actionlint is clean; `./mvnw verify` passes.
+- 2026-12-15: Task 2 done. `charts/midpoint-mcp` (Deployment, Service, optional Ingress, NOTES) as decided above, with
+  an `extraEnv` value for other Quarkus settings. Rendering fails with a clear message when a required value is
+  missing, or when the Ingress is on and the path of `mcpPublicUrl` is not `/mcp`.
+  - Recovery, tried with the packaged server and the dev Keycloak started late: the metadata endpoint stayed at 404 for
+    30 seconds after Keycloak was up, until a request to `/mcp` got its 401; from then on it answered 200, also with
+    Keycloak stopped again. Hence the TCP probes.
+  - `dev/check-chart.sh` runs `helm lint --strict` and `kubeconform -strict` on both files in `charts/midpoint-mcp/ci/`
+    for Kubernetes 1.35 and 1.37 (the oldest and newest supported on 2026-12-14). It runs on every pull request, in
+    the new CI job "Helm chart". A misspelled field fails it.
+  - `dev/kind-chart-test.sh <image>` installs the chart into kind in a namespace that enforces the `restricted`
+    standard. It passed on kind 0.33 (Kubernetes 1.37): pod ready, no restarts. Without the `/tmp` volume the server
+    crash-loops, and without `seccompProfile` the cluster reports a violation. The new workflow `chart.yml` runs it
+    nightly and on pull requests that change the chart or the image.
+  - Also tried in kind, not in CI: a CA ConfigMap with a valid certificate starts, one with junk stops the server with
+    its message about the CA file. The Ingress is only validated against the schema, not tried with a controller.
+  - actionlint is clean. No Java or POM change since task 1's `./mvnw verify`, so it was not run again. The two new CI
+    jobs have not run on GitHub yet.
